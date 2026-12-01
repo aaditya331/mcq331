@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- v114 changes: NEW. In-app PDF reader (Settings > Open PDF with > In-app reader, now the default). Draw with pen and marker, erase, type text, add pictures, Retype (cover old words with a box and type new ones), move and resize, undo and redo. Marks autosave in IndexedDB mcq_pdfedit. On Close they are written into the stored book (books up to 40 MB); the first time, an untouched original is kept (Settings > Edited books: Restore original, Delete original copy). Bigger books keep the marks as a layer, with a Menu button to write them in. Needs extra files next to index.html: pdf.min.js and pdf.worker.min.js (pdf.js 3.11.174). New: style block v114 reader, markup id rd, script id readerJs (window.mcqReader), window.mcqBk glue in the main script, booksUi wrapper, div bkEdits. Marks are NOT in Back up everything. -->
+<!-- v113 changes: NEW. Settings has a new choice Open PDF with (select id pdfOpenSel, saved on this device in localStorage key mcq_pdfopen, not in the backup): Browser viewer (as before, default), Share sheet (choose an app: on Android a list of your installed PDF apps), or Save to Downloads. Open book and Open PDF read the choice. New functions pdfMode, pdfFileName, pdfSaveFile, pdfExternal (before bkUrl); bkGo and qtPdf only open the blank tab in Browser mode. Nothing else changed. -->
 <!-- v112 changes: NEW. The app can now be installed on the home screen like a normal app (PWA). Added: link rel manifest (manifest.webmanifest), apple-touch-icon and iOS web-app meta tags in the head; an Install app button (ids instRow, instBtn) in the Home header under the subtitle, shown only when the browser offers install (Chrome, Edge, Android) or on iPhone and iPad Safari where it explains Share then Add to Home Screen; hidden when the app already runs installed. New small script before the pdfLibSrc script (function names inst*) and service worker sw.js (saved copy for offline use, page is network first so new versions show up). Needs https (or localhost) and these files in the same folder as index.html: manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png. Nothing else changed. Quiz, Tracker, Timer, Backup, draw tool: not changed. -->
 <!-- v111 changes: NEW, small. Quiz settings has a button MECEE-PG style (id meceePreset): sets Negative marking to minus 1/4, Exam time to 180 minutes and turns Exam mode on, by firing the existing neg change, mins input and exam click handlers. Nothing else changed. Draw tool, Tracker, Timer, Backup: not changed. -->
 <!-- v110 changes: NEW. Settings has a new section Backup everything with two buttons: Back up everything and Restore everything. One file mcq-backup-all-DATE.json holds the Quiz library (same as the old Backup: sets, attempts, pictures, quick tests, book list, AI choice) and also the Tracker data (localStorage tracker_v1), the Timer data (study_timer_v1) and small settings (text size mcq_fs, About me mcq_me, tick boxes mcq_qpwhole). Not inside: the book PDFs. Restore: the Quiz part adds only what is missing (the old restore code, now function libRestoreText, same behaviour); the Tracker and Timer are replaced after a window asks (Cancel changes nothing); text size comes from the backup, About me and the tick boxes are added only if missing; then the app reloads and shows one message. The old Backup library and Restore library buttons are unchanged and still read the new file (they ignore the new keys). Functions: bakAppData, bakExtra, bakSay, bakRun, libRestoreText, rsFlush, rsAllApply, rsAllText. Tracker, Timer, APPS text, draw tool: not changed. -->
 <!-- v109 changes: FIX. After Download chapter PDF the message to the AI still said Use only pages X to Y. Cause: the app remembered the cut only while the same Practice window stayed open and only when From and To were unchanged; qpOpen made a new qpCtx each time, so the memory was lost. Now a tick box (id qpWholeCb) in the Practice window says The PDF I attach has only the pages of this chapter. It is saved for each chapter (localStorage key mcq_qpwhole, not in the Backup file), it is ticked by itself after a good cut, and the message reads the box (qpWhole is set from the box in the Copy handler). The old qpCtx.cut value is still set but not used. Nothing else changed. v108 changes: POLISH step 2. New app icon on the browser tab (teal rounded square with a white check mark, an SVG inside a link rel icon, no extra file). The tab title now shows the screen: Home is MCQ Practice, Tracker and Timer tabs are Tracker and Timer then MCQ Practice, a running quiz is Practice then the subject name, the results screen is Results then the subject name. New function appTitle in the main script (called at the end of show and from the hub setTab). Nothing else changed. v107 changes: POLISH step 1. All 44 alert and 14 confirm browser pop-ups are replaced by one in-app dialog (id dlgModal, ids dlgMsg dlgOk dlgNo, functions appAlert and appConfirm in a small script before the main script). Same words as before. Delete and Remove buttons are red and the focus starts on Cancel. Esc or a click outside means Cancel. Tab moves between the two buttons. Long functions (replace a set, backup, save quiz without answers) ask first and then run again with the flag askSkip. The Tracker and the Timer frames are not changed. v106 changes: FIX in Download chapter PDF. Locked books (PDF with an owner password, which open without a password) gave the error Expected instance of e, but got instance of undefined. The old PDF tool pdf-lib 1.17.1 cannot read locked PDFs. It is replaced by the fork cantoo pdf-lib 2.11.1 (still kept as text in script id pdfLibSrc, now 617 KB) and the book is opened with the empty password. The error message now tells the step (reading, counting, copying, saving), and a book that needs a real password says so. Nothing else changed. v105 changes: Subject rows in My library: the blue up and down arrows are removed. A small grip (6 dots) sits on the left of the subject name. Press it and move up or down to change the order (the open subject folds while you drag; Escape cancels; the order is saved when you let go). With the keyboard: Tab to the grip, then Up or Down arrow. The grip shows only when there are 2 or more subjects. New: class qtg, qtdrag, qtdragging; functions qtDragRows, qtDragKey, qtDragEnd. The old sup and sdn code stays in qtClick, unused. Nothing else changed. v104 changes: New button Download chapter PDF in the Practice window (ids qpCut, qpCutMsg). It cuts the pages From to To out of the saved subject PDF inside the browser (library pdf-lib 1.17.1 kept as text in script id pdfLibSrc and started only on the first press) and downloads a small PDF. After a cut, Copy message and open AI says the attached PDF has only the chapter pages, if the From and To boxes are unchanged. Nothing else changed. v103 changes: New button Generate curiosity in the chapter More window (first time mode). It opens the Practice window with the title Generate curiosity; Difficulty, Style and Question types are hidden. The message to the AI asks for questions to try before reading the chapter (surprising facts, why puzzles, real life and clinical hooks) and every Explanation ends with Read more and the heading of the chapter part. Same answer format, so the quiz is unchanged. New: button data-a gc, function qpTextFm, qpOpen has a third value fm. Normal Practice is unchanged. v102 changes: New round button at the top right of every screen (icon with 4 corners) that runs the whole app in full screen in the browser. Press it again, or press Esc, to leave. The icon changes while in full screen. It hides itself if the browser does not allow full screen. New ids and classes: fsBtn, fsbtn. Nothing else changed. v101 changes: FIX in the Tracker (now Tracker v10). The button Copy message and open AI in Import syllabus did not copy the message, so nothing could be pasted in DeepSeek. The hidden copy box is now inside the open window. The Tracker frame also has the clipboard-write permission. The Quiz and the Timer are not changed. v100 changes: The Tracker tab, Syllabus part, has an Import syllabus button (same idea as in the Quiz library). Only the Tracker app inside APPS changed (now Tracker v9); the Quiz and the Timer are not changed. v99 changes: Home has a tab row at the top: Quiz, Tracker, Timer. Quiz is the old Home, unchanged. Tracker is your tracker app v8 and Timer is your Study Timer v2, each in its own frame (their code is not changed, so no names clash). The frames start the first time you press the tab and stay alive, so a running timer keeps going when you change tab. The tab row shows only on Home. Storage keys stay separate: tracker_v1, study_timer_v1 and mcq_*. v98 changes: The Practice window fills From page and To page by itself from the saved chapter pages (Import syllabus or Open PDF). From is the saved page of the chapter. To is the page before the next chapter that has a saved page. If there is no later chapter with a page, To stays empty and a note tells the user. The user can still change both boxes. v97 changes: New button Import syllabus (My library panel). The AI reads a syllabus or a contents page and writes a list: Subject lines and Chapter lines with the printed page (Chapter: name | 45). The user pastes the list and the app adds the missing subjects and chapters (nothing is deleted or changed) and saves the PDF page for each chapter as printed page plus offset. One page offset per subject is saved (field o of the key sub:ID in the book table). v96 changes: New question type: key-points card (definition and explain questions). The question has no options. The user thinks and writes on paper, presses Show key points, ticks the points covered, then presses Done. Marks are partial (marks times points ticked divided by all points), no negative marks. A card counts as right only if all points are ticked. Practice window has a new tick box for the card type. The reader, the save text, the edit window and the results note know cards. Draw tool, backup format and MCQ questions are unchanged. v95 changes: Practice window has new choices: Difficulty (Mixed, Easy, Hard, Very hard), Style (Mixed, Facts, Understanding) and Question types (Normal, True or False, Assertion and Reason, NOT or EXCEPT, Clinical case, Match the following). The message to the AI is built from them and always has short quality rules. The quiz, the reader, the draw tool and all saved data are unchanged. The ROADMAP ideas were removed. v94 changes: Comment only, no code change. The ROADMAP line of the status block was restored (it was lost by mistake in v89 to v93) and the decision about IndexedDB is recorded. v93 changes: Cleanup only, no new feature. Removed code that nothing uses: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics and the click handlers for the removed Resume and Retry all missed buttons. v92 changes: In a quiz started from a chapter, Open book and Change book or page use the chapter PDF and page. Chapter More: Move up, Move down, Move to another subject. Subject row: up and down arrows. v91 changes: Chapter More window: the Retry all missed button is removed; new Open PDF button (and Change PDF or page after it is saved). One PDF per subject, one page per chapter. v90 changes: Removed the info line (Practised N times, Last score) from the chapter rows and from the chapter More window subtitle. v89 changes: The Quick test panel is now called My library and is the only library on Home. Quiz settings and Backup / restore moved into it (same ids). The old library panel (set list, Import new document) is hidden by CSS. New button Delete old library sets (only shown while old sets exist) deletes them with their attempts and pictures after one confirm. v88 changes: Removed the Resume button and the In progress text from the library set rows (Start quiz and More stay). Removed the Resume option from the Quick test chapter More window. Continue from Attempts / History (library) or Saved tests (Quick test). v87 changes: Cleaner chapter rows in the Quick test panel. Each chapter row has the name and info line, and only Practice and More (everything else is inside the More window), and only two buttons stay on the row (Practice and More); Resume, Sets, Missed, Rename and Delete are inside the More window. v86 changes: The Practice window now allows 1 to 100 questions (was 1 to 50). v85 changes: Retry all missed for a Quick test chapter. New button Missed (N) on the chapter row. It collects the missed questions of all saved tests of that chapter (newest answer wins), saves them as a NEW saved test named Missed - chapter - date (field mx), copies their pictures, and starts it. The same list again reuses the saved test. Missed tests do not count in the Practised line. v84 changes: Retry all missed for one library set. New button Retry all missed (N) in the set More window (hidden when N is 0). A question counts as missed when its newest saved answer was wrong or skipped (Finish now with Count the N I reached ignores the rest); a later right answer removes it. The quiz starts as a retry round (ir). v83 changes: (1) Choose the AI site from a list (Claude, ChatGPT, Gemini, DeepSeek, Other) in Settings and in the Practice window. One choice is used by Ask AI, Help and Quick test Practice. (2) Practice window has From page and To page, and the AI message says to use only those pages of the PDF. v82 changes: Quick test chapter tools. (1) Info line under each chapter: Practised N times, Last score R / N (P%). (2) Resume button on the chapter row. (3) Sets button: a window with all saved tests of the chapter, each with Resume, Start again and Delete (Delete also removes its attempts and pictures). (4) Settings shows a Quick tests line with the size. (5) Deleting a chapter or subject also deletes its saved tests. Retry rounds are marked with the field ir on finished attempts so they do not count as practice. v81 changes: Practice button on every chapter in the Quick test panel. A window asks how many questions, copies a ready AI message and opens the AI site (same AI site setting as Ask AI), then takes the pasted AI answer and saves it as a quick-test set (qtSetSave) and starts the quiz. The set remembers its subject id and chapter id (fields qs and qc). Edit question and the Retry code of Past results now also work for quick-test sets (the Past results panel on Home is hidden by an old CSS rule). v80 changes: Quick test area on Home (new panel under My library). You can add, rename and delete subjects, and add, rename and delete chapters inside a subject. The list is small, so it is kept in localStorage key mcq_qtsubs. Backup library and Restore include it under qt.subs (old backups still restore). No Practice button yet. v79 changes: Quick test storage foundation (no new screen). Quick-test sets and their attempts are kept in a new IndexedDB database (mcq_qt) with an in-memory mirror, so the 5 MB localStorage box is not used by them. Backup library and Restore include them under the new key qt (old backups still restore). Results screen: topics with the same percent now put the topic with more not-right answers first. v78 was skipped because weakest topic first already existed. v77 changes: Library fixes. (1) The Attempts window shows all attempts in ONE list, newest first (in progress and finished mixed). (2) The Resume button in the library row shows the question number, for example Resume Q12 / 40, when the set has ONE unfinished attempt; when it has MORE than one, Resume opens the Attempts window so the user picks. (3) The Backup / restore line on the Library screen shows Last backup: N days ago (or Never backed up). v76 changes: new Help button beside More on the Quiz screen (tap questions, then one ready message for the AI) and a small About me (3 short lines) in Settings. v75 changes: the big bottom button on the Quiz screen keeps the light outline look in all states (Skip question, Next question, See results, Back to results). v74 changes: Quiz screen polish for laptop. The Skip question button is now an outline button (light) while the question is not answered. Next question, See results and Back to results stay the dark main button. v73 changes: the default AI prompt is now empty. Ask AI sends only the question and options unless the user writes a prompt in Settings. Reset prompt makes it empty. v72 changes: Finish now asks what the result should count when the quiz was not finished: only the questions reached, or all questions (the rest count as skipped). The choice is saved in History. v71 changes: Copy question and Ask AI copy the text only again. The picture copying from v69 and v68 is removed (the user decided pictures are rarely needed and can be copied by hand). v70 changes: Mouse wheel on the top number strip is reversed: wheel up moves the strip right (later numbers), wheel down moves it left. v69 changes: The Copy picture button is removed. Copy question now copies the picture too, and Ask AI puts the picture on the clipboard so Ctrl+V pastes it in the AI chat. v68 changes: Copy picture button in the More menu (one combined picture for Ask AI: question picture on top, option pictures with letters under it) and mouse wheel moves the question number strip left and right. v67 changes: My pictures list in Settings (small picture, set name, question number, size, Remove) and a Pictures line under the storage bar. v66 changes: Rename or folder change moves the pictures of the set; Delete also deletes them (and tells how many). v65 changes: Save as .docx (with pictures) in the library More window, and loading that .docx brings the pictures back. v64 changes: Backup and Restore now include the pictures (question and options). v63 changes: Question picture opens the big view only with the magnifier button (tap on the picture does nothing). v62 changes: Big picture view with zoom (magnifier button on pictures). v61 changes: Draw tool touch fix (a resting palm or a lost touch no longer blocks the finger). v60 changes: Pictures step 2. Picture parts moved into the Edit question window (question and options A to D); pictures inside option cards. v59 changes: Pictures step 1 (Add, Change, Remove picture for a question). v58 changes: Resume quiz after Finish now (result screen and History). v57 changes: Draw tool redesign: small quiet pen button, slim toolbar that hides while drawing, Tools and Done buttons; the drawing layer is above everything so strokes over Skip, arrows, Index, More and Library draw and nothing is pressed (on top of v56) -->
 <!--
 HANDOFF STATUS (the AI updates this block in EVERY build; max 25 lines; it is newer than any handoff text)
-Version: v112 (NEW: installable app / PWA, see the v112 comment; tested by the AI in Chromium with a local server; NOT tested by the user) older: v111 (NEW, small: MECEE-PG style button in Quiz settings; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v110 (NEW, the user said ok: Backup everything and Restore everything in Settings; tested by the AI in Chromium; NOT tested by the user) older: v109 (BUG FIX asked by the user: the message still told the AI to use only the original pages after the user attached the cut PDF; new tick box saved per chapter; tested by the AI in Chromium; NOT tested by the user) older: v108 (the user tested v107: works, said next; polish step 2: tab icon and tab title that shows the screen; tested by the AI in Chromium; NOT tested by the user) older: v107 (the user said ok to the polish plan; step 1: alert and confirm replaced by the in-app dialog; tested by the AI in Chromium; NOT tested by the user) older: v106 (the user sent a screenshot: Download chapter PDF showed Expected instance of e, but got instance of undefined on a real book; the AI reproduced it with locked test books made by qpdf (AES 128, AES 256, RC4 40 and 128); fixed by the fork cantoo pdf-lib 2.11.1 and load with password empty string; tested with all lock types in Node and in the browser; NOT tested by the user) older: v105 (the user did not like the blue up and down arrows on every subject row; asked for a drag button on the left of the subject name; plan approved with ok; pointer events on the grip, order saved with qtSubsSave; NOT tested by the user) older: v104 (the user said the book PDFs are above 100 MB and DeepSeek takes only 100 MB, so we cut the chapter pages inside the app; plan approved with ok; functions qpCutRun, qpCutMsg, pdfLibLoad, qpSafeName; flag qpWhole in qpPageLine; the cut is remembered as qpCtx.cut; NOT tested by the AI with a real 100 MB book, NOT tested by the user) older: v103 (the user asked: first time mode to make curiosity before reading a chapter; put it in the chapter More window as Generate curiosity, NOT as a tick box in Practice; built; NOT tested by the user) older: v102 (the user asked: a button to run the app in full screen; button #fsBtn fixed at top right, small script at the end of the file; NOT tested by the user) older: v101 (the user said Import syllabus in the Tracker did not paste in DeepSeek; cause: the hidden copy box was outside the modal dialog, so the copy failed; fixed in Tracker v10 and the frame got clipboard-write; tested by the AI with the real clipboard; NOT tested by the user) older: v100 (the user asked for it: INSIDE the Tracker Syllabus there must be an Import syllabus option like the library). Only the Tracker app text in APPS was rebuilt (base64 decoded, edited, encoded again; now Tracker v9). New in Tracker v9: button Import syllabus next to Paste my list (data-act isyl; functions isylText, isylParse, isylSend, isylDlg). Format: Subject: name then Chapter: name | teaching hours. A chapter with no hours gets 1 hour. The Add to box picks the year and a Year line wins. AI site choice shares localStorage key mcq_ai with the Quiz library. Not tested by the user yet. v99 (approved: the user said ok to the plan): HUB TABS. New nav #hubBar with buttons data-hub quiz, tracker, timer; frames are made by function frame inside a new script at the end of the file (variable APPS holds the two apps as base64 text, decoded to srcdoc). Container #hubApps. Body class hubapp hides main while Tracker or Timer is open. show() has one new line that calls hubSync(id): the tab row shows only when the screen is Home (setup), and any other screen resets the tab to Quiz. Frames have allow fullscreen and screen-wake-lock for the Timer F key. NOT tested by the AI: F full screen and screen awake inside the frame on a real laptop; whether the tracker data from the old file shows here (browser storage may be new for this file path, so press Backup in the tracker first); the user did not answer if the tab row should also show during a quiz, so it shows only on Home. The 2 old files stay unchanged and separate. Updating the apps later: the base64 text in APPS must be rebuilt from the new files. v98 (approved: the user said ok to idea 1): AUTO PAGE RANGE IN PRACTICE. Function qpPgFill(sid,cid), called at the end of qpOpen. It reads the book table key ch:ID (viewer page, already printed page plus offset) and the keys of the later chapters of the same subject in list order; the nearest later chapter with a bigger page gives To = that page minus 1. Note line #qpPgNote under the pages hint tells what was filled (empty when nothing is saved). The boxes #qpFrom and #qpTo are still free to edit and qpPages checks them as before. Nothing else changed. Ideas offered after v97 and NOT chosen: Paste and start button, Practice my weak topics, Practice a whole subject. v97 (approved: the user said do whatever you like, the vision is automation of subjects and syllabus): IMPORT SYLLABUS. Button #qtImpSyl in the My library header, window #isModal (select #isAi, button #isCopy, number box #isOff, textarea #isSrc, error #isErr, buttons #isGo and #isCancel). Functions isText (the AI message), isParse, isImport, isOpen, isClose. List format: Subject: name, then Chapter: name | printed page, optional Offset: N line inside a subject. Existing subjects and chapters are matched by name (not case sensitive) and are never changed or deleted; an existing chapter that has no page yet gets one. Page saved = printed page + offset, as key ch:ID {b,p} in the book table (b is empty until a PDF is picked; the Open PDF window then shows the saved page). The offset is saved as field o in key sub:ID (this entry can have an empty b). Offset order of use: Offset line in the list, then the box #isOff, then the saved offset, then 0. Small changes elsewhere: qtBkSave and qtMoveChapter keep the field o, Restore copies o, aiSelSync also fills #isAi, Escape closes #isModal. The AI does not know the PDF viewer pages, so the user must check 2 or 3 chapters with Open PDF. NOT tested by the AI: a real AI answer. v96. (1) KEY-POINTS CARD. In the text format a card is: number and question line, the line Type=short, 3 to 6 lines Point: text, then Marks, Topic, Explanation (the model answer). Reader: q.card=true and q.pts=[...]; a question with 2 or more Point lines is a card even without Type=short; a question with fewer than 2 points is counted as bad. A new numbered line starts a new question when the current one is a card or has Point lines. qsToText writes Type=short and Point lines. (2) Quiz: render() calls cardStart(q) (button #cardShow), cardReveal(q) (tick boxes in #cpts, button #cardDone, model answer in #ex with the heading Model answer), cardDone(), paintCard() (also used by paint() for review and resume). results[i]={s:right or wrong, t, k:"C", f:fraction, p:[ticks]}. right only if all points ticked; marksEarned += marks*f; no negative marks. (3) Results and Practice start treat cards as having an answer key (hasAny, noAns). (4) Edit window: for a card the Correct answer select is hidden, no option rows; key points cannot be edited; changing Marks changes marksEarned by (new-old)*f. (5) Practice window: tick box value cd in #qpTypes; QP_TYPES has cd; qpText has a card-only form and a mixed form (without cd the message is identical to v95). In Exam mode a card still shows its key points at once. Print shows only the question text of a card. v95: Practice window selects #qpDiff, #qpStyle and tick boxes nm, tf, ar, ne, cc, mt; data QP_DIFF, QP_STYLE, QP_TYPES; qpText(sn,cn,n,pf,pt,o); choices stay until the page is reloaded. The reader already accepts 2 to 5 options and many-line questions, so True or False, Assertion and Reason, NOT or EXCEPT, Clinical case and Match use the normal quiz. Comment only: ROADMAP line restored and updated, no code change. v93 (cleanup, approved with do all ideas): removed only code with ZERO references: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics, and the data-a=rz and data-a=ms handlers in qtClick. NOT removed on purpose, because it is still wired to the quiz, history and backup code: the hidden old library panel code (renderLib, import window, old More and Attempts windows, rename window), qtMissedFrom and the other missed helpers. Removing those blind could break the quiz; do it only with a full test list from the user. v92 (approved: do all ideas): (1) In a quiz started from a Quick test chapter (found by bkChCtx: libSource name and folder match a qtSets item with qs and qc), the Open book button and Change book or page use qtPdf, so they open the chapter PDF at the chapter page. Other quizzes keep the old topic behaviour. (2) Chapter More window: Move up (cup), Move down (cdn), Move to another subject (mv, picker qcMovePick, action mt, function qtMoveChapter). Moving changes only qs of the saved tests (their key and attempts stay); the page entry is cleared if the new subject has another PDF; if the new subject has no PDF it adopts the chapter PDF. (3) Subject row has up (sup) and down (sdn) arrow buttons. The next version v93 is the code cleanup. v91 (approved by the user): (1) Retry all missed is removed from the chapter More window (the code qtMissedStart stays, unused). (2) New buttons in that window: Open PDF (data-a=pf) and Change PDF or page (data-a=pc, only after saved). Design chosen by the user: ONE PDF per SUBJECT and ONE PAGE per CHAPTER. Data in the book table (localStorage mcq_books, also in Backup under books): key sub:SUBJECTID gives {b:file,p:1}; key ch:CHAPTERID gives {b:file,p:page}. The subject entry is the source of truth for the file. The same window #bookModal is reused (variable bkCh is set in this mode, null in the quiz mode; bkSave calls qtBkSave when bkCh is set). Functions qtBkModal, qtPdf, qtBkSave, qtBkDrop (deleting a chapter or subject removes its keys). Changing the PDF in one chapter changes it for the whole subject. Not tested by the AI: page jump in a real PDF viewer. v90 (the user asked): the info line Practised N times, Last score is removed from the chapter rows and from the subtitle of the chapter More window. The function qtInfoText stays in the code, unused. Nothing else changed. v89 (the user chose option C: delete the old library): (1) Home has ONE panel, My library (this is the old Quick test panel, subjects and chapters). (2) Quiz settings (#sdet) and Backup / restore moved into it, same ids, and the message line #lmsg moved too. (3) The old library panel #libPanel is hidden by CSS (#libPanel{display:none}); its code stays, unused, so no old function breaks. (4) New button #oldDel (row #oldRow, text #oldInfo) Delete old library sets: shown only while mcq_lib has sets without the QT mark; one confirm; then it removes the sets, their attempts (session map) and their pictures. Functions oldSets, oldUi (called from renderLib), oldDelete. The Import new document button is hidden with the old panel. Nothing else changed. v88 (approved by the user, because History already lets you continue): (1) the Resume button AND the In progress text are removed from the library set rows; a row has only Start quiz and More. (2) The Quick test chapter More window has no Resume option now (the Saved tests window still has Resume for each test). The functions qtResumeLabel and qtResumeChapter and the data-a=rz handler stay in the code, unused. Nothing else changed. v87 (the user said the chapter rows look unprofessional and cluttered; the AI showed before and after pictures): Quick test chapter rows are now small cards (class qch). Each row shows the name with the info line on the left, and only two buttons on the right: Practice and More (data-a=cm; the user asked for exactly this). More opens the window #qcModal (#qcTitle, #qcSub, #qcActs built by qcOpen, #qcClose) with: Saved tests (N), Retry all missed (N), Rename, Delete. These buttons carry data-a and call qtClick, so all confirms and deletes work as before. Functions qcOpen, qcClose. The old qtc classes stay for the add and rename edit rows and the Add chapter row. Nothing else changed. v86: the Practice window allows 1 to 100 questions (input #qpN max and the check in qpNum). Nothing else changed. v85 (approved): Retry all missed for a QUICK TEST chapter. Button data-a=ms, text Missed (N), on the chapter row (shown only when N is above 0). qtMissedFrom(rows) goes through all finished attempts of all saved tests of the chapter, oldest first, by question text (qKey); the newest answer wins (same rule as v84, including the Finish now rule). qtMissedStart makes a NEW saved test: name Missed - chapter - date, set fields mx:1 and mk:signature (the list of question keys), qs and qc as the chapter. qsToText writes the questions, so the numbers start again at 1. qmCopyPics copies the pictures (all five slots, keys sessKey of the new set, number, slot) to the new set before the quiz starts. If a saved missed test of the chapter has the same list (mk), it is started again and no new test is made. The questions are in reading order: the oldest saved test first, then the question order inside it. Missed tests do not count in the Practised and Last score line (the Sets window still shows their own numbers and the tag Missed questions). A right answer in a missed test removes the question from the list for the whole chapter.
+Version: v114 (NEW: in-app PDF reader, see the v114 comment; tested by the AI in Chromium only, NOT on a real phone, NOT tested by the user) older: v113 (NEW: Open PDF with setting, see the v113 comment; tested by the AI in Chromium with mocks only, NOT on a real Android phone, NOT tested by the user) older: v112 (NEW: installable app / PWA, see the v112 comment; tested by the AI in Chromium with a local server; NOT tested by the user) older: v111 (NEW, small: MECEE-PG style button in Quiz settings; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v110 (NEW, the user said ok: Backup everything and Restore everything in Settings; tested by the AI in Chromium; NOT tested by the user) older: v109 (BUG FIX asked by the user: the message still told the AI to use only the original pages after the user attached the cut PDF; new tick box saved per chapter; tested by the AI in Chromium; NOT tested by the user) older: v108 (the user tested v107: works, said next; polish step 2: tab icon and tab title that shows the screen; tested by the AI in Chromium; NOT tested by the user) older: v107 (the user said ok to the polish plan; step 1: alert and confirm replaced by the in-app dialog; tested by the AI in Chromium; NOT tested by the user) older: v106 (the user sent a screenshot: Download chapter PDF showed Expected instance of e, but got instance of undefined on a real book; the AI reproduced it with locked test books made by qpdf (AES 128, AES 256, RC4 40 and 128); fixed by the fork cantoo pdf-lib 2.11.1 and load with password empty string; tested with all lock types in Node and in the browser; NOT tested by the user) older: v105 (the user did not like the blue up and down arrows on every subject row; asked for a drag button on the left of the subject name; plan approved with ok; pointer events on the grip, order saved with qtSubsSave; NOT tested by the user) older: v104 (the user said the book PDFs are above 100 MB and DeepSeek takes only 100 MB, so we cut the chapter pages inside the app; plan approved with ok; functions qpCutRun, qpCutMsg, pdfLibLoad, qpSafeName; flag qpWhole in qpPageLine; the cut is remembered as qpCtx.cut; NOT tested by the AI with a real 100 MB book, NOT tested by the user) older: v103 (the user asked: first time mode to make curiosity before reading a chapter; put it in the chapter More window as Generate curiosity, NOT as a tick box in Practice; built; NOT tested by the user) older: v102 (the user asked: a button to run the app in full screen; button #fsBtn fixed at top right, small script at the end of the file; NOT tested by the user) older: v101 (the user said Import syllabus in the Tracker did not paste in DeepSeek; cause: the hidden copy box was outside the modal dialog, so the copy failed; fixed in Tracker v10 and the frame got clipboard-write; tested by the AI with the real clipboard; NOT tested by the user) older: v100 (the user asked for it: INSIDE the Tracker Syllabus there must be an Import syllabus option like the library). Only the Tracker app text in APPS was rebuilt (base64 decoded, edited, encoded again; now Tracker v9). New in Tracker v9: button Import syllabus next to Paste my list (data-act isyl; functions isylText, isylParse, isylSend, isylDlg). Format: Subject: name then Chapter: name | teaching hours. A chapter with no hours gets 1 hour. The Add to box picks the year and a Year line wins. AI site choice shares localStorage key mcq_ai with the Quiz library. Not tested by the user yet. v99 (approved: the user said ok to the plan): HUB TABS. New nav #hubBar with buttons data-hub quiz, tracker, timer; frames are made by function frame inside a new script at the end of the file (variable APPS holds the two apps as base64 text, decoded to srcdoc). Container #hubApps. Body class hubapp hides main while Tracker or Timer is open. show() has one new line that calls hubSync(id): the tab row shows only when the screen is Home (setup), and any other screen resets the tab to Quiz. Frames have allow fullscreen and screen-wake-lock for the Timer F key. NOT tested by the AI: F full screen and screen awake inside the frame on a real laptop; whether the tracker data from the old file shows here (browser storage may be new for this file path, so press Backup in the tracker first); the user did not answer if the tab row should also show during a quiz, so it shows only on Home. The 2 old files stay unchanged and separate. Updating the apps later: the base64 text in APPS must be rebuilt from the new files. v98 (approved: the user said ok to idea 1): AUTO PAGE RANGE IN PRACTICE. Function qpPgFill(sid,cid), called at the end of qpOpen. It reads the book table key ch:ID (viewer page, already printed page plus offset) and the keys of the later chapters of the same subject in list order; the nearest later chapter with a bigger page gives To = that page minus 1. Note line #qpPgNote under the pages hint tells what was filled (empty when nothing is saved). The boxes #qpFrom and #qpTo are still free to edit and qpPages checks them as before. Nothing else changed. Ideas offered after v97 and NOT chosen: Paste and start button, Practice my weak topics, Practice a whole subject. v97 (approved: the user said do whatever you like, the vision is automation of subjects and syllabus): IMPORT SYLLABUS. Button #qtImpSyl in the My library header, window #isModal (select #isAi, button #isCopy, number box #isOff, textarea #isSrc, error #isErr, buttons #isGo and #isCancel). Functions isText (the AI message), isParse, isImport, isOpen, isClose. List format: Subject: name, then Chapter: name | printed page, optional Offset: N line inside a subject. Existing subjects and chapters are matched by name (not case sensitive) and are never changed or deleted; an existing chapter that has no page yet gets one. Page saved = printed page + offset, as key ch:ID {b,p} in the book table (b is empty until a PDF is picked; the Open PDF window then shows the saved page). The offset is saved as field o in key sub:ID (this entry can have an empty b). Offset order of use: Offset line in the list, then the box #isOff, then the saved offset, then 0. Small changes elsewhere: qtBkSave and qtMoveChapter keep the field o, Restore copies o, aiSelSync also fills #isAi, Escape closes #isModal. The AI does not know the PDF viewer pages, so the user must check 2 or 3 chapters with Open PDF. NOT tested by the AI: a real AI answer. v96. (1) KEY-POINTS CARD. In the text format a card is: number and question line, the line Type=short, 3 to 6 lines Point: text, then Marks, Topic, Explanation (the model answer). Reader: q.card=true and q.pts=[...]; a question with 2 or more Point lines is a card even without Type=short; a question with fewer than 2 points is counted as bad. A new numbered line starts a new question when the current one is a card or has Point lines. qsToText writes Type=short and Point lines. (2) Quiz: render() calls cardStart(q) (button #cardShow), cardReveal(q) (tick boxes in #cpts, button #cardDone, model answer in #ex with the heading Model answer), cardDone(), paintCard() (also used by paint() for review and resume). results[i]={s:right or wrong, t, k:"C", f:fraction, p:[ticks]}. right only if all points ticked; marksEarned += marks*f; no negative marks. (3) Results and Practice start treat cards as having an answer key (hasAny, noAns). (4) Edit window: for a card the Correct answer select is hidden, no option rows; key points cannot be edited; changing Marks changes marksEarned by (new-old)*f. (5) Practice window: tick box value cd in #qpTypes; QP_TYPES has cd; qpText has a card-only form and a mixed form (without cd the message is identical to v95). In Exam mode a card still shows its key points at once. Print shows only the question text of a card. v95: Practice window selects #qpDiff, #qpStyle and tick boxes nm, tf, ar, ne, cc, mt; data QP_DIFF, QP_STYLE, QP_TYPES; qpText(sn,cn,n,pf,pt,o); choices stay until the page is reloaded. The reader already accepts 2 to 5 options and many-line questions, so True or False, Assertion and Reason, NOT or EXCEPT, Clinical case and Match use the normal quiz. Comment only: ROADMAP line restored and updated, no code change. v93 (cleanup, approved with do all ideas): removed only code with ZERO references: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics, and the data-a=rz and data-a=ms handlers in qtClick. NOT removed on purpose, because it is still wired to the quiz, history and backup code: the hidden old library panel code (renderLib, import window, old More and Attempts windows, rename window), qtMissedFrom and the other missed helpers. Removing those blind could break the quiz; do it only with a full test list from the user. v92 (approved: do all ideas): (1) In a quiz started from a Quick test chapter (found by bkChCtx: libSource name and folder match a qtSets item with qs and qc), the Open book button and Change book or page use qtPdf, so they open the chapter PDF at the chapter page. Other quizzes keep the old topic behaviour. (2) Chapter More window: Move up (cup), Move down (cdn), Move to another subject (mv, picker qcMovePick, action mt, function qtMoveChapter). Moving changes only qs of the saved tests (their key and attempts stay); the page entry is cleared if the new subject has another PDF; if the new subject has no PDF it adopts the chapter PDF. (3) Subject row has up (sup) and down (sdn) arrow buttons. The next version v93 is the code cleanup. v91 (approved by the user): (1) Retry all missed is removed from the chapter More window (the code qtMissedStart stays, unused). (2) New buttons in that window: Open PDF (data-a=pf) and Change PDF or page (data-a=pc, only after saved). Design chosen by the user: ONE PDF per SUBJECT and ONE PAGE per CHAPTER. Data in the book table (localStorage mcq_books, also in Backup under books): key sub:SUBJECTID gives {b:file,p:1}; key ch:CHAPTERID gives {b:file,p:page}. The subject entry is the source of truth for the file. The same window #bookModal is reused (variable bkCh is set in this mode, null in the quiz mode; bkSave calls qtBkSave when bkCh is set). Functions qtBkModal, qtPdf, qtBkSave, qtBkDrop (deleting a chapter or subject removes its keys). Changing the PDF in one chapter changes it for the whole subject. Not tested by the AI: page jump in a real PDF viewer. v90 (the user asked): the info line Practised N times, Last score is removed from the chapter rows and from the subtitle of the chapter More window. The function qtInfoText stays in the code, unused. Nothing else changed. v89 (the user chose option C: delete the old library): (1) Home has ONE panel, My library (this is the old Quick test panel, subjects and chapters). (2) Quiz settings (#sdet) and Backup / restore moved into it, same ids, and the message line #lmsg moved too. (3) The old library panel #libPanel is hidden by CSS (#libPanel{display:none}); its code stays, unused, so no old function breaks. (4) New button #oldDel (row #oldRow, text #oldInfo) Delete old library sets: shown only while mcq_lib has sets without the QT mark; one confirm; then it removes the sets, their attempts (session map) and their pictures. Functions oldSets, oldUi (called from renderLib), oldDelete. The Import new document button is hidden with the old panel. Nothing else changed. v88 (approved by the user, because History already lets you continue): (1) the Resume button AND the In progress text are removed from the library set rows; a row has only Start quiz and More. (2) The Quick test chapter More window has no Resume option now (the Saved tests window still has Resume for each test). The functions qtResumeLabel and qtResumeChapter and the data-a=rz handler stay in the code, unused. Nothing else changed. v87 (the user said the chapter rows look unprofessional and cluttered; the AI showed before and after pictures): Quick test chapter rows are now small cards (class qch). Each row shows the name with the info line on the left, and only two buttons on the right: Practice and More (data-a=cm; the user asked for exactly this). More opens the window #qcModal (#qcTitle, #qcSub, #qcActs built by qcOpen, #qcClose) with: Saved tests (N), Retry all missed (N), Rename, Delete. These buttons carry data-a and call qtClick, so all confirms and deletes work as before. Functions qcOpen, qcClose. The old qtc classes stay for the add and rename edit rows and the Add chapter row. Nothing else changed. v86: the Practice window allows 1 to 100 questions (input #qpN max and the check in qpNum). Nothing else changed. v85 (approved): Retry all missed for a QUICK TEST chapter. Button data-a=ms, text Missed (N), on the chapter row (shown only when N is above 0). qtMissedFrom(rows) goes through all finished attempts of all saved tests of the chapter, oldest first, by question text (qKey); the newest answer wins (same rule as v84, including the Finish now rule). qtMissedStart makes a NEW saved test: name Missed - chapter - date, set fields mx:1 and mk:signature (the list of question keys), qs and qc as the chapter. qsToText writes the questions, so the numbers start again at 1. qmCopyPics copies the pictures (all five slots, keys sessKey of the new set, number, slot) to the new set before the quiz starts. If a saved missed test of the chapter has the same list (mk), it is started again and no new test is made. The questions are in reading order: the oldest saved test first, then the question order inside it. Missed tests do not count in the Practised and Last score line (the Sets window still shows their own numbers and the tag Missed questions). A right answer in a missed test removes the question from the list for the whole chapter.
 v84: library set button #lmMissed (Retry all missed (N)); functions qKey, missedState, missedFrom, missedCount, retryAllMissed. Finish now: Count the N I reached ignores the rest; Count all counts the rest as missed. Unfinished attempts are ignored. Edited question text counts as new. v83: AI list (#aiSel, #qpAi; AI_SITES, aiSiteKey, aiSitePick, aiSelFill, aiSelSync); Practice has #qpFrom and #qpTo (qpPages, qpPageLine). Tested by the user: works.
 v82: chapter info line, Resume and Sets buttons per chapter, Sets window #qsModal, Settings line stQt. Retry rounds are marked ir on finished attempts. Deleting a chapter or subject also deletes its saved tests, attempts and pictures. KNOWN GAP, not fixed: Restore into a browser that already has a subject of the same name but another id leaves restored tests unattached (hidden). Sets whose chapter was deleted in v80 or v81 stay hidden.
 v81: Practice button (data-a=pr), window #qpModal. Set object {name,src,n,d,f,qs,qc}: f is the subject name with the hidden mark, qs subject id, qc chapter id. v80: Quick test panel, data in localStorage key mcq_qtsubs. v79: quick-test sets and attempts live in IndexedDB database mcq_qt with an in-memory mirror (qtSets, qtSessStr); folder starts with the hidden mark QT_MARK (char code 3). Backup JSON key qt {sets,sess,subs}.
@@ -541,6 +543,43 @@ body.hubapp main{display:none}
 .instrow .btn{display:inline-flex;align-items:center;gap:8px}
 .instrow .btn svg{width:18px;height:18px;display:block;flex:none}
 .instrow.hidden{display:none}
+/* v113 in-app PDF reader */
+.rd{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rd.hidden{display:none}
+.rd button{font:inherit}
+.rdbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+.rdt{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rdb:disabled{opacity:.4;cursor:default}
+.rdb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rdb.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.rdb.dng{color:#c62828}
+.rdtools{display:flex;gap:6px;padding:7px 10px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--card);-webkit-overflow-scrolling:touch}
+.rdtools .rdb{flex:none}
+.rdopt{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--card-2,var(--card));flex-wrap:wrap}
+.rdopt.hidden,.rdsel.hidden,.rdmenu.hidden,.rdbusy.hidden,#rdLoad.hidden,#rdTxt.hidden,#rdSizeBox.hidden{display:none}
+.rdsw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.rdsw.on{outline:3px solid var(--accent);outline-offset:1px}
+#rdSw{display:flex;gap:8px}
+#rdSizeBox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+#rdSize{width:120px}
+.rdsel{display:flex;align-items:center;gap:8px;min-height:50px;box-sizing:border-box;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.rdhint{font-size:12.5px;color:var(--ink-2)}
+#rdScroll{flex:1;min-height:0;overflow:auto;background:#7d8791;position:relative;-webkit-overflow-scrolling:touch}
+#rdStage{position:relative;margin:8px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#rdStage canvas{position:absolute;left:0;top:0;display:block}
+#rdOv{touch-action:none;-webkit-user-select:none;user-select:none}
+#rdTxt{position:absolute;box-sizing:border-box;border:1px dashed #1565c0;padding:0;margin:0;resize:none;overflow:hidden;white-space:pre;font-family:Helvetica,Arial,sans-serif;outline:none;z-index:3}
+#rdLoad{position:absolute;left:50%;top:40px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;z-index:4;pointer-events:none}
+.rdnav{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap;justify-content:center}
+#rdPage{width:62px;padding:7px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:center}
+.rdof{font-size:13px;color:var(--ink-2)}
+#rdZ{min-width:44px;text-align:center;font-size:13px;color:var(--ink-2)}
+.rdmenu{position:absolute;right:10px;top:calc(48px + env(safe-area-inset-top,0px));z-index:6;width:min(320px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.rdmenu .rdb{text-align:left;white-space:normal}
+.rdmenu p{margin:0;font-size:12.5px;color:var(--ink-2)}
+.rdbusy{position:absolute;inset:0;z-index:9;background:rgba(8,10,15,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.rdbusy div{background:var(--card);color:var(--ink);padding:18px 20px;border-radius:14px;max-width:320px;text-align:center;font-size:14px;font-weight:600}
 #qpCutMsg:empty{display:none}
 .qtg{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:34px;padding:0;background:transparent;border:none;color:var(--mute);cursor:grab;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .qtg:hover{color:var(--ink);background:var(--line-soft)}
@@ -1045,8 +1084,17 @@ body.hubapp main{display:none}
     <p class="setline" id="stPic" style="margin-top:4px"></p>
     <p class="setline" id="stQt" style="margin-top:4px"></p>
     <p class="hint">This is an estimate. Your sets and attempts are saved in the browser. When the bar is nearly full, press Backup now and delete sets you do not need.</p>
+    <h4 class="sh">Open PDF with</h4>
+    <select id="pdfOpenSel" aria-label="Open PDF with">
+      <option value="reader">In-app reader: write, add pictures, retype</option>
+      <option value="view">Browser viewer (as before)</option>
+      <option value="share">Share sheet: I choose the app</option>
+      <option value="save">Save to Downloads, then open</option>
+    </select>
+    <p class="hint" style="margin-top:8px">Used by Open book and Open PDF. In-app reader: you write on the book here and it is saved into the book when you close the reader. The other choices open the book outside the app. Share sheet: on Android it shows your installed PDF apps and you pick one each time. Save to Downloads: open the file from the download notification or your Files app, and Android or Windows asks which app to use. Other apps do not jump to the chapter page, so the app tells you the page number. Edits saved in another app change that app's copy only. To use the edited file here, press Change PDF or page and pick it.</p>
     <h4 class="sh">My books</h4>
     <div id="bkList"></div>
+    <div id="bkEdits"></div>
     <h4 class="sh">My pictures</h4>
     <div id="pcList"></div>
     <h4 class="sh">Backup everything</h4>
@@ -3283,7 +3331,9 @@ function storUi(){
   $('stLine').textContent=(mb<0.1?'Used less than 0.1 MB':'Used about '+mb.toFixed(1)+' MB')+' of about 5 MB ('+pc+'%)';
   try{ qtStorUi(); }catch(e){}
 }
-function booksUi(){
+var booksUiBase=null;
+function booksUi(){ if(booksUiBase) booksUiBase(); try{ if(window.mcqReader) window.mcqReader.list($('bkEdits')); }catch(x){} }
+booksUiBase=function(){
   var box=$('bkList'); if(!box) return;
   bkList(function(list){
     box.innerHTML='';
@@ -4774,6 +4824,37 @@ function bkDel(name,cb){
   });
 }
 function bkTopic(){var q=qs[i];return (q&&q.topic)||'General'}
+/* v114: small bridge for the in-app reader */
+window.mcqBk={forget:function(n){ if(bkUrls[n]){ try{URL.revokeObjectURL(bkUrls[n])}catch(x){} delete bkUrls[n]; } },refresh:function(){ try{ booksUi(); }catch(x){} }};
+/* v113: open the book in another app */
+function pdfMode(){ var m=sget('mcq_pdfopen'); return (m==='view'||m==='share'||m==='save')?m:'reader'; }
+function pdfFileName(n){ n=String(n||'book'); return /\.pdf$/i.test(n)?n:n+'.pdf'; }
+function pdfSaveFile(name,blob,page,pre){
+  try{
+    var a=document.createElement('a'); a.href=bkUrl(name,blob); a.download=pdfFileName(name);
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },1000);
+  }catch(e){ appAlert('Could not save the PDF file.'); return; }
+  appAlert((pre?pre+' ':'')+'The PDF is saved in your Downloads. Open it from the download notification or the Files app and choose the app you want. Go to page '+page+'.');
+}
+function pdfExternal(mode,name,blob,page){
+  if(mode==='share'){
+    var f=null, fn=pdfFileName(name);
+    try{ f=new File([blob],fn,{type:'application/pdf'}); }catch(e){}
+    if(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:fn}).then(function(){
+        appAlert('In the PDF app, go to page '+page+'.');
+      }).catch(function(err){
+        if(err&&err.name==='AbortError') return;
+        pdfSaveFile(name,blob,page,'Sharing did not work here, so the file was saved instead.');
+      });
+      return;
+    }
+    pdfSaveFile(name,blob,page,'This browser cannot share files, so the file was saved instead.');
+    return;
+  }
+  pdfSaveFile(name,blob,page,'');
+}
 function bkUrl(name,blob){
   if(!bkUrls[name]) bkUrls[name]=URL.createObjectURL(blob);
   return bkUrls[name];
@@ -4809,9 +4890,12 @@ function bkModal(topic,msg){
 function bkGo(topic){
   var e=bkTable()[topic];
   if(!e||!e.b){ bkModal(topic,''); return; }
-  var w=null; try{w=window.open('','_blank')}catch(x){}
+  var pm=pdfMode(), w=null;
+  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(e.b,e.p); return; }
+  if(pm==='view'){ try{w=window.open('','_blank')}catch(x){} }
   bkGet(e.b,function(blob){
     if(!blob){ if(w) w.close(); bkModal(topic,'Book not found, pick it again.'); return; }
+    if(pm!=='view'){ pdfExternal(pm,e.b,blob,e.p); return; }
     if(!w){ appAlert('The browser blocked the new tab. Allow pop-ups for this page, then press Open book again.'); return; }
     w.location.replace(bkUrl(e.b,blob)+'#page='+e.p);
   });
@@ -4849,9 +4933,12 @@ function qtBkModal(sid,cid,msg){
 function qtPdf(sid,cid,forceModal){
   var t=bkTable(), se=t['sub:'+sid], ce=t['ch:'+cid];
   if(forceModal||!(se&&se.b&&ce&&ce.p)){ qtBkModal(sid,cid,''); return; }
-  var w=null; try{w=window.open('','_blank')}catch(x){}
+  var pm=pdfMode(), w=null;
+  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(se.b,ce.p); return; }
+  if(pm==='view'){ try{w=window.open('','_blank')}catch(x){} }
   bkGet(se.b,function(blob){
     if(!blob){ if(w) w.close(); qtBkModal(sid,cid,'PDF not found, pick it again.'); return; }
+    if(pm!=='view'){ pdfExternal(pm,se.b,blob,ce.p); return; }
     if(!w){ appAlert('The browser blocked the new tab. Allow pop-ups for this page, then press Open PDF again.'); return; }
     w.location.replace(bkUrl(se.b,blob)+'#page='+ce.p);
   });
@@ -5170,6 +5257,7 @@ function pvClose(){
   $('pvClose').addEventListener('click',pvClose);
   window.addEventListener('resize',function(){ if(pv.open) pvLayout(); });
 })();
+(function(){ var ps=$('pdfOpenSel'); if(!ps) return; ps.value=pdfMode(); ps.addEventListener('change',function(){ sset('mcq_pdfopen',this.value); }); })();
 $('openBook').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(c.sid,c.cid,false); else bkGo(bkTopic()); });
 $('bkChange').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(c.sid,c.cid,true); else bkModal(bkTopic(),''); });
 $('qmore').addEventListener('toggle',function(){ if($('qmore').open) bkUI(); });
@@ -5265,6 +5353,592 @@ window.hubSync=function(id){
   d.addEventListener('fullscreenchange',sync);
   d.addEventListener('webkitfullscreenchange',sync);
 })();
+</script>
+<div id="rd" class="rd hidden" role="dialog" aria-label="Book reader">
+  <div class="rdbar"><button class="rdb" id="rdClose" type="button">Close</button><div class="rdt" id="rdTitle"></div><button class="rdb" id="rdMenuBtn" type="button">Menu</button></div>
+  <div class="rdtools" id="rdTools">
+    <button class="rdb" type="button" data-t="hand">Hand</button>
+    <button class="rdb" type="button" data-t="select">Select</button>
+    <button class="rdb" type="button" data-t="pen">Pen</button>
+    <button class="rdb" type="button" data-t="hl">Marker</button>
+    <button class="rdb" type="button" data-t="erase">Erase</button>
+    <button class="rdb" type="button" data-t="text">Text</button>
+    <button class="rdb" type="button" data-t="retype">Retype</button>
+    <button class="rdb" type="button" id="rdImg">Picture</button>
+    <button class="rdb" type="button" id="rdUndo" disabled>Undo</button>
+    <button class="rdb" type="button" id="rdRedo" disabled>Redo</button>
+  </div>
+  <div class="rdopt hidden" id="rdOpt"><div id="rdSw"></div><label id="rdSizeBox">Size <input type="range" id="rdSize" min="1" max="10" step="1" value="2"></label></div>
+  <div class="rdsel hidden" id="rdSel"></div>
+  <div id="rdScroll"><div id="rdStage"><canvas id="rdOv"></canvas><textarea id="rdTxt" class="hidden" spellcheck="false" aria-label="Text"></textarea></div><div id="rdLoad" class="hidden"></div></div>
+  <div class="rdnav"><button class="rdb" type="button" id="rdPrev">Prev</button><input id="rdPage" type="number" min="1" inputmode="numeric" aria-label="Page"><span class="rdof" id="rdOf"></span><button class="rdb" type="button" id="rdNext">Next</button><button class="rdb" type="button" id="rdZo" aria-label="Zoom out">-</button><span id="rdZ">100%</span><button class="rdb" type="button" id="rdZi" aria-label="Zoom in">+</button></div>
+  <div class="rdmenu hidden" id="rdMenu">
+    <button class="rdb" type="button" id="rdMMerge">Write my marks into the book now</button>
+    <button class="rdb" type="button" id="rdMExport">Download a PDF with my marks</button>
+    <button class="rdb dng" type="button" id="rdMClear">Remove my marks</button>
+    <button class="rdb dng hidden" type="button" id="rdMRestore">Restore the original book</button>
+    <p id="rdMNote"></p>
+  </div>
+  <div class="rdbusy hidden" id="rdBusy"><div id="rdBusyMsg"></div></div>
+  <input type="file" id="rdFile" accept="image/*" hidden>
+</div>
+<script id="readerJs">
+/* v113 in-app PDF reader. Write, highlight, type text, add pictures, cover and retype.
+   Marks autosave in IndexedDB database mcq_pdfedit. On close they are written into the book
+   (books up to 40 MB). Bigger books keep the marks as a layer, with a Merge button in the menu. */
+(function(){
+'use strict';
+var PDFJS=null, S=null, opening=false, MERGE_MAX=40*1048576, MAXPX=16e6;
+var FONT='Helvetica, Arial, sans-serif', BASE=0.97, LH=1.25;
+var COLORS=['#111111','#d32f2f','#1565c0','#2e7d32','#fdd835','#f57c00'];
+function $(id){ return document.getElementById(id); }
+function say(m){ if(window.appAlert) window.appAlert(m); else alert(m); }
+function ask(m,yes,o){ if(window.appConfirm) window.appConfirm(m,yes,o||{}); else if(confirm(m)) yes(); }
+function mine(m){ var e=new Error(m); e.mine=true; return e; }
+
+/* ---------- IndexedDB ---------- */
+function openDb(name,upg){ return new Promise(function(res,rej){ var r=indexedDB.open(name,1); r.onupgradeneeded=function(){ upg(r.result); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+var dbB=null, dbE=null;
+function booksDb(){ return dbB||(dbB=openDb('mcq_books',function(d){ if(!d.objectStoreNames.contains('pdfs')) d.createObjectStore('pdfs'); })); }
+function editDb(){ return dbE||(dbE=openDb('mcq_pdfedit',function(d){ ['marks','imgs','orig'].forEach(function(s){ if(!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); })); }
+function tx(dbp,store,mode,fn){ return dbp().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction(store,mode), rq=fn(t.objectStore(store)); t.oncomplete=function(){ res(rq&&rq.result); }; t.onerror=t.onabort=function(){ rej(t.error||new Error('storage')); }; }); }); }
+function idbGet(dbp,s,k){ return tx(dbp,s,'readonly',function(o){ return o.get(k); }); }
+function idbPut(dbp,s,k,v){ return tx(dbp,s,'readwrite',function(o){ return o.put(v,k); }); }
+function idbDel(dbp,s,k){ return tx(dbp,s,'readwrite',function(o){ return o.delete(k); }); }
+function idbKeys(dbp,s){ return tx(dbp,s,'readonly',function(o){ return o.getAllKeys(); }); }
+
+/* ---------- libraries ---------- */
+function loadPdfJs(){
+  if(PDFJS) return Promise.resolve();
+  return new Promise(function(res,rej){
+    var s=document.createElement('script'); s.src='pdf.min.js';
+    s.onload=function(){ if(window.pdfjsLib){ PDFJS=window.pdfjsLib; PDFJS.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'; res(); } else rej(mine('The reader files are missing. Upload pdf.min.js and pdf.worker.min.js to GitHub next to index.html, then reopen the app.')); };
+    s.onerror=function(){ rej(mine('The reader files are missing. Upload pdf.min.js and pdf.worker.min.js to GitHub next to index.html, then reopen the app.')); };
+    document.head.appendChild(s);
+  });
+}
+function loadPdfLib(){
+  if(window.PDFLib) return true;
+  try{ var el=$('pdfLibSrc'); if(!el) return false; var sc=document.createElement('script'); sc.textContent=el.textContent; document.head.appendChild(sc); }catch(e){}
+  return !!window.PDFLib;
+}
+function openPdf(blob){
+  var len=blob.size;
+  function whole(){ return blob.arrayBuffer().then(function(ab){ return PDFJS.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise; }); }
+  if(len<=24*1048576) return whole();
+  return blob.slice(0,131072).arrayBuffer().then(function(first){
+    var tr=new PDFJS.PDFDataRangeTransport(len,new Uint8Array(first));
+    tr.requestDataRange=function(b,e){ blob.slice(b,e).arrayBuffer().then(function(ab){ tr.onDataRange(b,new Uint8Array(ab)); }); };
+    return PDFJS.getDocument({range:tr,length:len,disableAutoFetch:true,disableStream:true,isEvalSupported:false}).promise;
+  }).catch(function(){ return whole(); });
+}
+
+/* ---------- marks ---------- */
+function emptyMarks(){ return {v:1,nid:1,pages:{},imgs:[]}; }
+function loadMarks(name){ return idbGet(editDb,'marks',name).then(function(m){ return (m&&m.pages)?m:emptyMarks(); }).catch(function(){ return emptyMarks(); }); }
+function countItems(m){ var n=0; Object.keys(m.pages).forEach(function(k){ n+=m.pages[k].length; }); return n; }
+function saveMarksNow(){
+  if(!S||!S.dirty) return Promise.resolve();
+  S.dirty=false; clearTimeout(S.st);
+  var p=countItems(S.marks)?idbPut(editDb,'marks',S.name,S.marks):idbDel(editDb,'marks',S.name);
+  return p.catch(function(){ if(S) S.dirty=true; });
+}
+function saveSoon(){ S.dirty=true; clearTimeout(S.st); S.st=setTimeout(saveMarksNow,500); }
+function pageItems(n){ return S.marks.pages[n]||(S.marks.pages[n]=[]); }
+
+/* ---------- undo ---------- */
+function act(redo,undo){ redo(); S.undo.push({r:redo,u:undo}); S.redo=[]; if(S.undo.length>200) S.undo.shift(); saveSoon(); draw(); ui(); }
+function doUndo(){ if(S.editing) finishEdit(false); var a=S.undo.pop(); if(!a) return; a.u(); S.redo.push(a); S.sel=null; saveSoon(); draw(); ui(); }
+function doRedo(){ var a=S.redo.pop(); if(!a) return; a.r(); S.undo.push(a); S.sel=null; saveSoon(); draw(); ui(); }
+function addItems(n,items){ act(function(){ var arr=pageItems(n); items.forEach(function(it){ if(arr.indexOf(it)<0) arr.push(it); }); },function(){ var arr=pageItems(n); items.forEach(function(it){ var i=arr.indexOf(it); if(i>=0) arr.splice(i,1); }); }); }
+function delItem(n,it){ var arr=pageItems(n), i=arr.indexOf(it); if(i<0) return; act(function(){ var j=arr.indexOf(it); if(j>=0) arr.splice(j,1); },function(){ if(arr.indexOf(it)<0) arr.splice(Math.min(i,arr.length),0,it); }); if(S.sel===it) S.sel=null; }
+function modItem(it,after){ var before={}; Object.keys(after).forEach(function(k){ before[k]=it[k]; }); act(function(){ Object.assign(it,after); },function(){ Object.assign(it,before); }); }
+
+/* ---------- geometry ---------- */
+var mc=null;
+function mctx(){ return mc||(mc=document.createElement('canvas').getContext('2d')); }
+function linesOf(it){ return String(it.s||'').split('\n'); }
+function bounds(it){
+  if(it.k==='text'){ var m=mctx(), w=0, ls=linesOf(it); m.font=it.z+'px '+FONT; ls.forEach(function(l){ w=Math.max(w,m.measureText(l).width); }); return {x:it.x,y:it.y,w:Math.max(w,it.z*0.6),h:ls.length*it.z*LH}; }
+  return {x:it.x,y:it.y,w:it.w,h:it.h};
+}
+function hit(it,p,pad){ var b=bounds(it); return p.x>=b.x-pad&&p.x<=b.x+b.w+pad&&p.y>=b.y-pad&&p.y<=b.y+b.h+pad; }
+function segDist(px,py,ax,ay,bx,by){ var dx=bx-ax, dy=by-ay, l=dx*dx+dy*dy, t=l?((px-ax)*dx+(py-ay)*dy)/l:0; t=Math.max(0,Math.min(1,t)); var cx=ax+t*dx, cy=ay+t*dy; return Math.hypot(px-cx,py-cy); }
+function strokeHit(it,p,pad){ var q=it.p, r=it.w/2+pad; if(q.length<4) return Math.hypot(p.x-q[0],p.y-q[1])<=r; for(var i=0;i+3<q.length;i+=2){ if(segDist(p.x,p.y,q[i],q[i+1],q[i+2],q[i+3])<=r) return true; } return false; }
+
+/* ---------- render ---------- */
+function getBitmap(it){
+  if(S.bm[it.img]) return S.bm[it.img];
+  if(S.bmLoading[it.img]) return null;
+  S.bmLoading[it.img]=1;
+  var got=S.imgBlobs[it.img]?Promise.resolve(S.imgBlobs[it.img]):idbGet(editDb,'imgs',S.name+'|'+it.img);
+  got.then(function(b){ return b?createImageBitmap(b):null; }).then(function(bm){ if(bm&&S){ S.bm[it.img]=bm; draw(); } }).catch(function(){});
+  return null;
+}
+function drawItem(ctx,it,k){
+  ctx.save();
+  if(it.k==='pen'||it.k==='hl'){
+    var p=it.p; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=it.c; ctx.lineWidth=it.w*k; ctx.globalAlpha=it.k==='hl'?0.35:1;
+    ctx.beginPath(); ctx.moveTo(p[0]*k,p[1]*k);
+    if(p.length<=2) ctx.lineTo(p[0]*k+0.01,p[1]*k);
+    else{ for(var i=2;i<p.length-2;i+=2){ ctx.quadraticCurveTo(p[i]*k,p[i+1]*k,(p[i]+p[i+2])/2*k,(p[i+1]+p[i+3])/2*k); } ctx.lineTo(p[p.length-2]*k,p[p.length-1]*k); }
+    ctx.stroke();
+  }else if(it.k==='box'){ ctx.fillStyle=it.c; ctx.fillRect(it.x*k,it.y*k,it.w*k,it.h*k); }
+  else if(it.k==='text'){ if(it!==S.editing){ ctx.fillStyle=it.c; ctx.font=(it.z*k)+'px '+FONT; ctx.textBaseline='alphabetic'; linesOf(it).forEach(function(l,i){ ctx.fillText(l,it.x*k,(it.y+BASE*it.z+i*LH*it.z)*k); }); } }
+  else if(it.k==='img'){ var bm=getBitmap(it); if(bm) ctx.drawImage(bm,it.x*k,it.y*k,it.w*k,it.h*k); else{ ctx.strokeStyle='#888'; ctx.strokeRect(it.x*k,it.y*k,it.w*k,it.h*k); } }
+  ctx.restore();
+}
+function draw(){
+  if(!S||!S.vp1) return;
+  var ov=$('rdOv'), ctx=ov.getContext('2d'), k=S.k;
+  ctx.clearRect(0,0,ov.width,ov.height);
+  (S.marks.pages[S.page]||[]).forEach(function(it){ drawItem(ctx,it,k); });
+  if(S.editBox) drawItem(ctx,S.editBox,k);
+  if(S.cur) drawItem(ctx,S.cur,k);
+  if(S.rect){ ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(S.rect.x*k,S.rect.y*k,S.rect.w*k,S.rect.h*k); ctx.restore(); }
+  if(S.sel&&!S.editing){ var b=bounds(S.sel); ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(b.x*k-3,b.y*k-3,b.w*k+6,b.h*k+6); ctx.restore(); }
+}
+function drawSoon(){ if(!S||S.raf) return; S.raf=requestAnimationFrame(function(){ if(S){ S.raf=0; draw(); } }); }
+function renderPage(){
+  if(!S) return;
+  var token=++S.rt, n=S.page;
+  if(S.task){ try{ S.task.cancel(); }catch(e){} S.task=null; }
+  S.doc.getPage(n).then(function(pg){
+    if(!S||token!==S.rt) return;
+    var vp1=pg.getViewport({scale:1}); S.vp1=vp1; S.pg=pg;
+    var cw=Math.max(200,$('rdScroll').clientWidth-16), css=cw/vp1.width*S.zoom;
+    var dpr=Math.min(window.devicePixelRatio||1,2), px=css*dpr, mx=Math.sqrt(MAXPX/(vp1.width*vp1.height));
+    if(px>mx) px=mx;
+    var vp=pg.getViewport({scale:px}), stage=$('rdStage'), old=$('rdPg'), cv=document.createElement('canvas');
+    cv.id='rdPg'; cv.width=Math.max(1,Math.floor(vp.width)); cv.height=Math.max(1,Math.floor(vp.height));
+    cv.style.width=(vp1.width*css)+'px'; cv.style.height=(vp1.height*css)+'px';
+    stage.style.width=(vp1.width*css)+'px'; stage.style.height=(vp1.height*css)+'px';
+    var ov=$('rdOv'); ov.width=cv.width; ov.height=cv.height; ov.style.width=cv.style.width; ov.style.height=cv.style.height;
+    stage.insertBefore(cv,ov); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    S.css=css; S.k=cv.width/vp1.width; S.pcv=cv;
+    draw(); if(S.editing) placeEditor();
+    var task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp}); S.task=task;
+    task.promise.then(function(){ if(S&&token===S.rt){ S.task=null; $('rdLoad').classList.add('hidden'); } }).catch(function(){});
+  }).catch(function(){ if(S) $('rdLoad').textContent='Could not draw this page.'; });
+  $('rdLoad').classList.remove('hidden'); $('rdLoad').textContent='Loading page '+n+'...';
+}
+
+/* ---------- tools and pointer ---------- */
+var GROUP={pen:'pen',erase:'pen',hl:'hl',text:'text',retype:'text',select:'text',hand:'pen'};
+function colOf(){ return S.col[GROUP[S.tool]||'pen']; }
+function ptr(e){ var r=$('rdOv').getBoundingClientRect(); return {x:(e.clientX-r.left)/S.css,y:(e.clientY-r.top)/S.css}; }
+function rnd(v){ return Math.round(v*10)/10; }
+function newId(){ return 'm'+(S.marks.nid++); }
+function setTool(t){
+  if(S.editing) finishEdit(true);
+  S.tool=t; if(t!=='select') S.sel=null;
+  $('rdOv').style.pointerEvents=(t==='hand')?'none':'auto';
+  draw(); ui();
+}
+function onDown(e){
+  if(!S||S.pid!=null) return;
+  if(e.pointerType==='pen') S.pen=true;
+  if(S.pen&&e.pointerType==='touch') return;
+  S.wasEd=!!S.editing; if(S.editing){ finishEdit(true); }
+  var p=ptr(e), t=S.tool; S.pid=e.pointerId; S.moved=false; S.start=p;
+  try{ $('rdOv').setPointerCapture(e.pointerId); }catch(x){}
+  e.preventDefault();
+  if(t==='pen'||t==='hl'){ S.cur={id:newId(),k:t,c:S.col[t==='hl'?'hl':'pen'],w:S.size[t],p:[rnd(p.x),rnd(p.y)]}; }
+  else if(t==='erase'){ eraseAt(p); }
+  else if(t==='retype'){ S.rect={x:p.x,y:p.y,w:0,h:0}; }
+  else if(t==='select'){
+    var arr=(S.marks.pages[S.page]||[]), found=null;
+    for(var i=arr.length-1;i>=0;i--){ var it=arr[i]; if(it.k!=='pen'&&it.k!=='hl'&&hit(it,p,6/S.css)){ found=it; break; } }
+    S.sel=found; S.drag=found?{it:found,x:found.x,y:found.y}:null; ui();
+  }
+  drawSoon();
+}
+function onMove(e){
+  if(!S||e.pointerId!==S.pid) return;
+  var p=ptr(e), t=S.tool;
+  if(Math.hypot(p.x-S.start.x,p.y-S.start.y)*S.css>4) S.moved=true;
+  if(S.cur){ var q=S.cur.p, lx=q[q.length-2], ly=q[q.length-1]; if(Math.hypot(p.x-lx,p.y-ly)>0.6){ q.push(rnd(p.x),rnd(p.y)); } }
+  else if(t==='erase'){ eraseAt(p); }
+  else if(S.rect){ S.rect.x=Math.min(S.start.x,p.x); S.rect.y=Math.min(S.start.y,p.y); S.rect.w=Math.abs(p.x-S.start.x); S.rect.h=Math.abs(p.y-S.start.y); }
+  else if(S.drag){ S.drag.it.x=S.drag.x+(p.x-S.start.x); S.drag.it.y=S.drag.y+(p.y-S.start.y); }
+  drawSoon();
+}
+function onUp(e){
+  if(!S||e.pointerId!==S.pid) return;
+  var p=ptr(e), t=S.tool; S.pid=null;
+  if(S.cur){ var it=S.cur; S.cur=null; if(e.type!=='pointercancel') addItems(S.page,[it]); }
+  else if(S.rect){ var r=S.rect; S.rect=null; if(e.type!=='pointercancel'&&r.w>5&&r.h>5) startRetype(r); }
+  else if(S.drag){
+    var d=S.drag; S.drag=null;
+    if(S.moved&&(d.it.x!==d.x||d.it.y!==d.y)){ var nx=d.it.x, ny=d.it.y; d.it.x=d.x; d.it.y=d.y; modItem(d.it,{x:nx,y:ny}); }
+  }
+  else if(t==='text'&&!S.moved&&!S.wasEd){ startText(p); }
+  if(t==='erase'&&S.erased){ var gone=S.erased; S.erased=null; gone.forEach(function(g){ var arr=pageItems(g.n), i=arr.indexOf(g.it); if(i>=0) arr.splice(i,1); }); var list=gone.slice(); act(function(){ list.forEach(function(g){ var a=pageItems(g.n), i=a.indexOf(g.it); if(i>=0) a.splice(i,1); }); },function(){ list.forEach(function(g){ var a=pageItems(g.n); if(a.indexOf(g.it)<0) a.push(g.it); }); }); }
+  draw(); ui();
+}
+function eraseAt(p){
+  var arr=pageItems(S.page), pad=10/S.css;
+  for(var i=arr.length-1;i>=0;i--){ var it=arr[i]; if((it.k==='pen'||it.k==='hl')&&strokeHit(it,p,pad)){ arr.splice(i,1); (S.erased||(S.erased=[])).push({n:S.page,it:it}); } }
+  drawSoon();
+}
+
+/* ---------- text editor ---------- */
+function startText(p){
+  var it={id:newId(),k:'text',x:rnd(p.x),y:rnd(p.y),s:'',z:S.size.text,c:S.col.text};
+  S.editing=it; S.editNew=true; S.editBox=null; openEditor();
+}
+function startRetype(r){
+  var col=sampleColor(r), z=Math.max(6,Math.min(48,Math.round(r.h*0.72)));
+  var box={id:newId(),k:'box',x:rnd(r.x),y:rnd(r.y),w:rnd(r.w),h:rnd(r.h),c:col};
+  var it={id:newId(),k:'text',x:rnd(r.x),y:rnd(r.y+Math.max(0,(r.h-z*LH)/2)),s:'',z:z,c:'#111111'};
+  S.editing=it; S.editNew=true; S.editBox=box; openEditor();
+}
+function sampleColor(r){
+  try{
+    var cv=S.pcv, ctx=cv.getContext('2d'), k=S.k, pts=[], i, o=3;
+    var x0=r.x*k-o, y0=r.y*k-o, x1=(r.x+r.w)*k+o, y1=(r.y+r.h)*k+o;
+    for(i=0;i<=10;i++){ var fx=x0+(x1-x0)*i/10, fy=y0+(y1-y0)*i/10; pts.push([fx,y0],[fx,y1],[x0,fy],[x1,fy]); }
+    var R=[],G=[],B=[];
+    pts.forEach(function(q){ var x=Math.max(0,Math.min(cv.width-1,Math.round(q[0]))), y=Math.max(0,Math.min(cv.height-1,Math.round(q[1]))); var d=ctx.getImageData(x,y,1,1).data; R.push(d[0]); G.push(d[1]); B.push(d[2]); });
+    function med(a){ a.sort(function(x,y){return x-y}); return a[a.length>>1]; }
+    var h=function(v){ var s=v.toString(16); return s.length<2?'0'+s:s; };
+    return '#'+h(med(R))+h(med(G))+h(med(B));
+  }catch(e){ return '#ffffff'; }
+}
+function openEditor(){
+  var ta=$('rdTxt'); ta.value=S.editing.s||''; ta.classList.remove('hidden'); placeEditor(); draw(); ui();
+  setTimeout(function(){ try{ ta.focus(); }catch(e){} },30);
+}
+function placeEditor(){
+  var it=S.editing, ta=$('rdTxt'), c=S.css, ls=String(ta.value||'').split('\n'), m=mctx(), w=0;
+  m.font=it.z+'px '+FONT; ls.forEach(function(l){ w=Math.max(w,m.measureText(l).width); });
+  var minW=S.editBox?S.editBox.w:60;
+  ta.style.left=(it.x*c-1)+'px'; ta.style.top=(it.y*c-1)+'px';
+  ta.style.fontSize=(it.z*c)+'px'; ta.style.lineHeight=String(LH); ta.style.color=it.c;
+  ta.style.background=S.editBox?S.editBox.c:'rgba(255,255,255,.55)';
+  ta.style.width=(Math.max(minW,w+it.z*1.5)*c+2)+'px';
+  ta.style.height=(Math.max(1,ls.length)*it.z*LH*c+2)+'px';
+}
+function finishEdit(commit){
+  var it=S.editing; if(!it) return;
+  var ta=$('rdTxt'), s=ta.value.replace(/\s+$/,'').replace(/\t/g,'  '), box=S.editBox, isNew=S.editNew;
+  ta.classList.add('hidden'); ta.blur(); S.editing=null; S.editBox=null;
+  if(commit){
+    if(isNew){
+      var list=[]; if(box) list.push(box); if(s){ it.s=s; list.push(it); }
+      if(list.length) addItems(S.page,list);
+    }else if(s!==it.s){ if(s) modItem(it,{s:s}); else delItem(S.page,it); }
+  }
+  S.sel=(!isNew&&commit&&s)?it:null; draw(); ui();
+}
+function sizeChange(it,f){
+  if(it.k==='text'){ var z=Math.max(5,Math.min(120,Math.round(it.z*f*10)/10)); modItem(it,{z:z}); }
+  else{ var nw=it.w*f, nh=it.h*f; if(nw<12||nw>S.vp1.width*2) return; modItem(it,{w:rnd(nw),h:rnd(nh)}); }
+}
+
+/* ---------- pictures ---------- */
+function prepImage(file){
+  return createImageBitmap(file).then(function(bm){
+    var mx=1600, sc=Math.min(1,mx/Math.max(bm.width,bm.height)), w=Math.max(1,Math.round(bm.width*sc)), h=Math.max(1,Math.round(bm.height*sc));
+    var jpg=file.type==='image/jpeg', c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d'); if(jpg){ x.fillStyle='#fff'; x.fillRect(0,0,w,h); } x.drawImage(bm,0,0,w,h);
+    return new Promise(function(res,rej){ c.toBlob(function(b){ if(b) res({blob:b,w:w,h:h,bm:bm}); else rej(mine('That picture could not be read.')); },jpg?'image/jpeg':'image/png',0.88); });
+  });
+}
+function addImage(file){
+  if(!file) return;
+  prepImage(file).then(function(r){
+    var id='i'+(S.marks.nid++);
+    return idbPut(editDb,'imgs',S.name+'|'+id,r.blob).then(function(){
+      S.imgBlobs[id]=r.blob; S.bm[id]=r.bm; S.marks.imgs.push(id);
+      var pw=S.vp1.width, ph=S.vp1.height, w=Math.min(pw*0.5,r.w), h=w*r.h/r.w;
+      if(h>ph*0.6){ h=ph*0.6; w=h*r.w/r.h; }
+      var it={id:newId(),k:'img',img:id,x:rnd((pw-w)/2),y:rnd((ph-h)/2),w:rnd(w),h:rnd(h)};
+      addItems(S.page,[it]); S.tool='select'; S.sel=it; $('rdOv').style.pointerEvents='auto'; draw(); ui();
+    });
+  }).catch(function(e){ say(e&&e.mine?e.message:'That picture could not be added.'); });
+}
+
+/* ---------- screen state ---------- */
+function ui(){
+  if(!S) return;
+  var t=S.tool, tools=$('rdTools').querySelectorAll('[data-t]');
+  Array.prototype.forEach.call(tools,function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
+  $('rdUndo').disabled=!S.undo.length; $('rdRedo').disabled=!S.redo.length;
+  $('rdPage').value=S.page; $('rdOf').textContent='of '+S.numPages;
+  $('rdPrev').disabled=S.page<=1; $('rdNext').disabled=S.page>=S.numPages;
+  $('rdZ').textContent=Math.round(S.zoom*100)+'%';
+  var g=GROUP[t]||'pen', showOpt=(t==='pen'||t==='hl'||t==='text'||t==='retype'||(t==='select'&&S.sel&&S.sel.k==='text'));
+  $('rdOpt').classList.toggle('hidden',!showOpt);
+  var sw=$('rdSw').children, cur=(t==='select'&&S.sel&&S.sel.k==='text')?S.sel.c:S.col[g];
+  Array.prototype.forEach.call(sw,function(b){ b.classList.toggle('on',b.getAttribute('data-c')===cur); });
+  var sz=$('rdSize'), key=(t==='hl')?'hl':((t==='text'||t==='retype'||t==='select')?'text':'pen');
+  sz.min=key==='pen'?1:(key==='hl'?6:6); sz.max=key==='pen'?10:(key==='hl'?40:60); sz.value=S.size[key];
+  $('rdSizeBox').classList.toggle('hidden',t==='retype'||t==='select');
+  var bar=$('rdSel'), h='';
+  if(S.editing) h='<button class="rdb pri" data-a="done">Done</button><button class="rdb" data-a="cancel">Cancel</button><span class="rdhint">'+(S.editBox?'Type the new text over the covered area.':'Type your text.')+'</span>';
+  else if(S.sel){
+    if(S.sel.k==='text') h='<button class="rdb" data-a="edit">Edit text</button><button class="rdb" data-a="smaller">A-</button><button class="rdb" data-a="bigger">A+</button>';
+    else if(S.sel.k==='img') h='<button class="rdb" data-a="smaller">Smaller</button><button class="rdb" data-a="bigger">Bigger</button>';
+    h+='<button class="rdb dng" data-a="delete">Delete</button>';
+  }
+  else if(t==='select') h='<span class="rdhint">Tap a text, picture or cover to select it. Drag to move.</span>';
+  else if(t==='text') h='<span class="rdhint">Tap the page where the text should go.</span>';
+  else if(t==='retype') h='<span class="rdhint">Drag a box over the old words you want to replace.</span>';
+  else if(t==='hand') h='<span class="rdhint">Drag the page to scroll. Pick a tool to write.</span>';
+  bar.innerHTML=h; bar.classList.toggle('hidden',!h);
+}
+function goPage(n){
+  if(!S) return; n=Math.max(1,Math.min(S.numPages,parseInt(n,10)||S.page));
+  if(S.editing) finishEdit(true);
+  S.sel=null; S.page=n; S.vp1=null; ui(); renderPage(); $('rdScroll').scrollTop=0;
+}
+function setZoom(z){
+  if(!S) return; z=Math.max(0.5,Math.min(4,Math.round(z*100)/100)); if(z===S.zoom) return;
+  var sc=$('rdScroll'), fx=(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,sc.scrollWidth), fy=(sc.scrollTop+sc.clientHeight/2)/Math.max(1,sc.scrollHeight);
+  S.zoom=z; ui(); renderPage();
+  setTimeout(function(){ sc.scrollLeft=fx*sc.scrollWidth-sc.clientWidth/2; sc.scrollTop=fy*sc.scrollHeight-sc.clientHeight/2; },60);
+}
+
+/* ---------- writing the marks into the PDF ---------- */
+function hexRgb(L,h){ var n=parseInt(String(h||'#000000').slice(1),16); return L.rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255); }
+function tick(){ return new Promise(function(r){ setTimeout(r,0); }); }
+function textPngBuf(it){
+  var ls=linesOf(it), m=mctx(), w=1, sc=3;
+  m.font=it.z+'px '+FONT; ls.forEach(function(l){ w=Math.max(w,m.measureText(l).width); });
+  var h=ls.length*it.z*LH, c=document.createElement('canvas'); c.width=Math.ceil(w*sc)+2; c.height=Math.ceil(h*sc)+2;
+  var x=c.getContext('2d'); x.scale(sc,sc); x.fillStyle=it.c; x.font=it.z+'px '+FONT; x.textBaseline='alphabetic';
+  ls.forEach(function(l,i){ x.fillText(l,0,BASE*it.z+i*LH*it.z); });
+  return new Promise(function(res,rej){ c.toBlob(function(b){ if(!b) return rej(new Error('text picture')); b.arrayBuffer().then(function(ab){ res({buf:ab,w:c.width/sc,h:c.height/sc}); }); },'image/png'); });
+}
+var WINANSI=/^[\x20-\x7E\xA0-\xFF\u20AC\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u017E\u0178]*$/;
+function strokePath(conv,p){
+  var c=[], i; for(i=0;i<p.length;i+=2) c.push(conv(p[i],p[i+1]));
+  function f(q){ return q[0].toFixed(2)+' '+(-q[1]).toFixed(2); }
+  if(c.length===1) return 'M '+f(c[0])+' L '+f([c[0][0]+0.01,c[0][1]]);
+  var d='M '+f(c[0]);
+  for(i=1;i<c.length-1;i++){ d+=' Q '+f(c[i])+' '+f([(c[i][0]+c[i+1][0])/2,(c[i][1]+c[i+1][1])/2]); }
+  return d+' L '+f(c[c.length-1]);
+}
+async function buildMarked(blob,marks,progress,imgSource){
+  if(!loadPdfLib()) throw mine('The PDF tool could not start in this browser.');
+  var L=window.PDFLib;
+  progress('Reading the book...'); await tick();
+  var buf=await blob.arrayBuffer();
+  var pd=await L.PDFDocument.load(buf,{password:'',updateMetadata:false});
+  buf=null;
+  var jd=await openPdf(blob), font=await pd.embedFont(L.StandardFonts.Helvetica), embedded={};
+  var keys=Object.keys(marks.pages).filter(function(k){ return marks.pages[k].length; }).map(Number).sort(function(a,b){ return a-b; });
+  for(var qi=0;qi<keys.length;qi++){
+    var n=keys[qi]; if(n<1||n>pd.getPageCount()) continue;
+    progress('Writing page '+n+' ('+(qi+1)+' of '+keys.length+')...'); await tick();
+    var jp=await jd.getPage(n), vp=jp.getViewport({scale:1}), page=pd.getPage(n-1), rot=((jp.rotate%360)+360)%360, items=marks.pages[n];
+    var conv=function(x,y){ return vp.convertToPdfPoint(x,y); };
+    for(var ii=0;ii<items.length;ii++){
+      var it=items[ii], pt;
+      if(it.k==='pen'||it.k==='hl'){
+        page.drawSvgPath(strokePath(conv,it.p),{x:0,y:0,borderColor:hexRgb(L,it.c),borderWidth:it.w,borderOpacity:it.k==='hl'?0.35:1,borderLineCap:L.LineCapStyle.Round});
+      }else if(it.k==='box'){
+        var a=conv(it.x,it.y), b=conv(it.x+it.w,it.y), c=conv(it.x+it.w,it.y+it.h), d=conv(it.x,it.y+it.h);
+        function g(q){ return q[0].toFixed(2)+' '+(-q[1]).toFixed(2); }
+        page.drawSvgPath('M '+g(a)+' L '+g(b)+' L '+g(c)+' L '+g(d)+' Z',{x:0,y:0,color:hexRgb(L,it.c),borderWidth:0});
+      }else if(it.k==='text'){
+        var ls=linesOf(it), ok=WINANSI.test(String(it.s||'').replace(/\n/g,''));
+        if(ok){
+          ls.forEach(function(l,i){ if(!l) return; var q=conv(it.x,it.y+BASE*it.z+i*LH*it.z); page.drawText(l,{x:q[0],y:q[1],size:it.z,font:font,color:hexRgb(L,it.c),rotate:L.degrees(rot)}); });
+        }else{
+          var tp=await textPngBuf(it), im=await pd.embedPng(tp.buf), q2=conv(it.x,it.y+tp.h);
+          page.drawImage(im,{x:q2[0],y:q2[1],width:tp.w,height:tp.h,rotate:L.degrees(rot)});
+        }
+      }else if(it.k==='img'){
+        var ib=await imgSource(it.img); if(!ib) continue;
+        var emb=embedded[it.img];
+        if(!emb){ var ab=await ib.arrayBuffer(); emb=embedded[it.img]=(ib.type==='image/jpeg')?await pd.embedJpg(ab):await pd.embedPng(ab); }
+        var q3=conv(it.x,it.y+it.h);
+        page.drawImage(emb,{x:q3[0],y:q3[1],width:it.w,height:it.h,rotate:L.degrees(rot)});
+      }
+    }
+  }
+  progress('Saving the book...'); await tick();
+  var bytes=await pd.save({updateFieldAppearances:false});
+  try{ jd.destroy(); }catch(e){}
+  return bytes;
+}
+function imgSourceFor(name){ return function(id){ if(S&&S.imgBlobs[id]) return Promise.resolve(S.imgBlobs[id]); return idbGet(editDb,'imgs',name+'|'+id); }; }
+async function mergeInto(name,blob,marks,total,progress){
+  var bytes=await buildMarked(blob,marks,progress,imgSourceFor(name));
+  var nb=new Blob([bytes],{type:'application/pdf'});
+  progress('Checking the new book...'); await tick();
+  var chk=await openPdf(nb); var okPages=chk.numPages===total; try{ chk.destroy(); }catch(e){}
+  if(!okPages) throw mine('The checked copy did not match the book, so nothing was changed.');
+  var has=await idbGet(editDb,'orig',name);
+  if(!has) await idbPut(editDb,'orig',name,blob);
+  await idbPut(booksDb,'pdfs',name,nb);
+  await idbDel(editDb,'marks',name);
+  for(var i=0;i<(marks.imgs||[]).length;i++){ try{ await idbDel(editDb,'imgs',name+'|'+marks.imgs[i]); }catch(e){} }
+  if(window.mcqBk&&window.mcqBk.forget) window.mcqBk.forget(name);
+  return nb;
+}
+function busy(m){ var b=$('rdBusy'); if(!b) return; if(m){ $('rdBusyMsg').textContent=m; b.classList.remove('hidden'); } else b.classList.add('hidden'); }
+function failMsg(e){ return (e&&e.mine)?e.message:('Could not write the changes into the book'+(e&&e.message?' ('+e.message+')':'')+'. Your marks are still saved on top of the book.'); }
+function doMerge(thenClose){
+  if(!S||S.busy) return;
+  if(!countItems(S.marks)){ if(thenClose) realClose(); else say('There are no marks to save.'); return; }
+  S.busy=true; busy('Saving your changes into the book. Please wait.');
+  var name=S.name, blob=S.blob, marks=S.marks, total=S.numPages;
+  mergeInto(name,blob,marks,total,busy).then(function(nb){
+    busy('');
+    if(thenClose){ realClose(); return; }
+    S.busy=false; S.blob=nb; S.marks=emptyMarks(); S.undo=[]; S.redo=[]; S.imgBlobs={}; S.bm={}; S.sel=null;
+    var old=S.doc; return openPdf(nb).then(function(d){ S.doc=d; try{ old.destroy(); }catch(e){} renderPage(); ui(); say('Your changes are now part of the book.'); });
+  }).catch(function(e){ busy(''); if(S) S.busy=false; say(failMsg(e)); if(thenClose&&S) realClose(); });
+}
+function exportCopy(){
+  if(!S||S.busy) return;
+  if(!countItems(S.marks)){ say('There are no marks yet. The book is already a normal PDF.'); return; }
+  S.busy=true; busy('Making the PDF. Please wait.');
+  buildMarked(S.blob,S.marks,busy,imgSourceFor(S.name)).then(function(bytes){
+    var b=new Blob([bytes],{type:'application/pdf'}), a=document.createElement('a'), fn=String(S.name).replace(/\.pdf$/i,'')+' (with my marks).pdf';
+    a.href=URL.createObjectURL(b); a.download=fn; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },120000);
+    busy(''); S.busy=false;
+  }).catch(function(e){ busy(''); if(S) S.busy=false; say(failMsg(e)); });
+}
+
+/* ---------- open and close ---------- */
+function open(name,page){
+  if(S||opening) return;
+  opening=true; var rd=$('rd'); rd.classList.remove('hidden'); busy('Opening the book...');
+  Promise.all([loadPdfJs(),idbGet(booksDb,'pdfs',name),loadMarks(name)]).then(function(r){
+    var blob=r[1]; if(!blob) throw mine('The book was not found. Close this, press More on the chapter, then Change PDF or page, and pick the book again.');
+    return openPdf(blob).then(function(doc){
+      S={name:name,blob:blob,doc:doc,numPages:doc.numPages,page:Math.max(1,Math.min(doc.numPages,parseInt(page,10)||1)),zoom:1,tool:'hand',
+         col:{pen:'#d32f2f',hl:'#fdd835',text:'#111111'},size:{pen:2,hl:14,text:14},marks:r[2],undo:[],redo:[],dirty:false,rt:0,
+         imgBlobs:{},bm:{},bmLoading:{},sel:null,cur:null,rect:null,editing:null,editBox:null,pid:null,pen:false,busy:false};
+      $('rdTitle').textContent=String(name).replace(/\.pdf$/i,'');
+      $('rdOv').style.pointerEvents='none'; $('rdMenu').classList.add('hidden'); $('rdTools').scrollLeft=0;
+      busy(''); opening=false; ui(); renderPage();
+    });
+  }).catch(function(e){
+    opening=false; busy(''); rd.classList.add('hidden');
+    var m=e&&e.mine?e.message:(e&&e.name==='PasswordException'?'This PDF needs a password to open.':'The book could not be opened in the reader'+(e&&e.message?' ('+e.message+')':'')+'.');
+    say(m);
+  });
+}
+function realClose(){
+  if(!S) return; clearTimeout(S.st); if(S.task){ try{ S.task.cancel(); }catch(e){} }
+  var d=S.doc; S=null; try{ d.destroy(); }catch(e){}
+  $('rd').classList.add('hidden'); $('rdTxt').classList.add('hidden'); busy('');
+  var pc=$('rdPg'); if(pc){ pc.width=1; pc.height=1; } var ov=$('rdOv'); if(ov){ ov.width=1; ov.height=1; }
+}
+function closeReader(){
+  if(!S||S.busy) return;
+  if(S.editing) finishEdit(true);
+  saveMarksNow().then(function(){
+    if(countItems(S.marks)&&S.blob.size<=MERGE_MAX) doMerge(true); else realClose();
+  });
+}
+
+/* ---------- menu and settings list ---------- */
+function menuUi(){
+  var big=S.blob.size>MERGE_MAX, n=countItems(S.marks);
+  $('rdMMerge').classList.toggle('hidden',!n);
+  $('rdMMerge').textContent=big?'Write my marks into the book now (big book, can be slow)':'Write my marks into the book now';
+  $('rdMExport').classList.toggle('hidden',!n);
+  $('rdMClear').classList.toggle('hidden',!n);
+  $('rdMNote').textContent=big?'This book is big, so your marks stay as a layer on top and are not written into the file unless you press the first button.':'Your marks are written into the book when you close the reader.';
+  idbGet(editDb,'orig',S.name).then(function(o){ if(S) $('rdMRestore').classList.toggle('hidden',!o); }).catch(function(){});
+}
+function restoreOriginal(name,after){
+  idbGet(editDb,'orig',name).then(function(o){
+    if(!o) throw mine('No original copy is saved for this book.');
+    return idbPut(booksDb,'pdfs',name,o);
+  }).then(function(){
+    return Promise.all([idbDel(editDb,'orig',name),idbDel(editDb,'marks',name)]);
+  }).then(function(){ if(window.mcqBk&&window.mcqBk.forget) window.mcqBk.forget(name); if(after) after(); say('The original book is back. Your edits to it are gone.'); })
+  .catch(function(e){ say(e&&e.mine?e.message:'Could not restore the original book.'); });
+}
+function renderList(box){
+  if(!box) return;
+  Promise.all([idbKeys(editDb,'marks'),idbKeys(editDb,'orig')]).then(function(r){
+    var names={}; r[0].concat(r[1]).forEach(function(k){ names[String(k)]=1; });
+    var list=Object.keys(names).sort(); box.innerHTML='';
+    if(!list.length) return;
+    var h=document.createElement('h4'); h.className='sh'; h.textContent='Edited books'; box.appendChild(h);
+    list.forEach(function(name){
+      var hasM=r[0].indexOf(name)>=0, hasO=r[1].indexOf(name)>=0;
+      var row=document.createElement('div'); row.className='bkrow';
+      var nm=document.createElement('span'); nm.className='bn'; nm.textContent=name;
+      var sm=document.createElement('small'); sm.textContent=(hasO?'Original copy kept. ':'')+(hasM?'Has marks on top of the book.':''); nm.appendChild(sm); row.appendChild(nm);
+      function btn(t,fn,cls){ var b=document.createElement('button'); b.type='button'; b.className='btn ghost sm'+(cls?' '+cls:''); b.textContent=t; b.addEventListener('click',fn); row.appendChild(b); }
+      if(hasO) btn('Restore original',function(){ ask('Put the original book back? Everything you wrote or changed in it is lost.',function(){ restoreOriginal(name,function(){ renderList(box); if(window.mcqBk&&window.mcqBk.refresh) window.mcqBk.refresh(); }); },{yes:'Restore original',danger:true}); });
+      if(hasO) btn('Delete original copy',function(){ ask('Delete the saved original of this book to free space? You can no longer go back to it.',function(){ idbDel(editDb,'orig',name).then(function(){ renderList(box); if(window.mcqBk&&window.mcqBk.refresh) window.mcqBk.refresh(); }); },{yes:'Delete copy',danger:true}); });
+      if(hasM) btn('Discard marks',function(){ ask('Remove all marks on top of this book?',function(){ loadMarks(name).then(function(m){ return Promise.all((m.imgs||[]).map(function(id){ return idbDel(editDb,'imgs',name+'|'+id).catch(function(){}); })); }).then(function(){ return idbDel(editDb,'marks',name); }).then(function(){ renderList(box); }); },{yes:'Discard marks',danger:true}); });
+      box.appendChild(row);
+    });
+    idbKeys(booksDb,'pdfs').catch(function(){});
+  }).catch(function(){});
+}
+
+/* ---------- wiring ---------- */
+function init(){
+  var sw=$('rdSw'); if(!sw) return;
+  COLORS.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.className='rdsw'; b.setAttribute('data-c',c); b.setAttribute('aria-label','Color '+c); b.style.background=c; sw.appendChild(b); });
+  sw.addEventListener('click',function(e){
+    var b=e.target.closest('[data-c]'); if(!b||!S) return; var c=b.getAttribute('data-c');
+    if(S.editing){ S.editing.c=c; $('rdTxt').style.color=c; S.col.text=c; ui(); return; }
+    if(S.tool==='select'&&S.sel&&S.sel.k==='text'){ modItem(S.sel,{c:c}); S.col.text=c; ui(); return; }
+    S.col[GROUP[S.tool]||'pen']=c; ui();
+  });
+  $('rdTools').addEventListener('click',function(e){ var b=e.target.closest('[data-t]'); if(b&&S) setTool(b.getAttribute('data-t')); });
+  $('rdImg').addEventListener('click',function(){ if(S){ if(S.editing) finishEdit(true); $('rdFile').click(); } });
+  $('rdFile').addEventListener('change',function(e){ var f=e.target.files[0]; e.target.value=''; if(f&&S) addImage(f); });
+  $('rdUndo').addEventListener('click',function(){ if(S) doUndo(); });
+  $('rdRedo').addEventListener('click',function(){ if(S) doRedo(); });
+  $('rdClose').addEventListener('click',closeReader);
+  $('rdMenuBtn').addEventListener('click',function(e){ e.stopPropagation(); if(!S) return; var m=$('rdMenu'); if(m.classList.contains('hidden')){ menuUi(); m.classList.remove('hidden'); } else m.classList.add('hidden'); });
+  $('rdMenu').addEventListener('click',function(e){ e.stopPropagation(); });
+  document.addEventListener('click',function(){ var m=$('rdMenu'); if(m) m.classList.add('hidden'); });
+  $('rdMMerge').addEventListener('click',function(){ $('rdMenu').classList.add('hidden'); if(S){ saveMarksNow().then(function(){ doMerge(false); }); } });
+  $('rdMExport').addEventListener('click',function(){ $('rdMenu').classList.add('hidden'); exportCopy(); });
+  $('rdMClear').addEventListener('click',function(){ $('rdMenu').classList.add('hidden'); if(!S) return; ask('Remove all marks that are not yet written into the book?',function(){ if(!S) return; (S.marks.imgs||[]).forEach(function(id){ idbDel(editDb,'imgs',S.name+'|'+id).catch(function(){}); }); S.marks=emptyMarks(); S.undo=[]; S.redo=[]; S.sel=null; saveSoon(); draw(); ui(); },{yes:'Remove marks',danger:true}); });
+  $('rdMRestore').addEventListener('click',function(){ $('rdMenu').classList.add('hidden'); if(!S) return; var nm=S.name; ask('Put the original book back? Everything you wrote or changed in it is lost.',function(){ restoreOriginal(nm,function(){ if(S) realClose(); if(window.mcqBk&&window.mcqBk.refresh) window.mcqBk.refresh(); }); },{yes:'Restore original',danger:true}); });
+  $('rdPrev').addEventListener('click',function(){ if(S) goPage(S.page-1); });
+  $('rdNext').addEventListener('click',function(){ if(S) goPage(S.page+1); });
+  $('rdPage').addEventListener('change',function(){ if(S) goPage(this.value); });
+  $('rdZo').addEventListener('click',function(){ if(S) setZoom(S.zoom-0.25); });
+  $('rdZi').addEventListener('click',function(){ if(S) setZoom(S.zoom+0.25); });
+  $('rdSize').addEventListener('input',function(){
+    if(!S) return; var v=parseFloat(this.value), t=S.tool, key=(t==='hl')?'hl':((t==='text'||t==='retype'||t==='select')?'text':'pen');
+    S.size[key]=v; if(S.editing){ S.editing.z=v; placeEditor(); }
+  });
+  $('rdSel').addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]'); if(!b||!S) return; var a=b.getAttribute('data-a'), it=S.sel;
+    if(a==='done') finishEdit(true);
+    else if(a==='cancel') finishEdit(false);
+    else if(a==='edit'&&it){ S.editing=it; S.editNew=false; S.editBox=null; S.sel=null; openEditor(); }
+    else if(a==='smaller'&&it){ sizeChange(it,0.9); }
+    else if(a==='bigger'&&it){ sizeChange(it,1.1); }
+    else if(a==='delete'&&it){ delItem(S.page,it); S.sel=null; draw(); ui(); }
+  });
+  var ov=$('rdOv'); ov.addEventListener('pointerdown',onDown); ov.addEventListener('pointermove',onMove); ov.addEventListener('pointerup',onUp); ov.addEventListener('pointercancel',onUp);
+  $('rdTxt').addEventListener('input',function(){ if(S&&S.editing){ S.editing.s=this.value; placeEditor(); } });
+  $('rdTxt').addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); if(S) finishEdit(false); } });
+  document.addEventListener('keydown',function(e){
+    if(!S||$('rd').classList.contains('hidden')) return;
+    var tg=(e.target&&e.target.tagName)||''; if(tg==='TEXTAREA'||tg==='INPUT') return;
+    if(e.key==='ArrowRight'||e.key==='PageDown') goPage(S.page+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp') goPage(S.page-1);
+    else if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); doUndo(); }
+  });
+  var rz=null; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ if(S&&S.vp1) renderPage(); },250); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden&&S) saveMarksNow(); });
+  window.addEventListener('pagehide',function(){ if(S) saveMarksNow(); });
+}
+window.mcqReader={open:open,list:renderList,isOpen:function(){ return !!S||opening; }};
+init();
+})();
+
 </script>
 <script>
 /* v112 install app: service worker + Install button */

@@ -1,9 +1,9 @@
-/* MCQ Practice service worker (v112).
+/* MCQ Practice service worker (v114).
    Page: network first (so a new version of the app shows up as soon as you are online),
    falls back to the saved copy when offline or slow. Other same-site files: saved copy first,
    refreshed in the background. Your data (IndexedDB / localStorage) is not touched. */
-const CACHE = 'mcq-practice-v112';
-const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon-180.png'];
+const CACHE = 'mcq-practice-v114';
+const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon-180.png', 'pdf.min.js', 'pdf.worker.min.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
