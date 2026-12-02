@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- v118 changes: NEW. Quiz More area: (1) the outer button beside More is now Review later (id flagBtn, was Help) and the button inside More is now Help (id helpBtn, was Review later); CSS rules were renamed with the ids so the sizes did not change; flagged state shows the short text Flagged. (2) Change book or page (id bkChange) now sits where Ask AI was (a normal ghost button, hidden when no book is saved, as before) and Ask AI sits where Change was, as a split button: big Ask AI (id askAi, with the AI name in small text) and a small arrow (id askAiMenu) that opens the list #askAiList. The list has Google AI Mode (default), Claude, ChatGPT, Gemini, DeepSeek and My own address (only when set in Settings). The choice is saved in localStorage key mcq_askai (also in Back up everything under settings.askai). Google AI Mode address: https://www.google.com/search?udm=50&q={text}. Functions askSites, askKeyGet, askSiteNow, askUrl, askLabelSet, askMenuBuild, askMenuShow; askAi uses askUrl. Help, Practice and Import syllabus still use the Settings AI choice. -->
+<!-- v117 changes: NEW. (1) The PDF of a subject can be chosen on its own: button PDF on the subject row (data-a sp, window #bookModal in subject mode, functions qtSubModal and qtSubSave, variable bkSubj). It is the default PDF of all chapters of that subject (key sub:ID). Changing it updates every chapter that has no own PDF and keeps the chapter page numbers. (2) A chapter has its OWN PDF only when its entry in the book table has x:1 (key ch:ID {b,p,x:1,sp}). In Change PDF or page, picking a PDF different from the subject PDF makes it the chapter own PDF and sets the page to 1 (the user can still change it); picking the subject PDF again removes the own PDF (the old page comes back from sp). If the subject has no PDF yet, the PDF picked in a chapter still becomes the PDF of the whole subject (as before). New helpers chOwn, chBookOf (effective book of a chapter), bkSelChanged, bkChapterNote, bkOwnNow, bkChrome. chPgRange: a chapter with an own PDF gets From = its page and To empty, and own PDF chapters are skipped when looking for the next chapter. Practice cut, Open PDF, the quiz Open book, Move chapter and Restore use the new rule (Restore keeps x and sp). -->
+<!-- v116 changes: NEW. The Change PDF or page window (chapter mode, ids bookModal, bkCutBox) now has From page (bkFrom), To page (bkTo), a note (bkPgNote) and the button Download chapter PDF (bkCut, message bkCutMsg), the same as the Practice window. From and To are filled by itself from the saved chapter pages with the same rule as Practice (new shared function chPgRange; qpPgFill now uses it, same result). They follow the Page number box until the user types in From or To. The cut uses the book chosen in the Book list of that window (it need not be saved first) and, as in Practice, ticks the per-chapter box The PDF I attach has only the pages of this chapter. The cutting code is now shared: pdfCutCore (qpCutRun calls it, same behaviour). The box is hidden in the topic (non chapter) mode of this window. New: bkFromT, bkToT, bkCutMsg, bkPgFill, bkPages, bkCutRun. -->
 <!-- v115 changes: ONE backup place. Settings > Back up everything / Restore everything. Removed: Backup now (hidden), Backup library and Restore library (hidden, code kept), the Tracker Backup button (Tracker v11). Restore never replaces: Quiz adds what is missing (as before); Tracker and Timer are now MERGED (function rsMerge: old stays, new items and new days are added; matched by name for subjects and chapters, by day for days); text size is set only if none was saved. NEW Settings > My books > Link books folder (ids bfBtn, bfFiles, bfMsg; functions bfWanted, bfWalk, bfRun): pick the books folder once, books named in the book list that are missing are copied into the app by file name (showDirectoryPicker, or a multi file picker where the browser has none). The folder name is saved (localStorage mcq_bkfolder, also in the backup under settings.bkfolder). Reader marks are still NOT in the backup. v114 changes: NEW. In-app PDF reader (Settings > Open PDF with > In-app reader, now the default). Draw with pen and marker, erase, type text, add pictures, Retype (cover old words with a box and type new ones), move and resize, undo and redo. Marks autosave in IndexedDB mcq_pdfedit. On Close they are written into the stored book (books up to 40 MB); the first time, an untouched original is kept (Settings > Edited books: Restore original, Delete original copy). Bigger books keep the marks as a layer, with a Menu button to write them in. Needs extra files next to index.html: pdf.min.js and pdf.worker.min.js (pdf.js 3.11.174). New: style block v114 reader, markup id rd, script id readerJs (window.mcqReader), window.mcqBk glue in the main script, booksUi wrapper, div bkEdits. Marks are NOT in Back up everything. -->
 <!-- v113 changes: NEW. Settings has a new choice Open PDF with (select id pdfOpenSel, saved on this device in localStorage key mcq_pdfopen, not in the backup): Browser viewer (as before, default), Share sheet (choose an app: on Android a list of your installed PDF apps), or Save to Downloads. Open book and Open PDF read the choice. New functions pdfMode, pdfFileName, pdfSaveFile, pdfExternal (before bkUrl); bkGo and qtPdf only open the blank tab in Browser mode. Nothing else changed. -->
 <!-- v112 changes: NEW. The app can now be installed on the home screen like a normal app (PWA). Added: link rel manifest (manifest.webmanifest), apple-touch-icon and iOS web-app meta tags in the head; an Install app button (ids instRow, instBtn) in the Home header under the subtitle, shown only when the browser offers install (Chrome, Edge, Android) or on iPhone and iPad Safari where it explains Share then Add to Home Screen; hidden when the app already runs installed. New small script before the pdfLibSrc script (function names inst*) and service worker sw.js (saved copy for offline use, page is network first so new versions show up). Needs https (or localhost) and these files in the same folder as index.html: manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png. Nothing else changed. Quiz, Tracker, Timer, Backup, draw tool: not changed. -->
@@ -9,7 +12,7 @@
 <!-- v109 changes: FIX. After Download chapter PDF the message to the AI still said Use only pages X to Y. Cause: the app remembered the cut only while the same Practice window stayed open and only when From and To were unchanged; qpOpen made a new qpCtx each time, so the memory was lost. Now a tick box (id qpWholeCb) in the Practice window says The PDF I attach has only the pages of this chapter. It is saved for each chapter (localStorage key mcq_qpwhole, not in the Backup file), it is ticked by itself after a good cut, and the message reads the box (qpWhole is set from the box in the Copy handler). The old qpCtx.cut value is still set but not used. Nothing else changed. v108 changes: POLISH step 2. New app icon on the browser tab (teal rounded square with a white check mark, an SVG inside a link rel icon, no extra file). The tab title now shows the screen: Home is MCQ Practice, Tracker and Timer tabs are Tracker and Timer then MCQ Practice, a running quiz is Practice then the subject name, the results screen is Results then the subject name. New function appTitle in the main script (called at the end of show and from the hub setTab). Nothing else changed. v107 changes: POLISH step 1. All 44 alert and 14 confirm browser pop-ups are replaced by one in-app dialog (id dlgModal, ids dlgMsg dlgOk dlgNo, functions appAlert and appConfirm in a small script before the main script). Same words as before. Delete and Remove buttons are red and the focus starts on Cancel. Esc or a click outside means Cancel. Tab moves between the two buttons. Long functions (replace a set, backup, save quiz without answers) ask first and then run again with the flag askSkip. The Tracker and the Timer frames are not changed. v106 changes: FIX in Download chapter PDF. Locked books (PDF with an owner password, which open without a password) gave the error Expected instance of e, but got instance of undefined. The old PDF tool pdf-lib 1.17.1 cannot read locked PDFs. It is replaced by the fork cantoo pdf-lib 2.11.1 (still kept as text in script id pdfLibSrc, now 617 KB) and the book is opened with the empty password. The error message now tells the step (reading, counting, copying, saving), and a book that needs a real password says so. Nothing else changed. v105 changes: Subject rows in My library: the blue up and down arrows are removed. A small grip (6 dots) sits on the left of the subject name. Press it and move up or down to change the order (the open subject folds while you drag; Escape cancels; the order is saved when you let go). With the keyboard: Tab to the grip, then Up or Down arrow. The grip shows only when there are 2 or more subjects. New: class qtg, qtdrag, qtdragging; functions qtDragRows, qtDragKey, qtDragEnd. The old sup and sdn code stays in qtClick, unused. Nothing else changed. v104 changes: New button Download chapter PDF in the Practice window (ids qpCut, qpCutMsg). It cuts the pages From to To out of the saved subject PDF inside the browser (library pdf-lib 1.17.1 kept as text in script id pdfLibSrc and started only on the first press) and downloads a small PDF. After a cut, Copy message and open AI says the attached PDF has only the chapter pages, if the From and To boxes are unchanged. Nothing else changed. v103 changes: New button Generate curiosity in the chapter More window (first time mode). It opens the Practice window with the title Generate curiosity; Difficulty, Style and Question types are hidden. The message to the AI asks for questions to try before reading the chapter (surprising facts, why puzzles, real life and clinical hooks) and every Explanation ends with Read more and the heading of the chapter part. Same answer format, so the quiz is unchanged. New: button data-a gc, function qpTextFm, qpOpen has a third value fm. Normal Practice is unchanged. v102 changes: New round button at the top right of every screen (icon with 4 corners) that runs the whole app in full screen in the browser. Press it again, or press Esc, to leave. The icon changes while in full screen. It hides itself if the browser does not allow full screen. New ids and classes: fsBtn, fsbtn. Nothing else changed. v101 changes: FIX in the Tracker (now Tracker v10). The button Copy message and open AI in Import syllabus did not copy the message, so nothing could be pasted in DeepSeek. The hidden copy box is now inside the open window. The Tracker frame also has the clipboard-write permission. The Quiz and the Timer are not changed. v100 changes: The Tracker tab, Syllabus part, has an Import syllabus button (same idea as in the Quiz library). Only the Tracker app inside APPS changed (now Tracker v9); the Quiz and the Timer are not changed. v99 changes: Home has a tab row at the top: Quiz, Tracker, Timer. Quiz is the old Home, unchanged. Tracker is your tracker app v8 and Timer is your Study Timer v2, each in its own frame (their code is not changed, so no names clash). The frames start the first time you press the tab and stay alive, so a running timer keeps going when you change tab. The tab row shows only on Home. Storage keys stay separate: tracker_v1, study_timer_v1 and mcq_*. v98 changes: The Practice window fills From page and To page by itself from the saved chapter pages (Import syllabus or Open PDF). From is the saved page of the chapter. To is the page before the next chapter that has a saved page. If there is no later chapter with a page, To stays empty and a note tells the user. The user can still change both boxes. v97 changes: New button Import syllabus (My library panel). The AI reads a syllabus or a contents page and writes a list: Subject lines and Chapter lines with the printed page (Chapter: name | 45). The user pastes the list and the app adds the missing subjects and chapters (nothing is deleted or changed) and saves the PDF page for each chapter as printed page plus offset. One page offset per subject is saved (field o of the key sub:ID in the book table). v96 changes: New question type: key-points card (definition and explain questions). The question has no options. The user thinks and writes on paper, presses Show key points, ticks the points covered, then presses Done. Marks are partial (marks times points ticked divided by all points), no negative marks. A card counts as right only if all points are ticked. Practice window has a new tick box for the card type. The reader, the save text, the edit window and the results note know cards. Draw tool, backup format and MCQ questions are unchanged. v95 changes: Practice window has new choices: Difficulty (Mixed, Easy, Hard, Very hard), Style (Mixed, Facts, Understanding) and Question types (Normal, True or False, Assertion and Reason, NOT or EXCEPT, Clinical case, Match the following). The message to the AI is built from them and always has short quality rules. The quiz, the reader, the draw tool and all saved data are unchanged. The ROADMAP ideas were removed. v94 changes: Comment only, no code change. The ROADMAP line of the status block was restored (it was lost by mistake in v89 to v93) and the decision about IndexedDB is recorded. v93 changes: Cleanup only, no new feature. Removed code that nothing uses: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics and the click handlers for the removed Resume and Retry all missed buttons. v92 changes: In a quiz started from a chapter, Open book and Change book or page use the chapter PDF and page. Chapter More: Move up, Move down, Move to another subject. Subject row: up and down arrows. v91 changes: Chapter More window: the Retry all missed button is removed; new Open PDF button (and Change PDF or page after it is saved). One PDF per subject, one page per chapter. v90 changes: Removed the info line (Practised N times, Last score) from the chapter rows and from the chapter More window subtitle. v89 changes: The Quick test panel is now called My library and is the only library on Home. Quiz settings and Backup / restore moved into it (same ids). The old library panel (set list, Import new document) is hidden by CSS. New button Delete old library sets (only shown while old sets exist) deletes them with their attempts and pictures after one confirm. v88 changes: Removed the Resume button and the In progress text from the library set rows (Start quiz and More stay). Removed the Resume option from the Quick test chapter More window. Continue from Attempts / History (library) or Saved tests (Quick test). v87 changes: Cleaner chapter rows in the Quick test panel. Each chapter row has the name and info line, and only Practice and More (everything else is inside the More window), and only two buttons stay on the row (Practice and More); Resume, Sets, Missed, Rename and Delete are inside the More window. v86 changes: The Practice window now allows 1 to 100 questions (was 1 to 50). v85 changes: Retry all missed for a Quick test chapter. New button Missed (N) on the chapter row. It collects the missed questions of all saved tests of that chapter (newest answer wins), saves them as a NEW saved test named Missed - chapter - date (field mx), copies their pictures, and starts it. The same list again reuses the saved test. Missed tests do not count in the Practised line. v84 changes: Retry all missed for one library set. New button Retry all missed (N) in the set More window (hidden when N is 0). A question counts as missed when its newest saved answer was wrong or skipped (Finish now with Count the N I reached ignores the rest); a later right answer removes it. The quiz starts as a retry round (ir). v83 changes: (1) Choose the AI site from a list (Claude, ChatGPT, Gemini, DeepSeek, Other) in Settings and in the Practice window. One choice is used by Ask AI, Help and Quick test Practice. (2) Practice window has From page and To page, and the AI message says to use only those pages of the PDF. v82 changes: Quick test chapter tools. (1) Info line under each chapter: Practised N times, Last score R / N (P%). (2) Resume button on the chapter row. (3) Sets button: a window with all saved tests of the chapter, each with Resume, Start again and Delete (Delete also removes its attempts and pictures). (4) Settings shows a Quick tests line with the size. (5) Deleting a chapter or subject also deletes its saved tests. Retry rounds are marked with the field ir on finished attempts so they do not count as practice. v81 changes: Practice button on every chapter in the Quick test panel. A window asks how many questions, copies a ready AI message and opens the AI site (same AI site setting as Ask AI), then takes the pasted AI answer and saves it as a quick-test set (qtSetSave) and starts the quiz. The set remembers its subject id and chapter id (fields qs and qc). Edit question and the Retry code of Past results now also work for quick-test sets (the Past results panel on Home is hidden by an old CSS rule). v80 changes: Quick test area on Home (new panel under My library). You can add, rename and delete subjects, and add, rename and delete chapters inside a subject. The list is small, so it is kept in localStorage key mcq_qtsubs. Backup library and Restore include it under qt.subs (old backups still restore). No Practice button yet. v79 changes: Quick test storage foundation (no new screen). Quick-test sets and their attempts are kept in a new IndexedDB database (mcq_qt) with an in-memory mirror, so the 5 MB localStorage box is not used by them. Backup library and Restore include them under the new key qt (old backups still restore). Results screen: topics with the same percent now put the topic with more not-right answers first. v78 was skipped because weakest topic first already existed. v77 changes: Library fixes. (1) The Attempts window shows all attempts in ONE list, newest first (in progress and finished mixed). (2) The Resume button in the library row shows the question number, for example Resume Q12 / 40, when the set has ONE unfinished attempt; when it has MORE than one, Resume opens the Attempts window so the user picks. (3) The Backup / restore line on the Library screen shows Last backup: N days ago (or Never backed up). v76 changes: new Help button beside More on the Quiz screen (tap questions, then one ready message for the AI) and a small About me (3 short lines) in Settings. v75 changes: the big bottom button on the Quiz screen keeps the light outline look in all states (Skip question, Next question, See results, Back to results). v74 changes: Quiz screen polish for laptop. The Skip question button is now an outline button (light) while the question is not answered. Next question, See results and Back to results stay the dark main button. v73 changes: the default AI prompt is now empty. Ask AI sends only the question and options unless the user writes a prompt in Settings. Reset prompt makes it empty. v72 changes: Finish now asks what the result should count when the quiz was not finished: only the questions reached, or all questions (the rest count as skipped). The choice is saved in History. v71 changes: Copy question and Ask AI copy the text only again. The picture copying from v69 and v68 is removed (the user decided pictures are rarely needed and can be copied by hand). v70 changes: Mouse wheel on the top number strip is reversed: wheel up moves the strip right (later numbers), wheel down moves it left. v69 changes: The Copy picture button is removed. Copy question now copies the picture too, and Ask AI puts the picture on the clipboard so Ctrl+V pastes it in the AI chat. v68 changes: Copy picture button in the More menu (one combined picture for Ask AI: question picture on top, option pictures with letters under it) and mouse wheel moves the question number strip left and right. v67 changes: My pictures list in Settings (small picture, set name, question number, size, Remove) and a Pictures line under the storage bar. v66 changes: Rename or folder change moves the pictures of the set; Delete also deletes them (and tells how many). v65 changes: Save as .docx (with pictures) in the library More window, and loading that .docx brings the pictures back. v64 changes: Backup and Restore now include the pictures (question and options). v63 changes: Question picture opens the big view only with the magnifier button (tap on the picture does nothing). v62 changes: Big picture view with zoom (magnifier button on pictures). v61 changes: Draw tool touch fix (a resting palm or a lost touch no longer blocks the finger). v60 changes: Pictures step 2. Picture parts moved into the Edit question window (question and options A to D); pictures inside option cards. v59 changes: Pictures step 1 (Add, Change, Remove picture for a question). v58 changes: Resume quiz after Finish now (result screen and History). v57 changes: Draw tool redesign: small quiet pen button, slim toolbar that hides while drawing, Tools and Done buttons; the drawing layer is above everything so strokes over Skip, arrows, Index, More and Library draw and nothing is pressed (on top of v56) -->
 <!--
 HANDOFF STATUS (the AI updates this block in EVERY build; max 25 lines; it is newer than any handoff text)
-Version: v115 (NEW: one backup place, merge-only restore, Link books folder; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v114 (NEW: in-app PDF reader, see the v114 comment; tested by the AI in Chromium only, NOT on a real phone, NOT tested by the user) older: v113 (NEW: Open PDF with setting, see the v113 comment; tested by the AI in Chromium with mocks only, NOT on a real Android phone, NOT tested by the user) older: v112 (NEW: installable app / PWA, see the v112 comment; tested by the AI in Chromium with a local server; NOT tested by the user) older: v111 (NEW, small: MECEE-PG style button in Quiz settings; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v110 (NEW, the user said ok: Backup everything and Restore everything in Settings; tested by the AI in Chromium; NOT tested by the user) older: v109 (BUG FIX asked by the user: the message still told the AI to use only the original pages after the user attached the cut PDF; new tick box saved per chapter; tested by the AI in Chromium; NOT tested by the user) older: v108 (the user tested v107: works, said next; polish step 2: tab icon and tab title that shows the screen; tested by the AI in Chromium; NOT tested by the user) older: v107 (the user said ok to the polish plan; step 1: alert and confirm replaced by the in-app dialog; tested by the AI in Chromium; NOT tested by the user) older: v106 (the user sent a screenshot: Download chapter PDF showed Expected instance of e, but got instance of undefined on a real book; the AI reproduced it with locked test books made by qpdf (AES 128, AES 256, RC4 40 and 128); fixed by the fork cantoo pdf-lib 2.11.1 and load with password empty string; tested with all lock types in Node and in the browser; NOT tested by the user) older: v105 (the user did not like the blue up and down arrows on every subject row; asked for a drag button on the left of the subject name; plan approved with ok; pointer events on the grip, order saved with qtSubsSave; NOT tested by the user) older: v104 (the user said the book PDFs are above 100 MB and DeepSeek takes only 100 MB, so we cut the chapter pages inside the app; plan approved with ok; functions qpCutRun, qpCutMsg, pdfLibLoad, qpSafeName; flag qpWhole in qpPageLine; the cut is remembered as qpCtx.cut; NOT tested by the AI with a real 100 MB book, NOT tested by the user) older: v103 (the user asked: first time mode to make curiosity before reading a chapter; put it in the chapter More window as Generate curiosity, NOT as a tick box in Practice; built; NOT tested by the user) older: v102 (the user asked: a button to run the app in full screen; button #fsBtn fixed at top right, small script at the end of the file; NOT tested by the user) older: v101 (the user said Import syllabus in the Tracker did not paste in DeepSeek; cause: the hidden copy box was outside the modal dialog, so the copy failed; fixed in Tracker v10 and the frame got clipboard-write; tested by the AI with the real clipboard; NOT tested by the user) older: v100 (the user asked for it: INSIDE the Tracker Syllabus there must be an Import syllabus option like the library). Only the Tracker app text in APPS was rebuilt (base64 decoded, edited, encoded again; now Tracker v9). New in Tracker v9: button Import syllabus next to Paste my list (data-act isyl; functions isylText, isylParse, isylSend, isylDlg). Format: Subject: name then Chapter: name | teaching hours. A chapter with no hours gets 1 hour. The Add to box picks the year and a Year line wins. AI site choice shares localStorage key mcq_ai with the Quiz library. Not tested by the user yet. v99 (approved: the user said ok to the plan): HUB TABS. New nav #hubBar with buttons data-hub quiz, tracker, timer; frames are made by function frame inside a new script at the end of the file (variable APPS holds the two apps as base64 text, decoded to srcdoc). Container #hubApps. Body class hubapp hides main while Tracker or Timer is open. show() has one new line that calls hubSync(id): the tab row shows only when the screen is Home (setup), and any other screen resets the tab to Quiz. Frames have allow fullscreen and screen-wake-lock for the Timer F key. NOT tested by the AI: F full screen and screen awake inside the frame on a real laptop; whether the tracker data from the old file shows here (browser storage may be new for this file path, so press Backup in the tracker first); the user did not answer if the tab row should also show during a quiz, so it shows only on Home. The 2 old files stay unchanged and separate. Updating the apps later: the base64 text in APPS must be rebuilt from the new files. v98 (approved: the user said ok to idea 1): AUTO PAGE RANGE IN PRACTICE. Function qpPgFill(sid,cid), called at the end of qpOpen. It reads the book table key ch:ID (viewer page, already printed page plus offset) and the keys of the later chapters of the same subject in list order; the nearest later chapter with a bigger page gives To = that page minus 1. Note line #qpPgNote under the pages hint tells what was filled (empty when nothing is saved). The boxes #qpFrom and #qpTo are still free to edit and qpPages checks them as before. Nothing else changed. Ideas offered after v97 and NOT chosen: Paste and start button, Practice my weak topics, Practice a whole subject. v97 (approved: the user said do whatever you like, the vision is automation of subjects and syllabus): IMPORT SYLLABUS. Button #qtImpSyl in the My library header, window #isModal (select #isAi, button #isCopy, number box #isOff, textarea #isSrc, error #isErr, buttons #isGo and #isCancel). Functions isText (the AI message), isParse, isImport, isOpen, isClose. List format: Subject: name, then Chapter: name | printed page, optional Offset: N line inside a subject. Existing subjects and chapters are matched by name (not case sensitive) and are never changed or deleted; an existing chapter that has no page yet gets one. Page saved = printed page + offset, as key ch:ID {b,p} in the book table (b is empty until a PDF is picked; the Open PDF window then shows the saved page). The offset is saved as field o in key sub:ID (this entry can have an empty b). Offset order of use: Offset line in the list, then the box #isOff, then the saved offset, then 0. Small changes elsewhere: qtBkSave and qtMoveChapter keep the field o, Restore copies o, aiSelSync also fills #isAi, Escape closes #isModal. The AI does not know the PDF viewer pages, so the user must check 2 or 3 chapters with Open PDF. NOT tested by the AI: a real AI answer. v96. (1) KEY-POINTS CARD. In the text format a card is: number and question line, the line Type=short, 3 to 6 lines Point: text, then Marks, Topic, Explanation (the model answer). Reader: q.card=true and q.pts=[...]; a question with 2 or more Point lines is a card even without Type=short; a question with fewer than 2 points is counted as bad. A new numbered line starts a new question when the current one is a card or has Point lines. qsToText writes Type=short and Point lines. (2) Quiz: render() calls cardStart(q) (button #cardShow), cardReveal(q) (tick boxes in #cpts, button #cardDone, model answer in #ex with the heading Model answer), cardDone(), paintCard() (also used by paint() for review and resume). results[i]={s:right or wrong, t, k:"C", f:fraction, p:[ticks]}. right only if all points ticked; marksEarned += marks*f; no negative marks. (3) Results and Practice start treat cards as having an answer key (hasAny, noAns). (4) Edit window: for a card the Correct answer select is hidden, no option rows; key points cannot be edited; changing Marks changes marksEarned by (new-old)*f. (5) Practice window: tick box value cd in #qpTypes; QP_TYPES has cd; qpText has a card-only form and a mixed form (without cd the message is identical to v95). In Exam mode a card still shows its key points at once. Print shows only the question text of a card. v95: Practice window selects #qpDiff, #qpStyle and tick boxes nm, tf, ar, ne, cc, mt; data QP_DIFF, QP_STYLE, QP_TYPES; qpText(sn,cn,n,pf,pt,o); choices stay until the page is reloaded. The reader already accepts 2 to 5 options and many-line questions, so True or False, Assertion and Reason, NOT or EXCEPT, Clinical case and Match use the normal quiz. Comment only: ROADMAP line restored and updated, no code change. v93 (cleanup, approved with do all ideas): removed only code with ZERO references: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics, and the data-a=rz and data-a=ms handlers in qtClick. NOT removed on purpose, because it is still wired to the quiz, history and backup code: the hidden old library panel code (renderLib, import window, old More and Attempts windows, rename window), qtMissedFrom and the other missed helpers. Removing those blind could break the quiz; do it only with a full test list from the user. v92 (approved: do all ideas): (1) In a quiz started from a Quick test chapter (found by bkChCtx: libSource name and folder match a qtSets item with qs and qc), the Open book button and Change book or page use qtPdf, so they open the chapter PDF at the chapter page. Other quizzes keep the old topic behaviour. (2) Chapter More window: Move up (cup), Move down (cdn), Move to another subject (mv, picker qcMovePick, action mt, function qtMoveChapter). Moving changes only qs of the saved tests (their key and attempts stay); the page entry is cleared if the new subject has another PDF; if the new subject has no PDF it adopts the chapter PDF. (3) Subject row has up (sup) and down (sdn) arrow buttons. The next version v93 is the code cleanup. v91 (approved by the user): (1) Retry all missed is removed from the chapter More window (the code qtMissedStart stays, unused). (2) New buttons in that window: Open PDF (data-a=pf) and Change PDF or page (data-a=pc, only after saved). Design chosen by the user: ONE PDF per SUBJECT and ONE PAGE per CHAPTER. Data in the book table (localStorage mcq_books, also in Backup under books): key sub:SUBJECTID gives {b:file,p:1}; key ch:CHAPTERID gives {b:file,p:page}. The subject entry is the source of truth for the file. The same window #bookModal is reused (variable bkCh is set in this mode, null in the quiz mode; bkSave calls qtBkSave when bkCh is set). Functions qtBkModal, qtPdf, qtBkSave, qtBkDrop (deleting a chapter or subject removes its keys). Changing the PDF in one chapter changes it for the whole subject. Not tested by the AI: page jump in a real PDF viewer. v90 (the user asked): the info line Practised N times, Last score is removed from the chapter rows and from the subtitle of the chapter More window. The function qtInfoText stays in the code, unused. Nothing else changed. v89 (the user chose option C: delete the old library): (1) Home has ONE panel, My library (this is the old Quick test panel, subjects and chapters). (2) Quiz settings (#sdet) and Backup / restore moved into it, same ids, and the message line #lmsg moved too. (3) The old library panel #libPanel is hidden by CSS (#libPanel{display:none}); its code stays, unused, so no old function breaks. (4) New button #oldDel (row #oldRow, text #oldInfo) Delete old library sets: shown only while mcq_lib has sets without the QT mark; one confirm; then it removes the sets, their attempts (session map) and their pictures. Functions oldSets, oldUi (called from renderLib), oldDelete. The Import new document button is hidden with the old panel. Nothing else changed. v88 (approved by the user, because History already lets you continue): (1) the Resume button AND the In progress text are removed from the library set rows; a row has only Start quiz and More. (2) The Quick test chapter More window has no Resume option now (the Saved tests window still has Resume for each test). The functions qtResumeLabel and qtResumeChapter and the data-a=rz handler stay in the code, unused. Nothing else changed. v87 (the user said the chapter rows look unprofessional and cluttered; the AI showed before and after pictures): Quick test chapter rows are now small cards (class qch). Each row shows the name with the info line on the left, and only two buttons on the right: Practice and More (data-a=cm; the user asked for exactly this). More opens the window #qcModal (#qcTitle, #qcSub, #qcActs built by qcOpen, #qcClose) with: Saved tests (N), Retry all missed (N), Rename, Delete. These buttons carry data-a and call qtClick, so all confirms and deletes work as before. Functions qcOpen, qcClose. The old qtc classes stay for the add and rename edit rows and the Add chapter row. Nothing else changed. v86: the Practice window allows 1 to 100 questions (input #qpN max and the check in qpNum). Nothing else changed. v85 (approved): Retry all missed for a QUICK TEST chapter. Button data-a=ms, text Missed (N), on the chapter row (shown only when N is above 0). qtMissedFrom(rows) goes through all finished attempts of all saved tests of the chapter, oldest first, by question text (qKey); the newest answer wins (same rule as v84, including the Finish now rule). qtMissedStart makes a NEW saved test: name Missed - chapter - date, set fields mx:1 and mk:signature (the list of question keys), qs and qc as the chapter. qsToText writes the questions, so the numbers start again at 1. qmCopyPics copies the pictures (all five slots, keys sessKey of the new set, number, slot) to the new set before the quiz starts. If a saved missed test of the chapter has the same list (mk), it is started again and no new test is made. The questions are in reading order: the oldest saved test first, then the question order inside it. Missed tests do not count in the Practised and Last score line (the Sets window still shows their own numbers and the tag Missed questions). A right answer in a missed test removes the question from the list for the whole chapter.
+Version: v118 (NEW: Review later and Help swapped, Change book and Ask AI swapped, Ask AI split button with AI list and Google AI Mode default remembered; tested by the AI in Chromium, NOT tested by the user) older: v117 (NEW: subject PDF button on the subject row = default PDF of its chapters; a chapter picking another PDF gets it as its own and page 1; tested by the AI in Chromium, NOT tested by the user) older: v116 (NEW: From, To and Download chapter PDF in the Change PDF or page window, auto filled from the saved chapter pages; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v115 (NEW: one backup place, merge-only restore, Link books folder; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) (then: Library Backup / restore box removed; Link books folder tells you when the page is inside another app) older: v114 (NEW: in-app PDF reader, see the v114 comment; tested by the AI in Chromium only, NOT on a real phone, NOT tested by the user) older: v113 (NEW: Open PDF with setting, see the v113 comment; tested by the AI in Chromium with mocks only, NOT on a real Android phone, NOT tested by the user) older: v112 (NEW: installable app / PWA, see the v112 comment; tested by the AI in Chromium with a local server; NOT tested by the user) older: v111 (NEW, small: MECEE-PG style button in Quiz settings; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v110 (NEW, the user said ok: Backup everything and Restore everything in Settings; tested by the AI in Chromium; NOT tested by the user) older: v109 (BUG FIX asked by the user: the message still told the AI to use only the original pages after the user attached the cut PDF; new tick box saved per chapter; tested by the AI in Chromium; NOT tested by the user) older: v108 (the user tested v107: works, said next; polish step 2: tab icon and tab title that shows the screen; tested by the AI in Chromium; NOT tested by the user) older: v107 (the user said ok to the polish plan; step 1: alert and confirm replaced by the in-app dialog; tested by the AI in Chromium; NOT tested by the user) older: v106 (the user sent a screenshot: Download chapter PDF showed Expected instance of e, but got instance of undefined on a real book; the AI reproduced it with locked test books made by qpdf (AES 128, AES 256, RC4 40 and 128); fixed by the fork cantoo pdf-lib 2.11.1 and load with password empty string; tested with all lock types in Node and in the browser; NOT tested by the user) older: v105 (the user did not like the blue up and down arrows on every subject row; asked for a drag button on the left of the subject name; plan approved with ok; pointer events on the grip, order saved with qtSubsSave; NOT tested by the user) older: v104 (the user said the book PDFs are above 100 MB and DeepSeek takes only 100 MB, so we cut the chapter pages inside the app; plan approved with ok; functions qpCutRun, qpCutMsg, pdfLibLoad, qpSafeName; flag qpWhole in qpPageLine; the cut is remembered as qpCtx.cut; NOT tested by the AI with a real 100 MB book, NOT tested by the user) older: v103 (the user asked: first time mode to make curiosity before reading a chapter; put it in the chapter More window as Generate curiosity, NOT as a tick box in Practice; built; NOT tested by the user) older: v102 (the user asked: a button to run the app in full screen; button #fsBtn fixed at top right, small script at the end of the file; NOT tested by the user) older: v101 (the user said Import syllabus in the Tracker did not paste in DeepSeek; cause: the hidden copy box was outside the modal dialog, so the copy failed; fixed in Tracker v10 and the frame got clipboard-write; tested by the AI with the real clipboard; NOT tested by the user) older: v100 (the user asked for it: INSIDE the Tracker Syllabus there must be an Import syllabus option like the library). Only the Tracker app text in APPS was rebuilt (base64 decoded, edited, encoded again; now Tracker v9). New in Tracker v9: button Import syllabus next to Paste my list (data-act isyl; functions isylText, isylParse, isylSend, isylDlg). Format: Subject: name then Chapter: name | teaching hours. A chapter with no hours gets 1 hour. The Add to box picks the year and a Year line wins. AI site choice shares localStorage key mcq_ai with the Quiz library. Not tested by the user yet. v99 (approved: the user said ok to the plan): HUB TABS. New nav #hubBar with buttons data-hub quiz, tracker, timer; frames are made by function frame inside a new script at the end of the file (variable APPS holds the two apps as base64 text, decoded to srcdoc). Container #hubApps. Body class hubapp hides main while Tracker or Timer is open. show() has one new line that calls hubSync(id): the tab row shows only when the screen is Home (setup), and any other screen resets the tab to Quiz. Frames have allow fullscreen and screen-wake-lock for the Timer F key. NOT tested by the AI: F full screen and screen awake inside the frame on a real laptop; whether the tracker data from the old file shows here (browser storage may be new for this file path, so press Backup in the tracker first); the user did not answer if the tab row should also show during a quiz, so it shows only on Home. The 2 old files stay unchanged and separate. Updating the apps later: the base64 text in APPS must be rebuilt from the new files. v98 (approved: the user said ok to idea 1): AUTO PAGE RANGE IN PRACTICE. Function qpPgFill(sid,cid), called at the end of qpOpen. It reads the book table key ch:ID (viewer page, already printed page plus offset) and the keys of the later chapters of the same subject in list order; the nearest later chapter with a bigger page gives To = that page minus 1. Note line #qpPgNote under the pages hint tells what was filled (empty when nothing is saved). The boxes #qpFrom and #qpTo are still free to edit and qpPages checks them as before. Nothing else changed. Ideas offered after v97 and NOT chosen: Paste and start button, Practice my weak topics, Practice a whole subject. v97 (approved: the user said do whatever you like, the vision is automation of subjects and syllabus): IMPORT SYLLABUS. Button #qtImpSyl in the My library header, window #isModal (select #isAi, button #isCopy, number box #isOff, textarea #isSrc, error #isErr, buttons #isGo and #isCancel). Functions isText (the AI message), isParse, isImport, isOpen, isClose. List format: Subject: name, then Chapter: name | printed page, optional Offset: N line inside a subject. Existing subjects and chapters are matched by name (not case sensitive) and are never changed or deleted; an existing chapter that has no page yet gets one. Page saved = printed page + offset, as key ch:ID {b,p} in the book table (b is empty until a PDF is picked; the Open PDF window then shows the saved page). The offset is saved as field o in key sub:ID (this entry can have an empty b). Offset order of use: Offset line in the list, then the box #isOff, then the saved offset, then 0. Small changes elsewhere: qtBkSave and qtMoveChapter keep the field o, Restore copies o, aiSelSync also fills #isAi, Escape closes #isModal. The AI does not know the PDF viewer pages, so the user must check 2 or 3 chapters with Open PDF. NOT tested by the AI: a real AI answer. v96. (1) KEY-POINTS CARD. In the text format a card is: number and question line, the line Type=short, 3 to 6 lines Point: text, then Marks, Topic, Explanation (the model answer). Reader: q.card=true and q.pts=[...]; a question with 2 or more Point lines is a card even without Type=short; a question with fewer than 2 points is counted as bad. A new numbered line starts a new question when the current one is a card or has Point lines. qsToText writes Type=short and Point lines. (2) Quiz: render() calls cardStart(q) (button #cardShow), cardReveal(q) (tick boxes in #cpts, button #cardDone, model answer in #ex with the heading Model answer), cardDone(), paintCard() (also used by paint() for review and resume). results[i]={s:right or wrong, t, k:"C", f:fraction, p:[ticks]}. right only if all points ticked; marksEarned += marks*f; no negative marks. (3) Results and Practice start treat cards as having an answer key (hasAny, noAns). (4) Edit window: for a card the Correct answer select is hidden, no option rows; key points cannot be edited; changing Marks changes marksEarned by (new-old)*f. (5) Practice window: tick box value cd in #qpTypes; QP_TYPES has cd; qpText has a card-only form and a mixed form (without cd the message is identical to v95). In Exam mode a card still shows its key points at once. Print shows only the question text of a card. v95: Practice window selects #qpDiff, #qpStyle and tick boxes nm, tf, ar, ne, cc, mt; data QP_DIFF, QP_STYLE, QP_TYPES; qpText(sn,cn,n,pf,pt,o); choices stay until the page is reloaded. The reader already accepts 2 to 5 options and many-line questions, so True or False, Assertion and Reason, NOT or EXCEPT, Clinical case and Match use the normal quiz. Comment only: ROADMAP line restored and updated, no code change. v93 (cleanup, approved with do all ideas): removed only code with ZERO references: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics, and the data-a=rz and data-a=ms handlers in qtClick. NOT removed on purpose, because it is still wired to the quiz, history and backup code: the hidden old library panel code (renderLib, import window, old More and Attempts windows, rename window), qtMissedFrom and the other missed helpers. Removing those blind could break the quiz; do it only with a full test list from the user. v92 (approved: do all ideas): (1) In a quiz started from a Quick test chapter (found by bkChCtx: libSource name and folder match a qtSets item with qs and qc), the Open book button and Change book or page use qtPdf, so they open the chapter PDF at the chapter page. Other quizzes keep the old topic behaviour. (2) Chapter More window: Move up (cup), Move down (cdn), Move to another subject (mv, picker qcMovePick, action mt, function qtMoveChapter). Moving changes only qs of the saved tests (their key and attempts stay); the page entry is cleared if the new subject has another PDF; if the new subject has no PDF it adopts the chapter PDF. (3) Subject row has up (sup) and down (sdn) arrow buttons. The next version v93 is the code cleanup. v91 (approved by the user): (1) Retry all missed is removed from the chapter More window (the code qtMissedStart stays, unused). (2) New buttons in that window: Open PDF (data-a=pf) and Change PDF or page (data-a=pc, only after saved). Design chosen by the user: ONE PDF per SUBJECT and ONE PAGE per CHAPTER. Data in the book table (localStorage mcq_books, also in Backup under books): key sub:SUBJECTID gives {b:file,p:1}; key ch:CHAPTERID gives {b:file,p:page}. The subject entry is the source of truth for the file. The same window #bookModal is reused (variable bkCh is set in this mode, null in the quiz mode; bkSave calls qtBkSave when bkCh is set). Functions qtBkModal, qtPdf, qtBkSave, qtBkDrop (deleting a chapter or subject removes its keys). Changing the PDF in one chapter changes it for the whole subject. Not tested by the AI: page jump in a real PDF viewer. v90 (the user asked): the info line Practised N times, Last score is removed from the chapter rows and from the subtitle of the chapter More window. The function qtInfoText stays in the code, unused. Nothing else changed. v89 (the user chose option C: delete the old library): (1) Home has ONE panel, My library (this is the old Quick test panel, subjects and chapters). (2) Quiz settings (#sdet) and Backup / restore moved into it, same ids, and the message line #lmsg moved too. (3) The old library panel #libPanel is hidden by CSS (#libPanel{display:none}); its code stays, unused, so no old function breaks. (4) New button #oldDel (row #oldRow, text #oldInfo) Delete old library sets: shown only while mcq_lib has sets without the QT mark; one confirm; then it removes the sets, their attempts (session map) and their pictures. Functions oldSets, oldUi (called from renderLib), oldDelete. The Import new document button is hidden with the old panel. Nothing else changed. v88 (approved by the user, because History already lets you continue): (1) the Resume button AND the In progress text are removed from the library set rows; a row has only Start quiz and More. (2) The Quick test chapter More window has no Resume option now (the Saved tests window still has Resume for each test). The functions qtResumeLabel and qtResumeChapter and the data-a=rz handler stay in the code, unused. Nothing else changed. v87 (the user said the chapter rows look unprofessional and cluttered; the AI showed before and after pictures): Quick test chapter rows are now small cards (class qch). Each row shows the name with the info line on the left, and only two buttons on the right: Practice and More (data-a=cm; the user asked for exactly this). More opens the window #qcModal (#qcTitle, #qcSub, #qcActs built by qcOpen, #qcClose) with: Saved tests (N), Retry all missed (N), Rename, Delete. These buttons carry data-a and call qtClick, so all confirms and deletes work as before. Functions qcOpen, qcClose. The old qtc classes stay for the add and rename edit rows and the Add chapter row. Nothing else changed. v86: the Practice window allows 1 to 100 questions (input #qpN max and the check in qpNum). Nothing else changed. v85 (approved): Retry all missed for a QUICK TEST chapter. Button data-a=ms, text Missed (N), on the chapter row (shown only when N is above 0). qtMissedFrom(rows) goes through all finished attempts of all saved tests of the chapter, oldest first, by question text (qKey); the newest answer wins (same rule as v84, including the Finish now rule). qtMissedStart makes a NEW saved test: name Missed - chapter - date, set fields mx:1 and mk:signature (the list of question keys), qs and qc as the chapter. qsToText writes the questions, so the numbers start again at 1. qmCopyPics copies the pictures (all five slots, keys sessKey of the new set, number, slot) to the new set before the quiz starts. If a saved missed test of the chapter has the same list (mk), it is started again and no new test is made. The questions are in reading order: the oldest saved test first, then the question order inside it. Missed tests do not count in the Practised and Last score line (the Sets window still shows their own numbers and the tag Missed questions). A right answer in a missed test removes the question from the list for the whole chapter.
 v84: library set button #lmMissed (Retry all missed (N)); functions qKey, missedState, missedFrom, missedCount, retryAllMissed. Finish now: Count the N I reached ignores the rest; Count all counts the rest as missed. Unfinished attempts are ignored. Edited question text counts as new. v83: AI list (#aiSel, #qpAi; AI_SITES, aiSiteKey, aiSitePick, aiSelFill, aiSelSync); Practice has #qpFrom and #qpTo (qpPages, qpPageLine). Tested by the user: works.
 v82: chapter info line, Resume and Sets buttons per chapter, Sets window #qsModal, Settings line stQt. Retry rounds are marked ir on finished attempts. Deleting a chapter or subject also deletes its saved tests, attempts and pictures. KNOWN GAP, not fixed: Restore into a browser that already has a subject of the same name but another id leaves restored tests unattached (hidden). Sets whose chapter was deleted in v80 or v81 stay hidden.
 v81: Practice button (data-a=pr), window #qpModal. Set object {name,src,n,d,f,qs,qc}: f is the subject name with the hidden mark, qs subject id, qc chapter id. v80: Quick test panel, data in localStorage key mcq_qtsubs. v79: quick-test sets and attempts live in IndexedDB database mcq_qt with an in-memory mirror (qtSets, qtSessStr); folder starts with the hidden mark QT_MARK (char code 3). Backup JSON key qt {sets,sess,subs}.
@@ -376,9 +379,19 @@ details.g>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2
 @media (max-width:480px){#qmore .gb{padding:14px;gap:10px}#qmore .gb .btn{font-size:.9375rem;padding:10px 6px}}
 #qmore #pause{display:none}
 #qmore #finish{color:var(--bad)}
-#qmore #bkChange{grid-column:1/-1;background:none;border:none;color:var(--mute);font:inherit;font-size:.9375rem;padding:4px;cursor:pointer;text-decoration:underline}
+/* v118: Ask AI is a split button (big Ask AI + small arrow that opens the AI list); Change book or page sits where Ask AI was */
+#qmore .askrow{grid-column:1/-1;display:flex;gap:8px}
+#qmore .askrow #askAi{flex:1;width:auto;min-width:0}
+#qmore .askrow #askAiMenu{flex:none;width:56px;padding:0;font-size:1.125rem}
+#qmore #askAi small{display:block;margin-top:2px;font-size:.75rem;font-weight:400;color:var(--mute);line-height:1.1}
+#qmore .asklist{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+#qmore .asklist.hidden{display:none}
+#qmore .asklist button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card-2);color:var(--ink-2);font:inherit;font-size:.9375rem;cursor:pointer;text-align:left}
+#qmore .asklist button:hover{background:var(--line-soft)}
+#qmore .asklist button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#qmore .asklist button[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
 #qmore #bkChange.hidden{display:none}
-.exam #qmore #openBook,.exam #qmore #bkChange,.exam #qmore #askAi{display:none}
+.exam #qmore #openBook,.exam #qmore #bkChange,.exam #qmore .askrow,.exam #qmore .asklist{display:none}
 /* v60: pictures (question picture above options, option picture inside the card, picture parts in the Edit window) */
 .qpic{margin:0 0 16px;text-align:center}
 .qpic img{display:inline-block;max-width:100%;max-height:36vh;border-radius:12px;border:1px solid var(--line-soft);background:#fff}
@@ -410,12 +423,12 @@ details.g>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2
 .epic img{max-height:80px;max-width:140px;border-radius:8px;border:1px solid var(--line-soft);background:#fff}
 .epic .en{flex-basis:100%;order:5;color:var(--mute);font-size:.8125rem}
 .nopic .epic{display:none}
-.exam #qmore #flag{grid-column:1/-1}
+.exam #qmore #helpBtn{grid-column:1/-1}
 .exam #qmore #finish{grid-column:1/-1}
 #bookModal .bkmsg{margin:12px 0 0;font-size:.9375rem;color:var(--bad);min-height:1.2em}
 #bookModal .bknote{margin:8px 0 0;font-size:.875rem;color:var(--mute)}
 #bookModal .bkname{margin:8px 0 0;font-size:.9375rem;color:var(--ink-2);word-break:break-all}
-.exam #qmore #flag{grid-column:1/-1}
+.exam #qmore #helpBtn{grid-column:1/-1}
 
 #rqCard .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 #rqCard .cg>div{min-width:0}
@@ -455,9 +468,13 @@ details.g>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2
 /* v76: Help button beside More, Help window chips */
 .morerow{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
 .morerow #qmore{flex:1;min-width:0;margin-top:0}
-#helpBtn{flex:none;display:inline-flex;align-items:center;padding:18px 22px;border:1px solid var(--line-soft);border-radius:16px;background:var(--card-2);color:var(--ink-2);font:inherit;font-weight:500;font-size:1.0625rem;cursor:pointer;position:relative;z-index:6;transition:background .15s}
-#helpBtn:hover{background:var(--line-soft)}
-#helpBtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#flagBtn{flex:none;display:inline-flex;align-items:center;padding:18px 22px;border:1px solid var(--line-soft);border-radius:16px;background:var(--card-2);color:var(--ink-2);font:inherit;font-weight:500;font-size:1.0625rem;cursor:pointer;position:relative;z-index:6;transition:background .15s}
+/* the box keeps the exact size the Help button had: the hidden word Help sets the size, the label sits on top in smaller text */
+#flagBtn .fsz{visibility:hidden}
+#flagBtn .flb{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 5px;font-size:.875rem;line-height:1.15}
+#flagBtn:hover{background:var(--line-soft)}
+#flagBtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#flagBtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
 .hchips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .hchip{padding:12px 18px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card-2);color:var(--ink-2);font:inherit;font-size:1rem;cursor:pointer;transition:background .15s,border-color .15s}
 .hchip:hover{background:var(--line-soft)}
@@ -581,6 +598,7 @@ body.hubapp main{display:none}
 .rdbusy{position:absolute;inset:0;z-index:9;background:rgba(8,10,15,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 .rdbusy div{background:var(--card);color:var(--ink);padding:18px 20px;border-radius:14px;max-width:320px;text-align:center;font-size:14px;font-weight:600}
 #qpCutMsg:empty{display:none}
+#bkPgNote:empty,#bkCutMsg:empty{display:none}
 .qtg{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:34px;padding:0;background:transparent;border:none;color:var(--mute);cursor:grab;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .qtg:hover{color:var(--ink);background:var(--line-soft)}
 .qtg:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
@@ -702,7 +720,11 @@ body.hubapp main{display:none}
           </div>
         </div>
       </details>
-      <details class="g">
+      <div class="row hidden" id="oldRow">
+        <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
+        <small id="oldInfo"></small>
+      </div>
+      <details class="g" style="display:none">
         <summary><span>Backup / restore</span><small id="bakSub">Save or load a library file</small></summary>
         <div class="gb">
           <p class="hint" style="margin:0 0 8px">Backup and restore are in one place now: Settings (gear) &gt; Back up everything. Restore never replaces what you have. It only adds what is missing.</p>
@@ -710,10 +732,6 @@ body.hubapp main{display:none}
             <button class="btn ghost" id="lbak">Backup library</button>
             <label class="btn ghost" for="lbfile">Restore library</label>
             <input type="file" id="lbfile" accept=".json,application/json" class="hidden">
-          </div>
-          <div class="row hidden" id="oldRow">
-            <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
-            <small id="oldInfo"></small>
           </div>
         </div>
       </details>
@@ -777,8 +795,8 @@ body.hubapp main{display:none}
     <summary><span>More</span><small id="qmsum"></small></summary>
     <div class="gb">
       <div class="row">
-        <button class="btn ghost" id="flag" aria-pressed="false">Review later</button>
-        <button class="btn ghost" id="askAi">Ask AI</button>
+        <button class="btn ghost" id="helpBtn" type="button">Help</button>
+        <button class="btn ghost hidden" id="bkChange" type="button">Change book or page</button>
         <button class="btn ghost" id="pause" hidden>Pause timer</button>
       </div>
       <div class="row">
@@ -789,10 +807,14 @@ body.hubapp main{display:none}
         <button class="btn ghost" id="openBook">Open book</button>
         <button class="btn ghost" id="finish">Finish now</button>
       </div>
-      <button type="button" id="bkChange" class="hidden">Change book or page</button>
+      <div class="askrow">
+        <button class="btn ghost" id="askAi" type="button">Ask AI</button>
+        <button class="btn ghost" id="askAiMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="askAiList" aria-label="Choose which AI to ask" title="Choose which AI to ask">&#9662;</button>
+      </div>
+      <div class="asklist hidden" id="askAiList" role="menu" aria-label="Which AI"></div>
     </div>
   </details>
-  <button type="button" id="helpBtn">Help</button>
+  <button type="button" id="flagBtn" aria-pressed="false"><span class="fsz" aria-hidden="true">Help</span><span class="flb">Review later</span></button>
   </div>
 </section>
 
@@ -1014,14 +1036,25 @@ body.hubapp main{display:none}
 
 <div class="modal hidden" id="bookModal" role="dialog" aria-modal="true" aria-label="Open book">
   <div class="mbox">
-    <h3>Open book</h3>
+    <h3 id="bkTitle">Open book</h3>
     <div class="bkname" id="bkTopic"></div>
     <div id="bkSelRow"><label for="bkSel">Book</label><select id="bkSel"></select></div>
     <div class="row"><button class="btn ghost" id="bkPick" type="button">Pick PDF file</button></div>
     <input type="file" id="bkFile" accept="application/pdf,.pdf" hidden>
-    <label for="bkPage">Page number</label>
+    <label for="bkPage" id="bkPageLbl">Page number</label>
     <input type="number" id="bkPage" min="1" step="1" placeholder="e.g. 45">
     <div class="bknote">Use the page number shown in the PDF viewer, not the printed number in the book.</div>
+    <div id="bkCutBox" class="hidden">
+      <div class="half">
+        <div><label for="bkFrom">From page (optional)</label><input type="number" id="bkFrom" min="1" step="1" placeholder="e.g. 12"></div>
+        <div><label for="bkTo">To page (optional)</label><input type="number" id="bkTo" min="1" step="1" placeholder="e.g. 20"></div>
+      </div>
+      <p class="hint">Pages: use the page numbers shown in the PDF viewer, not the printed numbers. Empty means the whole PDF.</p>
+      <p class="hint" id="bkPgNote" style="margin-top:6px"></p>
+      <div class="row"><button class="btn ghost" id="bkCut" type="button">Download chapter PDF</button></div>
+      <p class="hint" style="margin-top:6px">Big book (above 100 MB)? Press this to make a small PDF with only the pages From to To. It uses the book chosen above.</p>
+      <p class="hint" id="bkCutMsg" style="margin-top:6px" role="status"></p>
+    </div>
     <div class="bkmsg" id="bkMsg" role="alert"></div>
     <div class="row">
       <button class="btn" id="bkSave" type="button">Save &amp; open</button>
@@ -1056,7 +1089,7 @@ body.hubapp main{display:none}
     <h4 class="sh">Ask AI</h4>
     <label for="aiSel">Which AI</label>
     <select id="aiSel" aria-label="Which AI"></select>
-    <p class="hint" style="margin-top:8px">This choice is used by Ask AI, Help and the Quick test Practice window. Claude and ChatGPT can put the text in the chat box by themselves. For Gemini and DeepSeek the app opens the site and you press Ctrl+V.</p>
+    <p class="hint" style="margin-top:8px">This choice is used by Help and the Quick test Practice window. Ask AI in the quiz has its own list: press the small arrow beside Ask AI (Google AI Mode is the first choice there). Claude and ChatGPT can put the text in the chat box by themselves. For Gemini and DeepSeek the app opens the site and you press Ctrl+V.</p>
     <label for="aiUrl">AI website address</label>
     <input type="text" id="aiUrl" maxlength="300" spellcheck="false" autocomplete="off" aria-label="AI website address">
     <p class="aimsg" id="aiUrlMsg"></p>
@@ -1094,10 +1127,10 @@ body.hubapp main{display:none}
     </select>
     <p class="hint" style="margin-top:8px">Used by Open book and Open PDF. In-app reader: you write on the book here and it is saved into the book when you close the reader. The other choices open the book outside the app. Share sheet: on Android it shows your installed PDF apps and you pick one each time. Save to Downloads: open the file from the download notification or your Files app, and Android or Windows asks which app to use. Other apps do not jump to the chapter page, so the app tells you the page number. Edits saved in another app change that app's copy only. To use the edited file here, press Change PDF or page and pick it.</p>
     <h4 class="sh">My books</h4>
-    <div class="row"><button class="btn ghost sm" id="bfBtn" type="button">Link books folder</button></div>
+    <div class="row"><button class="btn ghost sm" id="bfBtn" type="button">Link books folder</button> <button class="btn ghost sm" id="bfBtn2" type="button">Pick book files instead</button></div>
     <input type="file" id="bfFiles" accept="application/pdf,.pdf" multiple hidden>
     <p class="setline" id="bfMsg" role="status"></p>
-    <p class="hint" style="margin-top:0">After a browser reset or a restore, press this once and pick the folder with your books. Books are matched by file name. Only books from your book list that are missing here are copied. Nothing is replaced.</p>
+    <p class="hint" style="margin-top:0">After a browser reset or a restore, press Link books folder once and pick your books folder. If your phone will not let you pick the folder, press Pick book files instead and select all your book PDFs. Books are matched by file name. Only books from your book list that are missing here are copied. Nothing is replaced.</p>
     <div id="bkList"></div>
     <div id="bkEdits"></div>
     <h4 class="sh">My pictures</h4>
@@ -2671,9 +2704,33 @@ function aiText(){
   var p=aiPromptGet().replace(/\s+$/,'');
   return p?(p+'\n\nMy question:\n'+qText()):qText();
 }
+/* v118: Ask AI has its own choice, saved in localStorage key mcq_askai. Default is Google AI Mode. Help, Practice and Import syllabus keep using the Settings choice. */
+function askSites(){
+  var a=[['google','Google AI Mode','https://www.google.com/search?udm=50&q={text}']];
+  AI_SITES.forEach(function(x){ a.push([x[0],x[1],x[2]]); });
+  if(aiSiteKey()==='other') a.push(['other','My own address',aiUrlGet()]);
+  return a;
+}
+function askKeyGet(){ var k=sget('mcq_askai'), r='google'; askSites().forEach(function(x){ if(x[0]===k) r=k; }); return r; }
+function askSiteNow(){ var k=askKeyGet(), r=null; askSites().forEach(function(x){ if(x[0]===k) r=x; }); return r; }
+function askUrl(){ var x=askSiteNow(); return x?x[2]:'https://www.google.com/search?udm=50&q={text}'; }
+function askLabelSet(){ var b=$('askAi'), x=askSiteNow(); b.innerHTML='Ask AI<small>'+esc(x?x[1]:'Google AI Mode')+'</small>'; }
+function askMenuBuild(){
+  var box=$('askAiList'), k=askKeyGet(); box.innerHTML='';
+  askSites().forEach(function(x){
+    var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('role','menuitemradio'); bt.setAttribute('data-k',x[0]);
+    bt.setAttribute('aria-checked',x[0]===k?'true':'false');
+    bt.innerHTML='<span>'+esc(x[1])+'</span><span aria-hidden="true">'+(x[0]===k?'\u2713':'')+'</span>';
+    box.appendChild(bt);
+  });
+}
+function askMenuShow(on){
+  $('askAiList').classList.toggle('hidden',!on); $('askAiMenu').setAttribute('aria-expanded',on?'true':'false');
+  if(on) askMenuBuild();
+}
 function askAi(){
   var t=aiText(),b=$('askAi');
-  var u=aiUrlGet(),full=u,filled=false;
+  var u=askUrl(),full=u,filled=false;
   if(u.indexOf('{text}')>=0){
     var enc=encodeURIComponent(t);
     if(u.length+enc.length<=8000){ full=u.split('{text}').join(enc); filled=true; }
@@ -2687,7 +2744,7 @@ function askAi(){
   var w=null; try{w=window.open(full,'_blank')}catch(e){}
   if(w){ try{w.opener=null}catch(e){} }
   b.textContent=done?(w?(filled?'Opened. If empty, Ctrl+V':'Copied. Paste it there'):'Copied. Open AI, paste'):(w?'Opened. If empty, copy failed':'Copy failed');
-  setTimeout(function(){b.textContent='Ask AI'},2500);
+  setTimeout(askLabelSet,2500);
 }
 
 /* v76: Help button and About me */
@@ -2804,7 +2861,7 @@ function stripOne(bx){
     bx.scrollLeft+=(cr.left+cr.width/2)-(br.left+br.width/2);
   }
 }
-function flagUI(){var f=!!qs[i].flag,b=$('flag');b.textContent=f?'Flagged. Tap to remove':'Review later';b.setAttribute('aria-pressed',f)}
+function flagUI(){var f=!!qs[i].flag,b=$('flagBtn');b.querySelector('.flb').textContent=f?'Flagged':'Review later';b.title=f?'Flagged. Tap to remove':'Flag this question to review later';b.setAttribute('aria-label',f?'Flagged. Tap to remove':'Review later');b.setAttribute('aria-pressed',f)}
 function toggleFlag(){qs[i].flag=!qs[i].flag; flagUI(); strip(); saveActive();}
 function retryFlagged(){
   var list=qs.filter(function(q){return q.flag});
@@ -3534,6 +3591,7 @@ function bakExtra(all,ob,tr,tm){
   if((me.a||'').trim()||(me.b||'').trim()||(me.c||'').trim()) st.me={a:String(me.a||''),b:String(me.b||''),c:String(me.c||'')};
   if(Object.keys(qw).length) st.qpwhole=qw;
   var bfn=sget('mcq_bkfolder'); if(bfn) st.bkfolder=bfn;
+  var ak=sget('mcq_askai'); if(ak) st.askai=ak;
   ob.settings=st; return ob;
 }
 function bakSay(all,t){ $('lmsg').textContent=t; if(all){ var m=$('bakAllMsg'); if(m) m.textContent=t; } }
@@ -3654,7 +3712,7 @@ function libRestoreText(txt,hk){
       var bt=bkTable();
       Object.keys(data.books).forEach(function(k){
         var v=data.books[k];
-        if(!bt[k] && v && typeof v.b==='string' && +v.p>=1){ bt[k]={b:v.b,p:Math.floor(+v.p)}; if(typeof v.o==='number') bt[k].o=Math.floor(v.o); bkAdded++; }
+        if(!bt[k] && v && typeof v.b==='string' && +v.p>=1){ bt[k]={b:v.b,p:Math.floor(+v.p)}; if(typeof v.o==='number') bt[k].o=Math.floor(v.o); if(v.x) bt[k].x=1; if(+v.sp>=1) bt[k].sp=Math.floor(+v.sp); bkAdded++; }
       });
       if(bkAdded) bkSave(bt);
     }
@@ -3729,6 +3787,7 @@ function rsAllApply(tr,tm,st){
       Object.keys(st.qpwhole).forEach(function(k){ if(st.qpwhole[k] && !qm[k]){ qm[k]=1; chg=true; } });
       if(chg && sset('mcq_qpwhole',JSON.stringify(qm))) sn++;
     }
+    if(typeof st.askai==='string' && st.askai && !sget('mcq_askai')){ if(sset('mcq_askai',st.askai.slice(0,20))) sn++; }
     if(typeof st.bkfolder==='string' && st.bkfolder && !sget('mcq_bkfolder')){ if(sset('mcq_bkfolder',st.bkfolder.slice(0,120))) sn++; }
     if(sn) reload=true;
   }
@@ -3815,13 +3874,18 @@ function bfRun(items,folder){
 }
 $('bfBtn').addEventListener('click',function(){
   if(bfBusy) return;
-  if(window.showDirectoryPicker){
+  var framed=false; try{ framed=(window.self!==window.top); }catch(x){ framed=true; }
+  if(window.showDirectoryPicker && !framed){
     window.showDirectoryPicker({id:'mcqbooks'}).then(function(dir){
       bfBusy=true; bfSay('Looking for books...'); var out=[];
       return bfWalk(dir,out,0).then(function(){ bfRun(out,dir.name); });
-    }).catch(function(e){ bfBusy=false; if(!e || e.name!=='AbortError') bfSay('Could not open the folder here. Use the file picker: '+((e&&e.message)||'')); if(e && e.name!=='AbortError') $('bfFiles').click(); });
-  } else $('bfFiles').click();
+    }).catch(function(e){ bfBusy=false; if(e && e.name!=='AbortError') bfSay('Could not open the folder: '+(e.message||e.name)+'. Open this app in Chrome (not inside another app) and try again.'); });
+  } else {
+    if(framed) bfSay('This page is open inside another app, so the whole folder cannot be picked. Select all your book PDFs instead. For the folder picker, open the app in Chrome.');
+    $('bfFiles').click();
+  }
 });
+$('bfBtn2').addEventListener('click',function(){ if(!bfBusy) $('bfFiles').click(); });
 $('bfFiles').addEventListener('change',function(e){
   var fs=[].slice.call(e.target.files||[]); e.target.value=''; if(!fs.length||bfBusy) return;
   bfBusy=true; bfSay('Looking for books...'); bfRun(fs,'');
@@ -3859,7 +3923,7 @@ function qtRender(){
     var open=qtOpenId===x.id, n=x.ch.length;
     h+='<div class="qts"><div class="qts-h">';
     if(qtEd&&qtEd.k==='rs'&&qtEd.s===x.id) h+=qtEditRow('Subject name',x.name,'Subject name');
-    else h+=(a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'\u25BE ':'\u25B8 ')+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></button>'+'<button class="qtl" type="button" data-a="rs" data-s="'+esc(x.id)+'">Rename</button><button class="qtl d" type="button" data-a="ds" data-s="'+esc(x.id)+'">Delete</button>';
+    else h+=(a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'\u25BE ':'\u25B8 ')+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></button>'+'<button class="qtl" type="button" data-a="sp" data-s="'+esc(x.id)+'" title="Choose the PDF of this subject">PDF</button><button class="qtl" type="button" data-a="rs" data-s="'+esc(x.id)+'">Rename</button><button class="qtl d" type="button" data-a="ds" data-s="'+esc(x.id)+'">Delete</button>';
     h+='</div>';
     if(open){
       h+='<div class="qts-b">';
@@ -3939,6 +4003,7 @@ function qtClick(e){
   if(act==='st'){ qsOpen(sid,cid); return; }
   if(act==='cm'){ qcOpen(sid,cid); return; }
   if(act==='pf'){ qtPdf(sid,cid,false); return; }
+  if(act==='sp'){ qtSubModal(sid,''); return; }
   if((act==='sup'||act==='sdn') && sub){
     var si=a.indexOf(sub), sj=act==='sup'?si-1:si+1;
     if(sj<0||sj>=a.length) return;
@@ -4151,20 +4216,34 @@ function qpOpen(sid,cid,fm){
   $('qpModal').classList.remove('hidden');
 }
 /* --- v98: fill From page and To page from the saved chapter pages --- */
-function qpPgFill(sid,cid){
-  var note=$('qpPgNote'); note.textContent='';
-  var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
-  var t=bkTable(), ce=t['ch:'+cid]; if(!ce||!(ce.p>=1)) return;
-  var from=Math.floor(ce.p), to=0, ix=-1, k;
+/* v116: one rule for the page range, used by Practice and by the Change PDF or page window.
+   From = the chapter page. To = the page before the next chapter that has a bigger saved page.
+   p is optional: a page typed by the user; without it the saved page of the chapter is used. */
+/* v117: the PDF of a subject is the default for all its chapters. A chapter has its own PDF only when its entry has x:1 (sp = its page in the subject PDF before it got its own PDF). */
+function chOwn(ce){ return !!(ce&&ce.x&&ce.b); }
+function chBookOf(t,sid,cid){ var se=t['sub:'+sid], ce=t['ch:'+cid]; if(chOwn(ce)) return ce.b; return (se&&se.b)||''; }
+function chPgRange(sid,cid,p,own){
+  var f=qtFind(sid,cid); if(!f.sub||!f.ch) return null;
+  var t=bkTable(), raw=(p===undefined)?(t['ch:'+cid]||{}).p:p;
+  var from=Math.floor(raw); if(!(from>=1)) return null;
+  if(own===undefined) own=chOwn(t['ch:'+cid]);
+  if(own) return {from:from,to:0};
+  var to=0, ix=-1, k;
   f.sub.ch.forEach(function(c,n){ if(c.id===cid) ix=n; });
   for(k=ix+1;k<f.sub.ch.length;k++){
     var ne=t['ch:'+f.sub.ch[k].id];
+    if(chOwn(ne)) continue;
     if(ne&&ne.p>from){ to=Math.floor(ne.p)-1; break; }
   }
-  $('qpFrom').value=from;
-  if(to>=from){
-    $('qpTo').value=to;
-    note.textContent='Pages filled from your saved chapter pages: '+from+' to '+to+'. The end is the page before the next chapter. Check them, and change them if they are wrong.';
+  return {from:from,to:(to>=from?to:0)};
+}
+function qpPgFill(sid,cid){
+  var note=$('qpPgNote'); note.textContent='';
+  var r=chPgRange(sid,cid); if(!r) return;
+  $('qpFrom').value=r.from;
+  if(r.to){
+    $('qpTo').value=r.to;
+    note.textContent='Pages filled from your saved chapter pages: '+r.from+' to '+r.to+'. The end is the page before the next chapter. Check them, and change them if they are wrong.';
   } else {
     note.textContent='From page filled from your saved chapter page. To page is empty, because no later chapter has a saved page. Type the last page, or leave it empty to use the end of the PDF.';
   }
@@ -4220,20 +4299,16 @@ function pdfLibLoad(){
   return pdfLibOk;
 }
 function qpSafeName(t){ return String(t||'chapter').replace(/[^A-Za-z0-9 _-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'chapter'; }
-function qpCutRun(){
-  if(!qpCtx||qpCutBusy) return;
-  var pg=qpPages(); if(!pg) return;
-  var t=bkTable(), se=t['sub:'+qpCtx.sid];
-  if(!(se&&se.b)){ qpCutMsg('First save the book of this subject: close this window, press More on the chapter, then Open PDF.'); return; }
-  if(!pg.from&&!pg.to){ qpCutMsg('Type the From page and the To page first.'); return; }
-  var ctx=qpCtx, from=pg.from||1, to=pg.to||0;
-  qpCutBusy=true; $('qpCut').disabled=true;
-  qpCutMsg('Working. For a big book this can take one or two minutes. Please wait.');
-  function fail(m){ qpCutBusy=false; $('qpCut').disabled=false; qpCutMsg(m); }
+/* v116: the cutting work is shared. o = {book, from, to, name, btn, say(text), nf (text if book missing), done(info)} */
+function pdfCutCore(o){
+  var from=o.from, to=o.to;
+  qpCutBusy=true; o.btn.disabled=true;
+  o.say('Working. For a big book this can take one or two minutes. Please wait.');
+  function fail(m){ qpCutBusy=false; o.btn.disabled=false; o.say(m); }
   setTimeout(function(){
     if(!pdfLibLoad()){ fail('The PDF tool could not start in this browser.'); return; }
-    bkGet(se.b,function(blob){
-      if(!blob){ fail('The book was not found. Close this window, press More on the chapter, then Change PDF or page, and pick the book again.'); return; }
+    bkGet(o.book,function(blob){
+      if(!blob){ fail(o.nf); return; }
       var L=window.PDFLib;
       var stage='reading the book';
       blob.arrayBuffer().then(function(buf){
@@ -4254,14 +4329,11 @@ function qpCutRun(){
         });
       }).then(function(r){
         var nb=new Blob([r.bytes],{type:'application/pdf'}), u=URL.createObjectURL(nb);
-        var a=document.createElement('a'); a.href=u; a.download=qpSafeName(ctx.cn)+' pages '+from+'-'+r.last+'.pdf';
+        var a=document.createElement('a'); a.href=u; a.download=qpSafeName(o.name)+' pages '+from+'-'+r.last+'.pdf';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function(){ URL.revokeObjectURL(u); },120000);
-        var mb=nb.size/1048576;
-        if(qpCtx===ctx) ctx.cut={from:pg.from,to:pg.to};
-        qpWholeSet(ctx.cid,true); if(qpCtx===ctx) $('qpWholeCb').checked=true;
-        qpCutBusy=false; $('qpCut').disabled=false;
-        qpCutMsg('Done. The file has '+idx_len(from,r.last)+' pages and is '+mb.toFixed(1)+' MB.'+(mb>95?' It is still near 100 MB. Use fewer pages.':' Attach it in the AI chat, then press Copy message and open AI. The box below is now ticked, so the message tells the AI to use the whole PDF.'));
+        qpCutBusy=false; o.btn.disabled=false;
+        o.done({count:idx_len(from,r.last),mb:nb.size/1048576});
       }).catch(function(e){
         var em=(e&&e.message)?String(e.message):'';
         if(e&&e.mine) fail(em);
@@ -4270,6 +4342,23 @@ function qpCutRun(){
       });
     });
   },60);
+}
+function qpCutRun(){
+  if(!qpCtx||qpCutBusy) return;
+  var pg=qpPages(); if(!pg) return;
+  var t=bkTable(), bk=chBookOf(t,qpCtx.sid,qpCtx.cid);
+  if(!bk){ qpCutMsg('First choose the PDF of this subject: close this window and press PDF on the subject row, or press More on the chapter, then Open PDF.'); return; }
+  if(!pg.from&&!pg.to){ qpCutMsg('Type the From page and the To page first.'); return; }
+  var ctx=qpCtx, from=pg.from||1, to=pg.to||0;
+  pdfCutCore({
+    book:bk, from:from, to:to, name:ctx.cn, btn:$('qpCut'), say:qpCutMsg,
+    nf:'The book was not found. Close this window, press More on the chapter, then Change PDF or page, and pick the book again.',
+    done:function(r){
+      if(qpCtx===ctx) ctx.cut={from:pg.from,to:pg.to};
+      qpWholeSet(ctx.cid,true); if(qpCtx===ctx) $('qpWholeCb').checked=true;
+      qpCutMsg('Done. The file has '+r.count+' pages and is '+r.mb.toFixed(1)+' MB.'+(r.mb>95?' It is still near 100 MB. Use fewer pages.':' Attach it in the AI chat, then press Copy message and open AI. The box below is now ticked, so the message tells the AI to use the whole PDF.'));
+    }
+  });
 }
 function idx_len(a,b){ return b-a+1; }
 $('qpCut').addEventListener('click',qpCutRun);
@@ -4479,7 +4568,7 @@ function qcOpen(sid,cid){
   if(d.rows.length) bt('st','Saved tests ('+d.rows.length+')');
   bt('gc','Generate curiosity');
   bt('pf','Open PDF');
-  try{ var te=bkTable(), se=te['sub:'+sid], ce=te['ch:'+cid]; if(se&&se.b&&ce&&ce.p) bt('pc','Change PDF or page'); }catch(e){}
+  try{ var te=bkTable(), ce=te['ch:'+cid]; if(chBookOf(te,sid,cid)&&ce&&ce.p) bt('pc','Change PDF or page'); }catch(e){}
   var ix=sub.ch.indexOf(ch);
   if(ix>0) bt('cup','Move up');
   if(ix<sub.ch.length-1) bt('cdn','Move down');
@@ -4518,7 +4607,7 @@ function qtMoveChapter(sid,cid,tid){
   var note='';
   try{
     var t=bkTable(), ce=t['ch:'+cid], se=t['sub:'+tid];
-    if(ce){
+    if(ce&&!chOwn(ce)){
       if(se&&se.b){ if(ce.b&&se.b!==ce.b){ delete t['ch:'+cid]; note=' Its PDF page was cleared, because '+dst.name+' uses a different PDF.'; } }
       else if(ce.b){ var nS={b:ce.b,p:1}; if(se&&typeof se.o==='number') nS.o=se.o; t['sub:'+tid]=nS; }
       bkSave(t);
@@ -4712,6 +4801,13 @@ $('prv').addEventListener('click',function(){go(-1)});
 $('nxt').addEventListener('click',function(){go(1)});
 $('copy').addEventListener('click',copyQ);
 $('askAi').addEventListener('click',askAi);
+$('askAiMenu').addEventListener('click',function(){ askMenuShow($('askAiList').classList.contains('hidden')); });
+$('askAiList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-k]'):null; if(!b) return;
+  sset('mcq_askai',b.getAttribute('data-k')); askLabelSet(); askMenuShow(false);
+});
+$('qmore').addEventListener('toggle',function(){ if(!$('qmore').open) askMenuShow(false); });
+askLabelSet();
 $('stripTop').addEventListener('wheel',function(e){
   var s=this; if(s.scrollWidth<=s.clientWidth) return;
   var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:-e.deltaY;
@@ -4731,7 +4827,7 @@ $('resumeQ').addEventListener('click',function(){resumeFromEntry(doneEntry,doneS
 $('retry').addEventListener('click',retry);
 $('retryF').addEventListener('click',retryFlagged);
 $('revBtn').addEventListener('click',startReview);
-$('flag').addEventListener('click',toggleFlag);
+$('flagBtn').addEventListener('click',toggleFlag);
 if(!cx) $('tools').style.display='none';
 dRestore();
 $('penBtn').addEventListener('click',function(){setPen(!pen)});
@@ -4953,12 +5049,12 @@ function bkChCtx(){
 }
 function bkUI(){
   var c=bkChCtx(), t=bkTable(), e;
-  if(c){ var se=t['sub:'+c.sid], ce=t['ch:'+c.cid]; e=(se&&se.b&&ce&&ce.p)?se:null; }
+  if(c){ var cb=chBookOf(t,c.sid,c.cid), ce=t['ch:'+c.cid]; e=(cb&&ce&&ce.p)?{b:cb}:null; }
   else e=t[bkTopic()];
   $('bkChange').classList.toggle('hidden',!(e&&e.b));
 }
 function bkModal(topic,msg){
-  bkTopicNow=topic; bkCh=null; bkNoteSet('');
+  bkTopicNow=topic; bkCh=null; bkSubj=null; bkChrome('topic'); bkNoteSet(''); $('bkCutBox').classList.add('hidden');
   var e=bkTable()[topic]||{};
   $('bkTopic').textContent='Topic: '+topic;
   $('bkPage').value=e.p||'';
@@ -4998,13 +5094,62 @@ function qtFind(sid,cid){
   qtSubs().forEach(function(x){ if(x.id===sid){ sub=x; x.ch.forEach(function(c){ if(c.id===cid) ch=c; }); } });
   return {sub:sub,ch:ch};
 }
+/* --- v117: Change PDF or page (chapter). The subject PDF is the default; a different PDF picked here belongs to this chapter only and its page becomes 1. --- */
+var bkSubj=null, bkSubB='', bkSelB='', bkLoad=null;
+function bkChrome(kind){
+  $('bkTitle').textContent=(kind==='subject')?'Subject PDF':'Open book';
+  var d=(kind==='subject')?'none':'';
+  $('bkPageLbl').style.display=d; $('bkPage').style.display=d;
+  $('bkSave').textContent=(kind==='subject')?'Save':'Save & open';
+}
+function bkOwnNow(){ return !!(bkSubB&&bkSelB&&bkSelB!==bkSubB); }
+function bkChapterNote(){
+  var L=bkLoad||{}, base=' Use the page number shown in the PDF viewer, not the printed number in the book.';
+  if(!bkSubB) bkNoteSet('This subject has no PDF yet. The PDF you pick here becomes the PDF of the whole subject '+(L.sn||'')+' (all its chapters). You can also choose it with the PDF button on the subject row.'+base);
+  else if(bkOwnNow()) bkNoteSet('This chapter uses its own PDF, so its page counts inside that PDF (page 1 is its first page). To use the subject PDF again, pick it in the Book list.'+base);
+  else bkNoteSet('This chapter uses the PDF of the subject '+(L.sn||'')+'. That PDF is the default for all its chapters. If you pick another PDF here, only this chapter uses it and its page becomes 1. To change the PDF of the whole subject, press PDF on the subject row.'+base);
+}
+function bkSelChanged(){
+  bkSelB=$('bkSel').value;
+  if(!bkCh) return;
+  var L=bkLoad||{};
+  if(bkSubB&&bkSelB){
+    if(bkSelB!==bkSubB) $('bkPage').value=(L.own&&bkSelB===L.b)?(L.p||1):1;
+    else $('bkPage').value=L.own?(L.sp||''):(L.p||'');
+  }
+  bkChapterNote();
+  var v=parseInt($('bkPage').value,10); bkPgFill(v>=1?v:0);
+}
 function qtBkModal(sid,cid,msg){
   var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
   var t=bkTable(), se=t['sub:'+sid]||{}, ce=t['ch:'+cid]||{};
-  bkTopicNow=''; bkCh={sid:sid,cid:cid};
+  var own=chOwn(ce), eff=own?ce.b:(se.b||'');
+  bkTopicNow=''; bkCh={sid:sid,cid:cid}; bkSubj=null; bkChrome('chapter');
+  bkSubB=se.b||''; bkSelB=eff; bkLoad={b:eff,p:ce.p||'',own:own,sp:ce.sp||'',sn:f.sub.name};
   $('bkTopic').textContent='Chapter: '+f.ch.name+' (subject: '+f.sub.name+')';
-  bkNoteSet('One PDF is used for the whole subject '+f.sub.name+'. Each chapter keeps its own page. Use the page number shown in the PDF viewer, not the printed number in the book.');
+  bkChapterNote();
   $('bkPage').value=ce.p||'';
+  $('bkMsg').textContent=msg||'';
+  bkNames(function(names){
+    var sel=$('bkSel'); sel.innerHTML='';
+    names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+    if(eff&&names.indexOf(eff)>=0) sel.value=eff;
+    $('bkSelRow').classList.toggle('hidden',!names.length);
+    if(sel.value) bkSelB=sel.value;
+  });
+  bkFromT=false; bkToT=false; bkCutMsg(''); $('bkCut').disabled=qpCutBusy;
+  $('bkCutBox').classList.remove('hidden'); bkPgFill();
+  $('bookModal').classList.remove('hidden');
+  $('bkPage').focus();
+}
+/* --- v117: Subject PDF window (the PDF button on the subject row) --- */
+function qtSubModal(sid,msg){
+  var sub=null; qtSubs().forEach(function(x){ if(x.id===sid) sub=x; });
+  if(!sub) return;
+  var se=bkTable()['sub:'+sid]||{};
+  bkTopicNow=''; bkCh=null; bkSubj=sid; bkChrome('subject'); $('bkCutBox').classList.add('hidden');
+  $('bkTopic').textContent='Subject: '+sub.name;
+  bkNoteSet('This PDF is the default for all chapters of '+sub.name+'. A chapter keeps using it until you change the PDF of that chapter yourself (More, then Change PDF or page). Each chapter keeps its own page number.');
   $('bkMsg').textContent=msg||'';
   bkNames(function(names){
     var sel=$('bkSel'); sel.innerHTML='';
@@ -5013,19 +5158,74 @@ function qtBkModal(sid,cid,msg){
     $('bkSelRow').classList.toggle('hidden',!names.length);
   });
   $('bookModal').classList.remove('hidden');
-  $('bkPage').focus();
+}
+function qtSubSave(){
+  var sid=bkSubj; if(!sid) return;
+  var b=$('bkSel').value;
+  if(!b){ $('bkMsg').textContent='Pick a PDF file first.'; return; }
+  var sub=null; qtSubs().forEach(function(x){ if(x.id===sid) sub=x; });
+  if(!sub) return;
+  var t=bkTable(), old=t['sub:'+sid], nS={b:b,p:1};
+  if(old&&typeof old.o==='number') nS.o=old.o;
+  t['sub:'+sid]=nS;
+  var own=0, withPg=0;
+  sub.ch.forEach(function(x){ var e=t['ch:'+x.id]; if(!e) return; if(chOwn(e)) own++; else { e.b=b; if(e.p) withPg++; } });
+  if(!bkSave(t)){ $('bkMsg').textContent='Could not save.'; return; }
+  $('bookModal').classList.add('hidden'); bkSubj=null;
+  try{ bkUI(); }catch(e){}
+  var diff=!!(old&&old.b&&old.b!==b);
+  qtMsg('The PDF of "'+sub.name+'" is now '+b+'. All chapters use it'+(own?', except '+own+(own===1?' chapter that has its own PDF.':' chapters that have their own PDF.'):'.')+(diff&&withPg?' The chapter page numbers were kept. If this is a different book, check them.':''),'');
+}
+/* --- v116: From page, To page and Download chapter PDF inside this window (chapter mode only) --- */
+var bkFromT=false, bkToT=false;
+function bkCutMsg(t){ $('bkCutMsg').textContent=t||''; }
+function bkPgFill(p){
+  var c=bkCh, note=$('bkPgNote'); note.textContent='';
+  if(!c) return;
+  var r=chPgRange(c.sid,c.cid,p,bkOwnNow());
+  if(!r){ if(!bkFromT) $('bkFrom').value=''; if(!bkToT) $('bkTo').value=''; return; }
+  if(!bkFromT) $('bkFrom').value=r.from;
+  if(!bkToT) $('bkTo').value=r.to||'';
+  if(bkFromT||bkToT) return;
+  note.textContent=r.to
+    ? 'Pages filled from your chapter pages: '+r.from+' to '+r.to+'. The end is the page before the next chapter. Check them, and change them if they are wrong.'
+    : 'From page filled from the chapter page. To page is empty, because no later chapter has a saved page. Type the last page, or leave it empty to use the end of the PDF.';
+}
+function bkPages(){
+  var a=$('bkFrom').value.trim(), b=$('bkTo').value.trim(), f=a?Number(a):0, t=b?Number(b):0;
+  if((a&&!(f>=1&&f%1===0))||(b&&!(t>=1&&t%1===0))){ bkCutMsg('Type the page numbers as whole numbers, 1 or more.'); (a&&!(f>=1&&f%1===0)?$('bkFrom'):$('bkTo')).focus(); return null; }
+  if(f&&t&&f>t){ bkCutMsg('The "From page" must not be bigger than the "To page".'); $('bkFrom').focus(); return null; }
+  return {from:f,to:t};
+}
+function bkCutRun(){
+  var c=bkCh; if(!c) return;
+  if(qpCutBusy){ bkCutMsg('A chapter PDF is being made. Please wait.'); return; }
+  var b=$('bkSel').value;
+  if(!b){ bkCutMsg('Pick a PDF file first (button Pick PDF file, above).'); return; }
+  var pg=bkPages(); if(!pg) return;
+  if(!pg.from&&!pg.to){ bkCutMsg('Type the From page and the To page first.'); return; }
+  var f=qtFind(c.sid,c.cid), from=pg.from||1, to=pg.to||0;
+  function say(m){ if(bkCh&&bkCh.cid===c.cid) bkCutMsg(m); }
+  pdfCutCore({
+    book:b, from:from, to:to, name:(f.ch?f.ch.name:'chapter'), btn:$('bkCut'), say:say,
+    nf:'The book was not found. Press Pick PDF file, above, and pick it again.',
+    done:function(r){
+      qpWholeSet(c.cid,true);
+      say('Done. The file has '+r.count+' pages and is '+r.mb.toFixed(1)+' MB.'+(r.mb>95?' It is still near 100 MB. Use fewer pages.':' Attach it in the AI chat. In the Practice window of this chapter the box for the small PDF is now ticked.'));
+    }
+  });
 }
 function qtPdf(sid,cid,forceModal){
-  var t=bkTable(), se=t['sub:'+sid], ce=t['ch:'+cid];
-  if(forceModal||!(se&&se.b&&ce&&ce.p)){ qtBkModal(sid,cid,''); return; }
+  var t=bkTable(), ce=t['ch:'+cid], bk=chBookOf(t,sid,cid);
+  if(forceModal||!(bk&&ce&&ce.p)){ qtBkModal(sid,cid,''); return; }
   var pm=pdfMode(), w=null;
-  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(se.b,ce.p); return; }
+  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(bk,ce.p); return; }
   if(pm==='view'){ try{w=window.open('','_blank')}catch(x){} }
-  bkGet(se.b,function(blob){
+  bkGet(bk,function(blob){
     if(!blob){ if(w) w.close(); qtBkModal(sid,cid,'PDF not found, pick it again.'); return; }
-    if(pm!=='view'){ pdfExternal(pm,se.b,blob,ce.p); return; }
+    if(pm!=='view'){ pdfExternal(pm,bk,blob,ce.p); return; }
     if(!w){ appAlert('The browser blocked the new tab. Allow pop-ups for this page, then press Open PDF again.'); return; }
-    w.location.replace(bkUrl(se.b,blob)+'#page='+ce.p);
+    w.location.replace(bkUrl(bk,blob)+'#page='+ce.p);
   });
 }
 function qtBkSave(){
@@ -5034,10 +5234,21 @@ function qtBkSave(){
   if(!b){ $('bkMsg').textContent='Pick a PDF file first.'; return; }
   if(!(pg>=1)){ $('bkMsg').textContent='Type a page number (1 or more).'; return; }
   var f=qtFind(c.sid,c.cid); if(!f.sub){ return; }
-  var t=bkTable();
-  var oS=t['sub:'+c.sid]; t['sub:'+c.sid]={b:b,p:1}; if(oS&&typeof oS.o==='number') t['sub:'+c.sid].o=oS.o;
-  f.sub.ch.forEach(function(x){ var e=t['ch:'+x.id]; if(e) e.b=b; });
-  t['ch:'+c.cid]={b:b,p:pg};
+  var t=bkTable(), se=t['sub:'+c.sid], old=t['ch:'+c.cid], subB=(se&&se.b)||'';
+  if(!subB){
+    /* the subject has no PDF yet: this PDF becomes the PDF of the whole subject */
+    var nS={b:b,p:1}; if(se&&typeof se.o==='number') nS.o=se.o; t['sub:'+c.sid]=nS;
+    f.sub.ch.forEach(function(x){ var e=t['ch:'+x.id]; if(e&&!chOwn(e)) e.b=b; });
+    t['ch:'+c.cid]={b:b,p:pg};
+  } else if(b===subB){
+    /* the subject PDF: no own PDF for this chapter */
+    t['ch:'+c.cid]={b:b,p:pg};
+  } else {
+    /* another PDF: only this chapter uses it (its page was set to 1 when it was picked) */
+    var ne={b:b,p:pg,x:1}, sp=old?(chOwn(old)?old.sp:old.p):0;
+    if(sp>=1) ne.sp=sp;
+    t['ch:'+c.cid]=ne;
+  }
   if(!bkSave(t)){ $('bkMsg').textContent='Could not save.'; return; }
   $('bookModal').classList.add('hidden'); bkCh=null;
   try{ bkUI(); }catch(e){}
@@ -5347,6 +5558,11 @@ $('openBook').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(
 $('bkChange').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(c.sid,c.cid,true); else bkModal(bkTopic(),''); });
 $('qmore').addEventListener('toggle',function(){ if($('qmore').open) bkUI(); });
 $('bkCancel').addEventListener('click',function(){ $('bookModal').classList.add('hidden'); });
+$('bkCut').addEventListener('click',bkCutRun);
+$('bkSel').addEventListener('change',bkSelChanged);
+$('bkFrom').addEventListener('input',function(){ bkFromT=true; $('bkPgNote').textContent=''; });
+$('bkTo').addEventListener('input',function(){ bkToT=true; $('bkPgNote').textContent=''; });
+$('bkPage').addEventListener('input',function(){ if(!bkCh) return; var v=parseInt($('bkPage').value,10); bkPgFill(v>=1?v:0); });
 $('bkPick').addEventListener('click',function(){ $('bkFile').click(); });
 $('bkFile').addEventListener('change',function(ev){
   var f=ev.target.files[0]; ev.target.value=''; if(!f) return;
@@ -5358,12 +5574,13 @@ $('bkFile').addEventListener('change',function(ev){
     bkNames(function(names){
       var sel=$('bkSel'); sel.innerHTML='';
       names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
-      sel.value=f.name; $('bkSelRow').classList.remove('hidden');
+      sel.value=f.name; $('bkSelRow').classList.remove('hidden'); try{ bkSelChanged(); }catch(x){}
       $('bkMsg').textContent='';
     });
   });
 });
 $('bkSave').addEventListener('click',function(){
+  if(bkSubj){ qtSubSave(); return; }
   if(bkCh){ qtBkSave(); return; }
   var b=$('bkSel').value, pg=parseInt($('bkPage').value,10);
   if(!b){ $('bkMsg').textContent='Pick a PDF file first.'; return; }
