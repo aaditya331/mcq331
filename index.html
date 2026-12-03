@@ -1,3 +1,26 @@
+<!-- v182 B1: NEW (Polish plan build 1 of 12 = Home layout). Home order is now: header, tiles (memebook, Flashcards), Subjects & chapters, Mock test, Documents, Past results. Renamed My library to Documents and Library to Subjects & chapters (labels only). memebook/Flashcards cards became tiles (whole tile taps), Settings button inline style moved to .iconbtn, memebook accent colour now follows the theme instead of fixed blue, shorter subtitle. Hidden #lbak/#lbfile backup bridge kept on purpose (Settings Backup/Restore use it). No IDs or storage keys changed. -->
+<!-- v181b: NEW (Flashcards editor build 6b of 5-plan, FINAL: the Flashcards plan is complete). akEdit is now a bottom sheet (#akSheet) over the screen that opened it (list, deck screen, study, or Home), no longer a full screen. Front/Back tabs (arrow keys switch; a dot and picture count show what each side holds), deck select on top, Save card, Save & add next (saves, then a fresh card in the same deck, count shown), Delete card (edit only, danger confirm), Close button, backdrop tap, Escape, Ctrl/Cmd+Enter saves. Draft: for a NEW card the text of both sides is kept in localStorage key mcq_akdraft (new key, not in any backup; pictures are not kept) and comes back the next time New card opens, with a Discard draft button; cleared on save. Closing: no confirm for a new card without pictures (the text stays as draft); confirm if pictures would be lost or an edited card has unsaved changes. The list/deck screen is refreshed only if something was saved or deleted; Cancel from study no longer restarts the session. Study keys (akKeyFn) are paused while the sheet is open; focus is trapped in the sheet and returns to the opener. Final checks: paste handler no longer throws when no editor is open; picture preview URLs are revoked on redraw and close; double-tap on Save is blocked; sheet respects prefers-reduced-motion and the iPhone safe area. Card data format (IndexedDB mcq_anki, store cards) and backup keys unchanged. -->
+<!-- v181a: NEW (Flashcards list build 6a of 5-plan). akOpenDeck is now a card list: row = thumbnail of the first front picture, front line, back line, status chip (New/Due/Learned); tap a row opens akEdit; filter chips All/Due/New/Learned/Pictures (akfb, shown only when count>0); Select mode with checkboxes, Select all shown, Move… (destination select, same sid/cid/sn/cn rule as the editor, akPut) and Delete (appConfirm, akDel); 50 rows per page with Show more. State st={flt,pg} is passed back to akOpenDeck after Edit. Card data format unchanged. Next (final): v181b editor akEdit as a bottom sheet with Front/Back tabs, Save & add next, draft kept, final checks. -->
+<!-- v180b: NEW (Flashcards study build 5b of 5-plan, study mode now complete). akStudy rewritten around one go(g) rate function: swipe on the answered card (left=Again, right=Good), keys (Space/Enter show answer, 1-4 rate, Space=Good, Z undo; global listener with akKeyFn, cleared in akClear), Undo button + hist stack (restores ivl,ease,reps,lapses,due of the last rating and re-saves it), menu ⋯ (Edit this card restarts the session, Skip for now, End session), end summary card with Again/Hard/Good/Easy counts and minutes. Data format unchanged. Next: v181a card list thumbnails + filters + multi-select; v181b editor sheet Front/Back tabs, Save & add next, draft kept, final checks. -->
+<!-- v180a: NEW (Flashcards study build 5a of 5-plan). akStudy: tap the card to show the answer (button still works), progress bar (akprog) above the card, Again/Hard/Good/Easy are red/orange/green/blue with the next interval under each name (4 columns, class akr). Scheduling (akNext) and saving unchanged. Next: v180b swipe, keyboard keys 1-4/Space, undo last rating, menu, end summary; then v181a, v181b. -->
+<!-- v179b: FIX (Flashcards polish, build 4b). Flashcards Open on Home and Save card in the editor (and every plain small button made by akBtn) had dark text on a dark background. Cause: the unrelated swipe-menu class .sm (background card-2) also matched .btn.sm. Fixed with 4 CSS lines after .btn.sm; no JS or data change. Next: v180 study mode (a: flip + progress + coloured rating buttons; b: swipe, keys, undo, menu, summary), v181 card list + editor sheet. -->
+<!-- v179: NEW (Flashcards UI polish build 4 of 6-plan = deck screen; builds 5 = study mode, 6 = card list and editor still to do). Deck screen akDecks now shows deck tiles (akTile) with progress bar and Due/New/Learned chips, a Study button per tile, fold arrows for subjects (akFoldS saved in mcq_akfold), search box (decks and cards), banner Study all due, round + button (akfab), empty-state steps, and an Undo toast (akToast) after Add flagged. Library-only Backup/Restore now also carry flashcards. Card data format unchanged. -->
+<!-- v178: NEW (Flashcards build 3 of 3, final). .docx import DROPPED (user decision). Back up everything now includes all flashcards with their pictures (key cards in the backup file: [{id,h,sid,cid,sn,cn,front,back,fimg:[{l,y,d}],bimg:[{l,y,d}],at,due,ivl,ease,reps,lapses}], functions akPackAll, akRestoreCards). Restore adds only cards whose id is missing (never overwrites), then reloads like the rest of restore. Library-only backup does not include cards. -->
+<!-- v177: NEW (Flashcards build 2 of 3). Study (due cards, Again/Hard/Good/Easy, simplified SM-2 in akNext), Practise all (no schedule change), editor akEdit (create, edit, move, delete, pictures by file or paste), result button akNewBtn. Still to do (build 3): .docx import, backup/restore. -->
+<!-- v176: NEW (Flashcards build 1 of 3). Home card Flashcards (akHomeCard) opens #akScr. Decks mirror Library subjects/chapters (qtSubs). Result screen: akFlagBtn adds flagged questions, akPickBtn adds any one. Cards with copied pictures live in IndexedDB mcq_anki, store cards: {id,h,sid,cid,sn,cn,front,back,fimg:[{l,b}],bimg:[{l,b}],at,due,ivl,ease,reps,lapses}. Not yet in backup (build 3). -->
+<!-- v175: NEW (build 3 of 3, final: backup saving). Settings > Backup and storage > Default save folder (ids fsBox, fsPick, fsClear). When set, backups and extracted chapter PDFs are written there with no window (fsSaveAs, fsInDir; same names get " (2)"). The folder handle is kept in IndexedDB mcq_dir. -->
+<!-- v174: CHANGE (asked by the user; build 2 of 3: backup saving). Backup to GitHub first saves the same file on this device (Save as window), then uploads. Cancel = nothing saved, nothing uploaded. Offline backup never uploads. -->
+<!-- v173: CHANGE (asked by the user; build 1 of 3: backup saving). Settings > Backup and storage shows two buttons, Backup offline (bakAll) and Backup to GitHub (ghUp); GitHub fields and Restore are folded away. Backup files open the Save as window (fsSaveAs) instead of downloading on their own. -->
+<!-- v172: FIX (screenshot from the user). Edit question / Add question window: the Topic box was wider than its column and ran under the Book page box. Cause: the three boxes (Topic, Book page, Marks) in .half had no width limit. Now each box fills only its own column. CSS only. NOT tested by the user. -->
+<!-- v171: CHANGE (asked by the user). Names only. Chapter More window: History (n) is now Sets (n) (window title Sets). Inside a set's More: Show all attempts is now History (window title: set name · History). No logic changed. NOT tested by the user. -->
+<!-- v170: NEW (build 2 of 2, final: Delete question + number). Add manually has Question number (epos) with buttons Before this / After this / Last (default = last). aqInsert puts the new question at that number in the set (qsToText renumbers), moves the pictures of later questions down with picRemap, fixes practice-set pointers with prRemap, and inserts it in the live quiz (results, i, marks). Hidden in Practice all / Mistakes / Mock sets (new question goes last there). NOT tested by the user. -->
+<!-- v169: NEW (build 1 of 2: Delete question + number). (1) Edit question has Delete question (button edel, function eDelete/eDeleteGo). In a normal set the question is removed from the set (renumbered with qsToText), the pictures of later questions move up with picRemap, redirect maps of practice sets are fixed with prRemap, and the live quiz is updated (liveRemove: results, score, marks, i). In Practice all / Mistakes / Mock sets only that practice set loses it, the original stays. (2) FIX: pasting the AI instruction text into Import (Copy instructions for AI) was added as a junk question; it is now refused (aqParse tmpl). Next: v170 choose the number of a new question (insert, shift pictures). NOT tested by the user. -->
+<!-- v168: FIX (screenshot from the user). Add question > Import > Copy instructions for AI did nothing: the browser refused navigator.clipboard.writeText and the button only showed Could not copy. Now it falls back to the old copy command (execCommand), and if that fails too it shows the text in a box to copy by hand. NOT tested by the user. -->
+<!-- v167: NEW (build 2 of 2: Add question, final). Add manually (editModal in new mode) now has the picture buttons for the question and options A to E (up to 5 each), like Edit question. After the question is added (aqAdd gives it its number) saveNew calls epicCommit, so the pictures are saved under the new question's number. Pictures are hidden (nopic) in exam mode, when the quiz is not from a set, and in generated sets (Practice all, Mistakes, Mock test) because there the new question is saved in another set. NOT tested by the user. -->
+<!-- v166: NEW (build 1 of 2: Add question). More > Add question now opens a small chooser (modal aqPick): Import = the old paste window (aqModal, unchanged) and Add manually = the Edit question window (editModal) empty, in new mode (dataset.idx='new', title Add question). Saving a new question (saveNew) uses the same adding code as Import (aqAdd, split out of aqSave). Fields: text, options A to E (empty ones dropped, letters re-ordered), answer, topic, page, marks, explanation. Pictures are NOT in this build (next: v167). NOT tested by the user. -->
+<!-- v165: NEW (build 3 of 3: double pictures). Settings > Resources > Pictures has the button Clean up old copies (id pcClean, shown only when copies exist). It looks at every Practice all / Mistakes / Mock test set, finds each question's ORIGINAL picture (same question text in a normal set) and saves that redirect on the set (set.pr). Then it deletes the copy records of those sets. A copy is deleted only if the original picture exists; if only the copy exists it is MOVED to the original, never lost. Copies it cannot match are kept. Original pictures are never deleted. Size lines (stPic, pcSum) refresh after. NOT tested by the user. -->
+<!-- v164: CHANGE (build 2 of 3: double pictures). Practice sets made by Practice all, Mistakes and Mock tests no longer COPY pictures. qtCopyPics now only stores a redirect map on the set (set.pr: number in the new set -> key of the ORIGINAL picture). picKey (so picGetSlot, saving and removing pictures) reads that map, so these sets show and edit the original picture. Old sets made before v164 have no map and still use their copies until v165 (Clean up old copies). Nothing is deleted. NOT tested by the user. -->
+<!-- v163: CHANGE (build 1 of 3: double pictures). Settings > Resources > Pictures (picsUi) no longer lists pictures that belong to temporary practice sets (qtSets entries with flag mx or sm: Practice all, Mistakes, Mock tests; these sets get COPIES of the pictures from qtCopyPics). Groups are now Subject > Chapter (from qtSets qs/qc and qtSubs) instead of set names. The Pictures line says how many copies are hidden. Nothing is deleted. Next: v164 stop copying (redirect to the original picture), v165 Clean up old copies button. NOT tested by the user. -->
 <!-- v162: CHANGE (asked by the user). Back up everything now also holds the GitHub settings including the token (settings.gh = mcq_gh) and the Open PDF with choice (settings.pdfopen = mcq_pdfopen). Restore adds them only if this device has none (never overwrites) and refills the GitHub box (ghFill). The token is now inside the backup file, so it is also inside mcq-backup-latest.json in the GitHub repo: keep that repo PRIVATE (GitHub can switch off a token it finds in a public repo). NOT tested by the user. -->
 <!-- v161: FIX (screenshot from the user). GitHub box: Token field now styled like the other fields (was a small white strip); Back up to GitHub is a normal visible button (was dark on dark); buttons in one column with numbers 1 Save, 2 Test, 3 Back up, then the 2-step way. No logic changed. -->
 <!-- v160: NEW (build 2 of 2 = final: GitHub backup). Settings > GitHub backup has Back up to GitHub (id ghUp), Test connection (ghTest) and a Last GitHub backup line (ghLast, localStorage mcq_ghlast). bakRun(allB,cb) now takes an optional callback: with it the file is NOT downloaded, cb(blob,name) gets it. ghPut uploads with fetch PUT to https://api.github.com/repos/USER/REPO/contents/FOLDER/mcq-backup-latest.json (Bearer token; first GET to read the sha so the file is replaced; older versions stay in GitHub history). Over 50 MB it stops and points to the 2-step button (v159, still there). ghTestRun checks repo, token and branch. Errors 401/403/404/409/422 have plain messages. Restore unchanged. The token is stored in plain text in this browser (localStorage mcq_gh), not in the backup file; use a fine-grained token for one repo only. NOT tested by the user, NOT run against the real GitHub by the AI. -->
@@ -174,6 +197,11 @@ button{font:inherit;cursor:pointer}
 .btn.ghost{background:var(--card-2);color:var(--accent);border:1px solid var(--line-soft)}
 .btn.ghost:hover{background:var(--line-soft)}
 .btn.sm{padding:10px 18px;font-size:.9375rem;border-radius:12px}
+/* v179b: the swipe-menu class .sm (line ~215) also hit .btn.sm and gave plain small buttons a dark background */
+.btn.sm{background:var(--accent);border-top:0;animation:none}
+.btn.sm:hover{background:var(--accent-2)}
+.btn.sm.ghost{background:var(--card-2);border:1px solid var(--line-soft)}
+.btn.sm.ghost:hover{background:var(--line-soft)}
 .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
@@ -355,7 +383,8 @@ button.tm{background:none;border:none;padding:6px 8px;margin-right:-8px;border-r
 .mbox textarea{min-height:3.2em}
 .mbox .row{margin-top:18px}
 .mbox .half{display:flex;gap:12px;flex-wrap:wrap}
-.mbox .half>div{flex:1;min-width:8em}
+.mbox .half>div{flex:1 1 9em;min-width:0}
+.mbox .half input{width:100%;min-width:0;box-sizing:border-box}
 #importModal textarea{min-height:220px}
 #indexModal .strip{margin:6px 0 10px;padding:6px 4px}
 #indexModal .jumpw{margin:4px 0 8px}
@@ -979,6 +1008,92 @@ body.hubapp main{display:none}
 #mkModal .qg-card>.qg-row:first-child,#qsetModal .qg-card>.qg-row:first-child{border-top:0}
 #mkModal .mk-num:focus,#qsetModal .mk-num:focus,.mk-sj select:focus,.mk-wg input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 #mkModal .row .btn{flex:1 1 auto}
+
+/* v176 Flashcards */
+#akScr{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;padding:16px}
+#akScr.hidden{display:none}
+.akdeck{display:flex;align-items:stretch;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);box-shadow:var(--sh-1);margin-bottom:8px;overflow:hidden}
+.akdmain{flex:1;min-width:0;text-align:left;background:none;border:0;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.akdtop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.akdname{font-weight:700;overflow-wrap:anywhere}
+.aksubt .akdname{font-size:1.02rem}
+.akkids{margin-left:16px}
+.akpb{display:flex;height:6px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:9px 0 8px}
+.akpb i{display:block;height:100%}
+.akpg1{background:var(--ok)}
+.akpg2{background:var(--accent)}
+.akchips{display:flex;flex-wrap:wrap;gap:6px}
+.akchip{font-size:.78rem;padding:2px 9px;border-radius:99px;background:var(--line-soft);color:var(--mute)}
+.akc-due{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.akc-new{background:var(--accent-soft);color:var(--accent)}
+.akc-ok{background:var(--ok-bg);color:var(--ok)}
+.akfold{width:40px;border:0;border-right:1px solid var(--line-soft);background:none;color:var(--mute);font-size:1.1rem;cursor:pointer}
+.akstudy{border:0;background:var(--accent);color:var(--accent-ink);padding:0 18px;font:inherit;font-weight:700;cursor:pointer}
+.akban{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:16px 18px;margin-bottom:12px;background:var(--accent);color:var(--accent-ink);font:inherit;cursor:pointer;box-shadow:var(--sh-2)}
+.akbt{font-size:1.15rem;font-weight:700}
+.akbs{font-size:.85rem;opacity:.85}
+.akcaught{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;margin-bottom:12px;border-radius:16px;background:var(--ok-bg);color:var(--ok);font-weight:700}
+.aksearch{margin-bottom:12px}
+.akempty{padding:22px 18px;border:1px dashed var(--line);border-radius:16px;color:var(--ink-2)}
+.akempty h3{margin:0 0 8px}
+.akempty li{margin:6px 0}
+.akfab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:1.8rem;line-height:1;box-shadow:var(--sh-3);cursor:pointer;z-index:56}
+.aktoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:70;display:none;gap:14px;align-items:center;max-width:92vw;background:#23272b;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--sh-3)}
+.aktoast.show{display:flex}
+.aktoastb{background:none;border:0;color:#8fd3ee;font:inherit;font-weight:700;cursor:pointer}
+.akwrap{max-width:720px;margin:0 auto;padding-bottom:40px}
+.akhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.akhead h2{margin:0;font-size:1.2rem;overflow-wrap:anywhere}
+.akrow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);font:inherit}
+.akrow.aksub{font-weight:700}
+.akrow.akch{width:calc(100% - 18px);margin-left:18px}
+.akrow:disabled{opacity:.55}
+.akn{color:var(--mute)}
+.akcard,.akpick{border:1px solid var(--line-soft);border-radius:14px;background:var(--card);padding:14px 16px;margin-bottom:8px;overflow-wrap:anywhere}
+.akcard summary{cursor:pointer}
+.aktx{white-space:pre-wrap;margin:10px 0}
+.akcard img{display:block;max-width:100%;border-radius:10px;margin:8px 0;background:#fff}
+.akpl{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+.akbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.akwide{width:100%}
+.akrate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.akrate.ak4{grid-template-columns:repeat(4,1fr)}
+.akflip{cursor:pointer;user-select:none;-webkit-user-select:none}.akflip.akshown{cursor:default}
+.akprog{height:6px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin-bottom:6px}.akprog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.btn.sm.akr{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;line-height:1.2;color:#fff;border:0}
+.btn.sm.akr small{font-size:.75rem;opacity:.9}
+.btn.sm.akr0{background:#d64545}.btn.sm.akr1{background:#d98a1f}.btn.sm.akr2{background:#2f9e5b}.btn.sm.akr3{background:#3b82d6}
+.btn.sm.akr:hover{filter:brightness(1.1)}.btn.sm.akr:disabled{opacity:.5}
+.akrow2{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px}.akrow2 .akpl{margin:0}
+.aktl{display:flex;gap:6px}.aktl .btn.sm{padding:6px 12px}
+.akchip.s0{background:#d64545;color:#fff}.akchip.s1{background:#d98a1f;color:#fff}.akchip.s2{background:#2f9e5b;color:#fff}.akchip.s3{background:#3b82d6;color:#fff}
+.akfl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.akfb{border:0;font:inherit;font-size:.8rem;cursor:pointer}.akfb.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.aksb{margin:4px 0 8px}.aksb .akpl{margin:4px 0}
+.akcrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.akcrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.akth{width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff;flex:none}
+.akcmain{flex:1;min-width:0}.akct{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akcs{color:var(--mute);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akck{width:22px;height:22px;flex:none}
+.akin{display:block;width:100%;box-sizing:border-box;padding:12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.akthumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.akthumb{display:flex;flex-direction:column;gap:4px;align-items:center}
+.akthumb img{width:110px;height:110px;object-fit:contain;border-radius:10px;border:1px solid var(--line-soft);background:#fff}
+
+/* v181b: editor bottom sheet */
+.aksheetbg{position:fixed;inset:0;z-index:57;background:rgba(8,10,15,.45);display:flex;align-items:flex-end;justify-content:center}
+.aksheet{width:100%;max-width:720px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:var(--sh-3);padding:8px 16px 0;outline:0;animation:aksup .22s ease-out}
+@keyframes aksup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.aksheet{animation:none}}
+.akgrab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 8px}
+.aksh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.aksh-h h3{margin:0;font-size:1.1rem}
+.aktabs{display:flex;gap:6px;margin:6px 0 10px;border-bottom:1px solid var(--line-soft)}
+.aktab{flex:1;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 6px;cursor:pointer}
+.aktab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.akpan[hidden]{display:none}
+.akdraft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;margin:6px 0;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:.88rem}
+.akshbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:8px;background:var(--bg);border-top:1px solid var(--line-soft)}
 </style>
 </head>
 <body>
@@ -995,29 +1110,52 @@ body.hubapp main{display:none}
 <main>
 <section id="setup">
   <header class="pagehead">
-    <div class="hrow"><h1>MCQ practice</h1><button class="btn ghost sm" id="setBtn" type="button" aria-label="Settings" title="Settings" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
-    <p class="sub">Your subjects and chapters. Tap <b>Practice</b> on a chapter to start a quiz.</p>
+    <div class="hrow"><h1>MCQ practice</h1><button class="btn ghost sm iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <p class="sub">Tap <b>Practice</b> on a chapter to start a quiz.</p>
     <p class="instrow hidden" id="instRow"><button class="btn ghost sm" id="instBtn" type="button" aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg>Install app</button></p>
   </header>
-  <div class="panel" id="libPanel">
+  <div class="qtiles" id="qTiles">
+    <div class="panel mfhome qtile" id="mfHomeCard"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.1 2.2 1.8 3.5 1.8s2.6-.7 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></span><div class="ttxt"><b>memebook</b><small>Quotes, facts and humour</small></div><button class="btn sm" id="mfOpen" type="button">Open</button></div>
+    <div class="panel mfhome qtile" id="akHomeCard"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg></span><div class="ttxt"><b>Flashcards</b><small id="akHomeSub">Revise saved questions</small></div><button class="btn sm" id="akOpen" type="button">Open</button></div>
+  </div>
+  <div class="panel" id="qtPanel">
     <div class="phead">
-      <h2>My library <span class="count" id="libCount"></span></h2>
-      <button class="btn ghost sm" id="importBtn" type="button">Import new document</button>
+      <div class="lhead">
+        <h2>Subjects &amp; chapters</h2>
+        <button class="lmore" id="qtMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qtMenu" aria-label="Library actions" title="Library actions">&middot;&middot;&middot;</button>
+        <div class="lmenu hidden" id="qtMenu" role="menu" aria-label="Library actions">
+          <button type="button" role="menuitem" id="qtImpSyl">Import syllabus</button>
+          <button type="button" role="menuitem" id="qtAddSub">Add subject</button>
+        </div>
+      </div>
     </div>
     <div class="pbody">
-      <input type="text" id="lfind" class="hidden" placeholder="Search by name, folder or question text" aria-label="Search my library">
-      <div class="sortrow hidden" id="sortRow">
-        <label for="lsort">Sort:</label>
-        <select id="lsort">
-          <option value="folder">Folder</option>
-          <option value="name">Name (A-Z)</option>
-          <option value="newest">Newest first</option>
-        </select>
+      <p class="lmsg" id="lmsg" aria-live="polite"></p>
+      <p class="lmsg" id="qtMsg" aria-live="polite"></p>
+      <p class="err" id="qtErr" aria-live="polite"></p>
+      <div id="qtTop" class="hidden">
+        <div class="qrsrow"><input type="text" id="qrFind" placeholder="Search chapters" aria-label="Search chapters" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost sm hidden" id="qrClear" type="button">Clear</button></div>
+        <div id="qrBody"></div>
       </div>
-      <div id="lib"></div>
+      <div id="qtList"></div>
+      <div class="row hidden" id="oldRow">
+        <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
+        <small id="oldInfo"></small>
+      </div>
+      <!-- v182: do NOT remove. Hidden bridge: Settings > Backup now clicks #lbak, Restore uses #lbfile, #bakSub shows the last-backup text. -->
+      <details class="g" style="display:none">
+        <summary><span>Backup / restore</span><small id="bakSub">Save or load a library file</small></summary>
+        <div class="gb">
+          <p class="hint" style="margin:0 0 8px">Backup and restore are in one place now: Settings (gear) &gt; Backup and storage. Restore never replaces what you have. It only adds what is missing.</p>
+          <div class="row hidden">
+            <button class="btn ghost" id="lbak">Backup library</button>
+            <label class="btn ghost" for="lbfile">Restore library</label>
+            <input type="file" id="lbfile" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+      </details>
     </div>
   </div>
-  <div class="panel mfhome" id="mfHomeCard"><div style="flex:1"><b>memebook</b><small>Quotes, facts, medical humour and questions from your own chapters. A feed to scroll in your breaks.</small></div><button class="btn" id="mfOpen" type="button">Open</button></div>
   <div class="panel mkcard" id="mockPanel">
     <div class="phead">
       <div class="lhead">
@@ -1041,41 +1179,22 @@ body.hubapp main{display:none}
       </div>
     </div>
   </div>
-  <div class="panel" id="qtPanel">
+  <div class="panel" id="libPanel">
     <div class="phead">
-      <div class="lhead">
-        <h2>Library</h2>
-        <button class="lmore" id="qtMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qtMenu" aria-label="Library actions" title="Library actions">&middot;&middot;&middot;</button>
-        <div class="lmenu hidden" id="qtMenu" role="menu" aria-label="Library actions">
-          <button type="button" role="menuitem" id="qtImpSyl">Import syllabus</button>
-          <button type="button" role="menuitem" id="qtAddSub">Add subject</button>
-        </div>
-      </div>
+      <h2>Documents <span class="count" id="libCount"></span></h2>
+      <button class="btn ghost sm" id="importBtn" type="button">Import new document</button>
     </div>
     <div class="pbody">
-      <p class="lmsg" id="lmsg" aria-live="polite"></p>
-      <p class="lmsg" id="qtMsg" aria-live="polite"></p>
-      <p class="err" id="qtErr" aria-live="polite"></p>
-      <div id="qtTop" class="hidden">
-        <div class="qrsrow"><input type="text" id="qrFind" placeholder="Search chapters" aria-label="Search chapters" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost sm hidden" id="qrClear" type="button">Clear</button></div>
-        <div id="qrBody"></div>
+      <input type="text" id="lfind" class="hidden" placeholder="Search by name, folder or question text" aria-label="Search my library">
+      <div class="sortrow hidden" id="sortRow">
+        <label for="lsort">Sort:</label>
+        <select id="lsort">
+          <option value="folder">Folder</option>
+          <option value="name">Name (A-Z)</option>
+          <option value="newest">Newest first</option>
+        </select>
       </div>
-      <div id="qtList"></div>
-      <div class="row hidden" id="oldRow">
-        <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
-        <small id="oldInfo"></small>
-      </div>
-      <details class="g" style="display:none">
-        <summary><span>Backup / restore</span><small id="bakSub">Save or load a library file</small></summary>
-        <div class="gb">
-          <p class="hint" style="margin:0 0 8px">Backup and restore are in one place now: Settings (gear) &gt; Back up everything. Restore never replaces what you have. It only adds what is missing.</p>
-          <div class="row hidden">
-            <button class="btn ghost" id="lbak">Backup library</button>
-            <label class="btn ghost" for="lbfile">Restore library</label>
-            <input type="file" id="lbfile" accept=".json,application/json" class="hidden">
-          </div>
-        </div>
-      </details>
+      <div id="lib"></div>
     </div>
   </div>
   <div class="panel hidden" id="histPanel">
@@ -1175,8 +1294,12 @@ body.hubapp main{display:none}
     <button class="btn ghost hidden" id="retryF">Retry flagged questions</button>
     <button class="btn ghost" id="revBtn">Review answers</button>
     <button class="btn ghost" id="resultDocxBtn" type="button">Export questions to DOCX</button>
+<button class="btn ghost" id="akFlagBtn" type="button">Add flagged to Flashcards</button>
+<button class="btn ghost" id="akPickBtn" type="button">Pick questions for Flashcards</button>
+<button class="btn ghost" id="akNewBtn" type="button">New flashcard</button>
   </div>
   <p class="hint" id="resultDocxStatus" role="status" aria-live="polite"></p>
+<p class="hint" id="akStatus" role="status" aria-live="polite"></p>
   <div id="review"></div>
   <div id="mkDone" class="hidden"></div>
 </section>
@@ -1493,6 +1616,17 @@ body.hubapp main{display:none}
 </div>
 <div class="modal hidden" id="qtDelModal" role="dialog" aria-modal="true" aria-label="Delete subject or chapters"><div class="mbox"><h3 id="qtDelTitle">Delete subject or chapters</h3><p class="sub" id="qtDelSub" style="margin:0 0 10px"></p><div class="row"><button class="btn danger" id="qtDelWhole" type="button">Delete entire subject</button></div><p class="sub" style="margin:12px 0 4px">Or select chapters to delete:</p><div id="qtDelChapters"></div><div class="row"><button class="btn danger" id="qtDelSelected" type="button">Delete selected chapters</button><button class="btn ghost" id="qtDelCancel" type="button">Cancel</button></div></div></div>
 <div class="modal hidden" id="qtQModal" role="dialog" aria-modal="true" aria-label="Subject questions"><div class="mbox"><h3 id="qtQTitle">Subject questions</h3><p class="sub" id="qtQSub" style="margin:0 0 10px"></p><div class="qt-qtabs"><button class="btn ghost sm" type="button" data-qtq="all" aria-pressed="true">All questions</button><button class="btn ghost sm" type="button" data-qtq="missed" aria-pressed="false">Mistaken</button><button class="btn ghost sm" type="button" data-qtq="flagged" aria-pressed="false">Flagged</button></div><div id="qtQList"></div><div class="row"><button class="btn" id="qtQPractice" type="button">Practice</button><button class="btn ghost" id="qtQClose" type="button">Close</button></div></div></div>
+<div class="modal hidden" id="aqPick" role="dialog" aria-modal="true" aria-label="Add question">
+  <div class="mbox">
+    <h3>Add question</h3>
+    <p class="sub" style="margin:0 0 10px">How do you want to add it?</p>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <button class="btn" id="aqpImport" type="button">Import (paste text)</button>
+      <button class="btn" id="aqpManual" type="button">Add manually</button>
+      <button class="btn ghost" id="aqpCancel" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
 <div class="modal hidden" id="aqModal" role="dialog" aria-modal="true" aria-label="Add question">
   <div class="mbox">
     <h3>Add question</h3>
@@ -1537,7 +1671,7 @@ Why A: Why A is wrong.</pre>
 
 <div class="modal hidden" id="qsModal" role="dialog" aria-modal="true" aria-label="History of a chapter">
   <div class="mbox">
-    <h3 id="qsTitle">History</h3>
+    <h3 id="qsTitle">Sets</h3>
     <p class="sub" id="qsSub" style="margin:0 0 10px"></p>
     <div id="qsList"></div>
     <div class="row"><button class="btn" id="qsClose" type="button">Close</button></div>
@@ -1560,9 +1694,9 @@ Why A: Why A is wrong.</pre>
     <div class="row"><button class="btn" id="qsRenameSave" type="button">Save name</button><button class="btn ghost" id="qsRenameCancel" type="button">Cancel</button></div>
   </div>
 </div>
-<div class="modal hidden" id="qsAttemptsModal" role="dialog" aria-modal="true" aria-label="Attempts">
+<div class="modal hidden" id="qsAttemptsModal" role="dialog" aria-modal="true" aria-label="History">
   <div class="mbox">
-    <h3 id="qsAttemptsTitle">Attempts</h3>
+    <h3 id="qsAttemptsTitle">History</h3>
     <p class="sub" id="qsAttemptsSub" style="margin:0 0 10px"></p>
     <div id="qsAttemptsList"></div>
     <div class="row"><button class="btn" id="qsAttemptsClose" type="button">Close</button></div>
@@ -1571,8 +1705,13 @@ Why A: Why A is wrong.</pre>
 
 <div class="modal hidden" id="editModal" role="dialog" aria-modal="true" aria-label="Edit question">
   <div class="mbox">
-    <h3>Edit question</h3>
+    <h3 id="eTitle">Edit question</h3>
     <input type="file" id="epicFile" accept="image/*" multiple class="hidden">
+    <div id="eposRow" class="hidden">
+      <label for="epos">Question number</label>
+      <div class="row" style="align-items:center"><input type="number" id="epos" min="1" step="1" style="max-width:110px"><button class="btn ghost sm" id="eposB" type="button">Before this</button><button class="btn ghost sm" id="eposA" type="button">After this</button><button class="btn ghost sm" id="eposL" type="button">Last</button></div>
+      <p class="hint" id="eposH" style="margin-top:4px"></p>
+    </div>
     <label for="eq">Question text</label>
     <textarea id="eq"></textarea>
     <div id="eorowA"><label for="eoA">Option A</label><input type="text" id="eoA"></div>
@@ -1592,6 +1731,7 @@ Why A: Why A is wrong.</pre>
     <div class="row">
       <button class="btn" id="esave" type="button">Save changes</button>
       <button class="btn ghost" id="ecancel" type="button">Cancel</button>
+      <button class="btn ghost" id="edel" type="button" style="color:#f87171">Delete question</button>
     </div>
   </div>
 </div>
@@ -1734,6 +1874,8 @@ Why A: Why A is wrong.</pre>
       <summary><span class="sgi" style="background:#06b6d4" aria-hidden="true">IMG</span><span class="sgt"><b>Pictures</b><small id="pcSum">Pictures you added to questions</small></span></summary>
       <div class="sgb">
     <div id="pcList"></div>
+    <div class="row hidden" id="pcCleanRow" style="margin-top:8px"><button class="btn ghost sm" id="pcClean" type="button">Clean up old copies</button></div>
+    <p class="hint hidden" id="pcCleanMsg"></p>
       </div>
     </details>
       </div>
@@ -1747,14 +1889,26 @@ Why A: Why A is wrong.</pre>
     <p class="setline" id="stLine" style="margin-top:0"></p>
     <p class="setline" id="stPic" style="margin-top:4px"></p>
     <p class="setline" id="stQt" style="margin-top:4px"></p>
-    <p class="hint">This is an estimate. Your sets and attempts are saved in the browser. When the bar is nearly full, press Back up everything (lower in Settings) and delete sets you do not need.</p>
-    <p class="hint" style="margin-top:0">The only backup. One file with your Quiz library, pictures, Tracker, Timer and small settings. Restore never replaces anything: what is in the app stays, and only new things from the file are added. The book PDFs are not inside the file; after a restore press Link books folder (My books, above).</p>
-    <div class="row"><button class="btn ghost sm" id="bakAll" type="button">Back up everything</button><button class="btn ghost sm" id="rsAll" type="button">Restore everything</button></div>
-    <input type="file" id="rsAllFile" accept=".json,application/json" class="hidden">
+    <p class="hint">Estimate only. When the bar is nearly full, make a backup and delete sets you do not need.</p>
+    <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="bakAll" type="button">Backup offline</button></div>
+    <p class="hint" style="margin:4px 0 0">Saves one file on this device. Nothing is uploaded.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="ghUp" type="button">Backup to GitHub</button></div>
+    <p class="hint" style="margin:4px 0 0">Saves a copy on this device first, then uploads it to your GitHub repository.</p>
     <p class="setline" id="bakAllMsg" role="status"></p>
-    <div id="ghBox" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.3)">
-      <p class="setline" style="margin:0 0 4px"><b>GitHub backup</b></p>
-      <p class="hint" style="margin:0 0 8px">Fill this once. It is saved only on this device and is not put inside the backup file. Token: GitHub &gt; Settings &gt; Developer settings &gt; Fine-grained tokens, one repo, permission Contents: Read and write.</p>
+    <p class="setline" id="ghMsg" role="status"></p>
+    <p class="setline" id="ghLast"></p>
+    <details class="sgrp sgsub" id="fsBox">
+      <summary><span class="sgt"><b>Default save folder</b><small id="fsSum">Not set: asks every time</small></span></summary>
+      <div class="sgb">
+    <p class="hint">Backups and extracted PDFs go straight into this folder, with no window. It is remembered on this device. If the browser asks to let the app edit the folder, allow it (choose Allow on every visit if shown). The browser may refuse the main Downloads folder, so pick or make another folder.</p>
+    <div class="row"><button class="btn ghost sm" id="fsPick" type="button">Choose folder</button> <button class="btn ghost sm hidden" id="fsClear" type="button">Clear</button></div>
+    <p class="setline" id="fsMsg" role="status"></p>
+      </div>
+    </details>
+    <details class="sgrp sgsub" id="ghBox">
+      <summary><span class="sgt"><b>GitHub connection</b><small>Fill once. Saved only on this device</small></span></summary>
+      <div class="sgb">
+      <p class="hint" style="margin:0 0 8px">These details are not put inside the backup file. Token: GitHub &gt; Settings &gt; Developer settings &gt; Fine-grained tokens, one repo, permission Contents: Read and write.</p>
       <p class="hint" style="margin:6px 0 2px">GitHub username</p>
       <input type="text" id="ghUser" maxlength="80" spellcheck="false" autocomplete="off" aria-label="GitHub username">
       <p class="hint" style="margin:6px 0 2px">Repository name</p>
@@ -1765,14 +1919,20 @@ Why A: Why A is wrong.</pre>
       <input type="text" id="ghFolder" maxlength="100" spellcheck="false" autocomplete="off" aria-label="GitHub folder">
       <p class="hint" style="margin:6px 0 2px">Token</p>
       <input type="password" id="ghTok" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.0625rem;padding:14px 18px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card-2);color:var(--ink)" maxlength="200" spellcheck="false" autocomplete="off" aria-label="GitHub token">
-      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="ghSave" type="button">1. Save GitHub settings</button></div>
-      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ghTest" type="button">2. Test connection</button></div>
-      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ghUp" type="button">3. Back up to GitHub</button></div>
-      <p class="hint" style="margin:12px 0 4px">No token? Use the 2-step way instead: it downloads the file and opens GitHub, then you drag the file in.</p>
-      <div class="row" style="margin-top:4px"><button class="btn ghost sm" id="ghTwo" type="button">2-step way: download, then open GitHub</button></div>
-      <p class="setline" id="ghLast"></p>
-      <p class="setline" id="ghMsg" role="status"></p>
-    </div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="ghSave" type="button">Save GitHub settings</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ghTest" type="button">Test connection</button></div>
+      <p class="hint" style="margin:12px 0 4px">No token? Use the 2-step way instead: it saves the file on this device, then opens GitHub, then you drag the file in.</p>
+      <div class="row" style="margin-top:4px"><button class="btn ghost sm" id="ghTwo" type="button">2-step way: save, then open GitHub</button></div>
+      </div>
+    </details>
+    <details class="sgrp sgsub">
+      <summary><span class="sgt"><b>Restore</b><small>Bring back a backup file</small></span></summary>
+      <div class="sgb">
+    <p class="hint">Restore never replaces anything: what is in the app stays, and only new things from the file are added. The book PDFs are not inside the file; after a restore press Link books folder (My books, above).</p>
+    <div class="row"><button class="btn ghost sm" id="rsAll" type="button">Restore from a file</button></div>
+    <input type="file" id="rsAllFile" accept=".json,application/json" class="hidden">
+      </div>
+    </details>
       </div>
     </details>
     <div class="row"><button class="btn" id="setClose" type="button">Close</button></div>
@@ -3359,6 +3519,7 @@ function openEdit(idx){
   $('emarks').value=(q.marks===undefined?1:q.marks);
   $('eexp').value=q.exp||'';
   var m=$('editModal'); m.dataset.idx=String(idx);
+  $('eTitle').textContent='Edit question'; $('esave').textContent='Save changes'; $('edel').classList.remove('hidden');
   epicReset();
   var picOn=!!qsSource&&!exam; m.classList.toggle('nopic',!picOn);
   if(picOn){
@@ -3376,8 +3537,101 @@ function openEdit(idx){
   }
   m.classList.remove('hidden'); $('eq').focus();
 }
+/* v166: Add manually = the Edit question window, empty */
+function openEditNew(){
+  $('eq').value='';
+  ['A','B','C','D','E'].forEach(function(L){ $('eorow'+L).classList.remove('hidden'); $('eo'+L).value=''; });
+  $('eans').classList.remove('hidden'); var ael=document.querySelector('label[for=eans]'); if(ael) ael.classList.remove('hidden');
+  var sel=$('eans'); sel.innerHTML='';
+  [['','\u2014 none (no answer key) \u2014'],['A','A'],['B','B'],['C','C'],['D','D'],['E','E']].forEach(function(p){ var op=document.createElement('option'); op.value=p[0]; op.textContent=p[1]; sel.appendChild(op); });
+  $('etopic').value=''; $('epage').value=''; $('emarks').value='1'; $('eexp').value='';
+  var m=$('editModal'); m.dataset.idx='new';
+  $('eTitle').textContent='Add question'; $('esave').textContent='Add question'; $('edel').classList.add('hidden');
+  epicReset();
+  var gen=false; try{ if(qsSource){ var kk=sessKey(qsSource.name,qsSource.folder||''); qtSets.forEach(function(st){ if((st.mx||st.sm)&&sessKey(st.name,st.f||'')===kk) gen=true; }); } }catch(e){}
+  var picOn=!!qsSource&&!exam&&!gen; m.classList.toggle('nopic',!picOn);
+  if(picOn) PSLOTS.forEach(function(s){ epicUI(s); });
+  var gen2=qsIsGen(), tt=gen2?null:aqFindTarget(), base=fullQs.length?fullQs:qs, lst=null;
+  if(tt){ try{ lst=parse(tt.set.src||'').list; }catch(e){ lst=null; } }
+  var tot=lst?lst.length:base.length, cp=0;
+  try{ var cq=qs[i]; if(cq){ var ci=lst?setIndexOf(lst,cq):base.indexOf(cq); cp=ci>=0?ci+1:(parseInt(cq.num,10)||0); } }catch(e){}
+  m.dataset.max=String(tot+1); m.dataset.cur=String(cp);
+  $('eposRow').classList.toggle('hidden',!!gen2);
+  $('epos').value=String(tot+1);
+  $('eposH').textContent='This quiz has '+tot+(tot===1?' question':' questions')+'. The new question gets this number and later ones move down by one.';
+  m.classList.remove('hidden'); $('eq').focus();
+}
+function aqSetPos(v){ var mx=parseInt($('editModal').dataset.max,10)||1; v=Math.max(1,Math.min(mx,v)); $('epos').value=String(v); }
+$('eposB').addEventListener('click',function(){ aqSetPos(parseInt($('editModal').dataset.cur,10)||1); });
+$('eposA').addEventListener('click',function(){ aqSetPos((parseInt($('editModal').dataset.cur,10)||0)+1); });
+$('eposL').addEventListener('click',function(){ aqSetPos(parseInt($('editModal').dataset.max,10)||1); });
+function aqInsert(q,pos,cb){
+  var t=aqFindTarget(), set=t&&t.set, base=fullQs.length?fullQs:qs, map={}, pre=null, list;
+  list=set?parse(set.src||'').list:base;
+  list.forEach(function(x,j){ map[String(x.num||(j+1))]=j<pos-1?String(j+1):String(j+2); });
+  function live(){
+    base.forEach(function(x){ var o=String(x.num||''); if(Object.prototype.hasOwnProperty.call(map,o)) x.num=map[o]; });
+    q.num=String(pos); q.flag=false; q._d=null;
+    var bi=Math.min(pos-1,base.length); base.splice(bi,0,q);
+    var at=bi;
+    if(qs!==base){ at=qs.length; for(var k=0;k<qs.length;k++){ if((parseInt(qs[k].num,10)||0)>pos){ at=k; break; } } qs.splice(at,0,q); }
+    results.splice(at,0,undefined);
+    if(at<=i) i++;
+    marksTotal+=(q.marks===undefined?1:q.marks);
+    if($('next').textContent==='See results'&&i<qs.length-1) setNext('Next question');
+    $('pos').textContent=(i+1)+' / '+qs.length; $('fill').style.width=(i/qs.length*100)+'%'; $('prv').disabled=i===0; $('nxt').disabled=i===qs.length-1;
+    var jn=$('jumpN'); if(jn){ jn.max=qs.length; jn.value=i+1; }
+    strip();
+    try{ saveActive(); }catch(e){}
+    try{ renderLib(); qtRefresh(); }catch(e){}
+    appAlert('Question added as number '+pos+(set?' of '+set.name:' in this quiz')+'.'+(set?'':' It is not saved in a set.'));
+    cb();
+  }
+  if(!set){ live(); return; }
+  var nl=list.slice(); nl.splice(pos-1,0,q); var ns=qsToText(nl), ok=true;
+  pre=sessKey(set.name,set.f||'')+'\u0002';
+  if(t.kind==='lib'){
+    var l=lib(); l.forEach(function(x){ if(x.name===set.name&&(x.f||'')===(set.f||'')){ x.src=ns; x.n=nl.length; x.d=Date.now(); } });
+    ok=saveLib(l);
+  } else { var qk=JSON.parse(JSON.stringify(set)); qk.src=ns; qk.n=nl.length; qk.d=Date.now(); qtSetSave(qk); }
+  if(!ok){ appAlert('Could not save. The browser storage may be full.'); return; }
+  _parseCache={};
+  if(qsSource&&set.name===qsSource.name&&(set.f||'')===qsSource.folder) $('src').value=ns;
+  picRemap(pre,map,function(){ prRemap(pre,map); live(); });
+}
+function saveNew(){
+  var m=$('editModal'), txt=$('eq').value.trim();
+  if(!txt){ appAlert('Question text cannot be empty.'); return; }
+  var opts=[], ans=null, want=$('eans').value||'', L=['A','B','C','D','E'];
+  if(want&&!$('eo'+want).value.trim()){ appAlert('The correct answer points to an empty option. Fill that option or choose another answer.'); return; }
+  L.forEach(function(k){ var t=$('eo'+k).value.trim(); if(!t) return; var nk=L[opts.length]; opts.push({k:nk,t:t}); if(k===want) ans=nk; });
+  if(opts.length<2){ appAlert('Add at least 2 options.'); return; }
+  var mk=parseFloat($('emarks').value); if(isNaN(mk)||mk<0) mk=1;
+  var q={q:txt,num:null,topic:($('etopic').value.trim()||'General'),opts:opts,ans:ans,marks:mk,check:false,exp:$('eexp').value,why:{}};
+  var pg=parseInt($('epage').value,10); if(pg>=1) q.pg=pg;
+  var base=fullQs.length?fullQs:qs, k=qKey(q), dup=false;
+  base.forEach(function(x){ if(qKey(x)===k) dup=true; });
+  if(dup){ appAlert('This question is already in this quiz.'); return; }
+  var done=function(){
+    var pl=epic.list, pd=epic.dirty, pic=!m.classList.contains('nopic');
+    var pos=parseInt($('epos').value,10), mx=parseInt(m.dataset.max,10)||0;
+    if(!$('eposRow').classList.contains('hidden')){
+      if(!(pos>=1)){ appAlert('Type a question number from 1 to '+mx+'.'); return; }
+      if(pos<mx){
+        aqInsert(q,pos,function(){ if(pic){ try{ epicCommit(q,pl,pd,picFp(q)); }catch(e){} } epicReset(); m.classList.add('hidden'); });
+        return;
+      }
+    }
+    aqAdd([q],0);
+    if(pic){ try{ epicCommit(q,pl,pd,picFp(q)); }catch(e){} }
+    epicReset(); m.classList.add('hidden');
+  };
+  if(!ans&&!askSkip){ appConfirm('This question has no answer. Add anyway?',function(){ done(); },{yes:'Add'}); return; }
+  done();
+}
 function saveEdit(){
   var m=$('editModal');
+  if(m.dataset.idx==='new'){ saveNew(); return; }
   var idx=parseInt(m.dataset.idx,10);
   var q=qs[idx]; if(!q) return;
   var newQ=$('eq').value.trim();
@@ -4176,6 +4430,7 @@ function show(id){
   if(id!=='quiz') setPen(false);
   if(typeof hubSync==='function') hubSync(id);
   ['setup','quiz','done'].forEach(function(s){ $(s).classList.toggle('hidden',s!==id); });
+  try{ if(id==='done') akDoneUI(); if(id==='setup') akHomeUI(); }catch(e){}
   document.querySelector('main').classList.toggle('qwide',id==='quiz');
   var hb=$('homeBtn');
   if(hb){ hb.classList.toggle('hidden', !(id==='quiz'||id==='done')); }
@@ -4226,7 +4481,7 @@ function bakUi(){
     }
   }
   if(!el) return;
-  if(!t){ el.textContent='Last backup: never. Press Backup now.'; return; }
+  if(!t){ el.textContent='Last backup: never. Press Backup offline.'; return; }
   var a=new Date(t), n=new Date();
   var d=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
   var when=d<=0?'today':(d===1?'yesterday':(d+' days ago'));
@@ -4333,13 +4588,85 @@ function resBar(box,mode,keys,sel,labelOne,onMode,onDelete){
 /* v67: My pictures list in Settings and the Pictures line under the storage bar */
 var pcUrls=[];
 function pcFree(){ pcUrls.forEach(function(u){ try{URL.revokeObjectURL(u)}catch(e){} }); pcUrls=[]; }
+/* v165: Clean up old copies (see the comment at the top) */
+function picCleanPlan(all){
+  var keys={}; all.forEach(function(it){ if(it&&typeof it.k==='string'&&it.v&&it.v.b) keys[it.k]=it; });
+  var gens=qtSets.filter(function(st){ return st.mx||st.sm; });
+  var origs=qtSets.filter(function(st){ return !(st.mx||st.sm)&&st.src; });
+  var kl=Object.keys(keys);
+  function hasPic(base){ var p=base; return kl.some(function(k){ return k===p||k.indexOf(p+'\u0003')===0||k.indexOf(p+'\u0004')===0; }); }
+  var byQ=null;
+  function qIndex(){
+    if(byQ) return byQ; byQ={};
+    origs.forEach(function(o){ var l=[]; try{ l=getParsed(o); }catch(e){} l.forEach(function(q,ix){ var k=qKey(q); if(!k) return; (byQ[k]=byQ[k]||[]).push({base:sessKey(o.name,o.f||'')+'\u0002'+String(q.num||(ix+1)),name:o.name,f:o.f||''}); }); });
+    return byQ;
+  }
+  var plan={ops:[],del:0,moved:0,kept:0,sets:[]};
+  gens.forEach(function(st){
+    var pre=sessKey(st.name,st.f||'')+'\u0002';
+    var mine=kl.filter(function(k){ return k.indexOf(pre)===0; });
+    if(!mine.length&&st.pr) return;
+    var pr={}, info={}, rebuilt=false;
+    if(st.pr){ for(var a in st.pr) pr[a]=st.pr[a]; }
+    else{
+      rebuilt=true;
+      var list=[]; try{ list=getParsed(st); }catch(e){}
+      var ix=qIndex();
+      list.forEach(function(q,k){
+        var c=ix[qKey(q)]; if(!c||!c.length) return;
+        var pick=null; c.forEach(function(x){ if(!pick&&hasPic(x.base)) pick=x; });
+        pick=pick||c[0]; pr[String(k+1)]=pick.base; info[String(k+1)]=pick;
+      });
+    }
+    mine.forEach(function(k){
+      var rest=k.slice(pre.length), num=rest.split('\u0003')[0].split('\u0004')[0], sfx=rest.slice(num.length);
+      var base=pr[num];
+      if(!base){ plan.kept++; return; }
+      var tg=base+sfx;
+      if(tg===k){ plan.kept++; return; }
+      if(keys[tg]){ plan.ops.push({key:k,val:null}); plan.del++; }
+      else{
+        var c={}, v=keys[k].v; for(var p in v) c[p]=v[p];
+        if(info[num]){ c.sn=info[num].name; c.sf=info[num].f; }
+        plan.ops.push({key:tg,val:c}); plan.ops.push({key:k,val:null}); keys[tg]={k:tg,v:c}; plan.moved++;
+      }
+    });
+    var c2=JSON.parse(JSON.stringify(st)); c2.pr=pr; plan.sets.push(c2);
+  });
+  return plan;
+}
+function picCleanUp(){
+  picAll(function(all){
+    var plan=picCleanPlan(all), msg=$('pcCleanMsg');
+    if(!plan.ops.length){ plan.sets.forEach(function(s){ qtSetSave(s); }); picsUi(); appAlert('There are no old copies that can be cleaned up.'+(plan.kept?' '+plan.kept+' could not be matched to an original and are kept.':'')); return; }
+    var txt='Delete '+plan.del+(plan.del===1?' extra copy':' extra copies')+' of pictures from your Practice all, Mistakes and Mock test sets?'
+      +'\n\nThe original pictures are kept and these sets will show them.'
+      +(plan.moved?'\n\n'+plan.moved+(plan.moved===1?' picture exists only as a copy. It is moved to its original question, not deleted.':' pictures exist only as copies. They are moved to their original questions, not deleted.'):'')
+      +(plan.kept?'\n\n'+plan.kept+(plan.kept===1?' copy could not be matched to an original and is kept.':' copies could not be matched to an original and are kept.'):'');
+    appConfirm(txt,function(){
+      picBatch(plan.ops,function(ok){
+        if(!ok){ appAlert('Could not clean up. Nothing was changed.'); return; }
+        plan.sets.forEach(function(s){ qtSetSave(s); });
+        if(msg){ msg.textContent='Cleaned up: '+plan.del+' removed, '+plan.moved+' moved, '+plan.kept+' kept.'; msg.classList.remove('hidden'); }
+        picsUi(); try{ storUi(); }catch(e){}
+      });
+    },{yes:'Clean up',danger:true});
+  });
+}
 function picsUi(){
   var box=$('pcList'), ln=$('stPic'); if(!box) return;
   picAll(function(all){
     pcFree(); box.innerHTML='';
-    var items=all.filter(function(it){ return it&&typeof it.k==='string'&&it.v&&it.v.b; });
+    /* v163: copies made by temporary practice sets (mx or sm flag) are hidden; the rest is grouped Subject > Chapter */
+    var gen={}, info={};
+    try{ var subs=qtSubs(); qtSets.forEach(function(st){ var k=sessKey(st.name,st.f||''); if(st.mx||st.sm){ gen[k]=1; return; } var sj=null,ch=null; subs.forEach(function(x){ if(x.id===st.qs){ sj=x; x.ch.forEach(function(c){ if(c.id===st.qc) ch=c; }); } }); if(sj) info[k]={s:sj.name,c:ch?ch.name:''}; }); }catch(e){}
+    var allOk=all.filter(function(it){ return it&&typeof it.k==='string'&&it.v&&it.v.b; });
+    var items=allOk.filter(function(it){ return !gen[it.k.split('\u0002')[0]]; });
+    var hid=allOk.length-items.length;
+    var pcr=$('pcCleanRow'); if(pcr) pcr.classList.toggle('hidden',!hid);
     var tot=0; items.forEach(function(it){ it.sz=it.v.s||it.v.b.size||0; tot+=it.sz; });
     if(ln) ln.textContent=items.length?('Pictures: '+items.length+(items.length===1?' picture, ':' pictures, ')+fmtSize(tot)+' (kept in a separate place, not in the bar)'):'Pictures: none yet';
+    if(ln&&hid) ln.textContent+=' \u2014 '+hid+(hid===1?' copy':' copies')+' in practice sets hidden';
     var psum=$('pcSum'); if(psum) psum.textContent=items.length?(items.length+(items.length===1?' picture':' pictures')+' \u00b7 '+fmtSize(tot)):'No pictures yet';
     if(!items.length){ pcMode=false; pcSel={}; var p=document.createElement('p'); p.className='hint'; p.style.marginTop='0'; p.textContent='No pictures yet. In a quiz, press More, then Edit question, to add one.'; box.appendChild(p); return; }
     var pcKeys=items.map(function(it){ return it.k; });
@@ -4355,10 +4682,10 @@ function picsUi(){
     items.forEach(function(it){
       var parts=it.k.split('\u0002'), g=parts[0], pn=(parts[1]||'').split('\u0004'), rest=pn[0].split('\u0003');
       it.num=rest[0]; it.slot=rest[1]||'Q'; it.ix=parseInt(pn[1],10)||0;
-      if(!groups[g]){ groups[g]={t:(it.v.sn||g.split('\u0001')[0]||'Set'),f:(it.v.sf||g.split('\u0001')[1]||''),a:[]}; order.push(g); }
+      if(!groups[g]){ groups[g]=info[g]?{t:info[g].s,f:info[g].c,a:[]}:{t:(it.v.sn||g.split('\u0001')[0]||'Set'),f:(it.v.sf||g.split('\u0001')[1]||''),a:[]}; order.push(g); }
       groups[g].a.push(it);
     });
-    order.sort(function(x,y){ return groups[x].t.localeCompare(groups[y].t); });
+    order.sort(function(x,y){ return groups[x].t.localeCompare(groups[y].t)||groups[x].f.localeCompare(groups[y].f); });
     var SL=['Q','A','B','C','D','E'];
     order.forEach(function(g){
       var G=groups[g], gs=0;
@@ -4432,6 +4759,7 @@ function setOpen(){
 }
 $('setBtn').addEventListener('click',setOpen);
 $('bakNow').addEventListener('click',function(){ $('lbak').click(); });
+$('pcClean').addEventListener('click',picCleanUp);
 $('setClose').addEventListener('click',function(){ $('setModal').classList.add('hidden'); pcFree(); pcMode=false; pcSel={}; bkMode=false; bkSel={}; });
 /* v133: only one top section of Settings is open at a time */
 Array.prototype.forEach.call(document.querySelectorAll('#setModal .mbox>details.sgrp'),function(d){
@@ -4556,34 +4884,121 @@ function bakExtra(all,ob,tr,tm){
   ob.settings=st; return ob;
 }
 function bakSay(all,t){ $('lmsg').textContent=t; if(all){ var m=$('bakAllMsg'); if(m) m.textContent=t; } }
-function bakRun(allB,cb){
+/* v173: backup files are never downloaded on their own. The Save as window opens inside the click (before the slow work), like the PDF extract. */
+/* v175: optional default save folder. The folder handle is kept in IndexedDB mcq_dir (never in the backup file). */
+var fsDir=null;
+function fsStore(mode,fn,done){
+  try{
+    var r=indexedDB.open('mcq_dir',1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore('h'); };
+    r.onerror=function(){ done(false); };
+    r.onsuccess=function(){
+      var db=r.result;
+      try{
+        var tx=db.transaction('h',mode), q=fn(tx.objectStore('h'));
+        tx.oncomplete=function(){ db.close(); done(true,q&&q.result); };
+        tx.onerror=tx.onabort=function(){ db.close(); done(false); };
+      }catch(e){ db.close(); done(false); }
+    };
+  }catch(e){ done(false); }
+}
+function fsUi(){
+  $('fsSum').textContent=fsDir?('Folder: '+fsDir.name):'Not set: asks every time';
+  $('fsPick').textContent=fsDir?'Change folder':'Choose folder';
+  $('fsClear').classList.toggle('hidden',!fsDir);
+}
+/* a name that is not taken yet, so an old file (maybe with your writing in it) is never replaced */
+function fsFreeName(dir,name,k){
+  var d=name.lastIndexOf('.'), n=k>1?name.slice(0,d)+' ('+k+')'+name.slice(d):name;
+  return dir.getFileHandle(n).then(function(){ return fsFreeName(dir,name,k+1); },function(e){
+    if(e&&e.name==='NotFoundError') return n;
+    if(e&&e.name==='TypeMismatchError') return fsFreeName(dir,name,k+1);
+    throw e;
+  });
+}
+/* looks like a Save as file handle, but the file is made only when there is something to write */
+function fsInDir(dir,name){
+  var h={name:name,dirName:dir.name,createWritable:function(){
+    return fsFreeName(dir,name,1).then(function(n){ h.name=n; return dir.getFileHandle(n,{create:true}); }).then(function(f){ return f.createWritable(); });
+  }};
+  return h;
+}
+function fsWhere(h){ return h.dirName?('in your folder "'+h.dirName+'"'):'in the place you chose'; }
+/* must be called inside a button click. onStop(true,msg) = stop and save nothing; onStop(false) = no window possible */
+function fsSaveAs(name,desc,mime,ext,id,onPick,onStop){
+  var pr;
+  if(fsDir){
+    var dir=fsDir;
+    try{ pr=dir.requestPermission({mode:'readwrite'}); }catch(e){ pr=Promise.reject(e); }
+    pr.then(function(st){
+      if(st==='granted') onPick(fsInDir(dir,name));
+      else onStop(true,'The app was not allowed to use your default folder, so nothing was saved. Press again and allow it, or Clear the folder in Settings.');
+    },function(){ onStop(true,'Could not use your default folder, so nothing was saved. Choose it again in Settings > Backup and storage.'); });
+    return;
+  }
+  var acc={}; acc[mime]=[ext];
+  try{ pr=window.showSaveFilePicker({suggestedName:name,id:id,types:[{description:desc,accept:acc}]}); }catch(e){ pr=Promise.reject(e); }
+  pr.then(onPick,function(e){ onStop(!!(e&&e.name==='AbortError')); });
+}
+$('fsPick').addEventListener('click',function(){
+  var m=$('fsMsg'), pr;
+  if(!window.showDirectoryPicker){ m.textContent='This browser cannot use a default folder. Try Chrome or Edge on a computer.'; return; }
+  try{ pr=window.showDirectoryPicker({id:'mcqsave',mode:'readwrite'}); }catch(e){ pr=Promise.reject(e); }
+  pr.then(function(h){
+    fsDir=h; fsUi();
+    fsStore('readwrite',function(st){ return st.put(h,'save'); },function(ok){ m.textContent=ok?'Saved. Files will now go to "'+h.name+'".':'Set for now, but the browser could not remember it.'; });
+  },function(e){ if(!e||e.name!=='AbortError') m.textContent='Could not open the folder window in this browser.'; });
+});
+$('fsClear').addEventListener('click',function(){
+  fsDir=null; fsUi();
+  fsStore('readwrite',function(st){ return st['delete']('save'); },function(){ $('fsMsg').textContent='Cleared. You will be asked where to save each time.'; });
+});
+fsStore('readonly',function(st){ return st.get('save'); },function(ok,h){ if(ok&&h&&window.showDirectoryPicker){ fsDir=h; fsUi(); } });
+function fsWrite(h,blob){ return h.createWritable().then(function(w){ return w.write(blob).then(function(){ return w.close(); }); }); }
+function fsDownload(blob,name){
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},120000);
+}
+function bakRun(allB,cb,after){
   var l=lib(); $('lmsg').textContent=''; if(allB) $('bakAllMsg').textContent='';
   var trD=allB?bakAppData('tracker_v1'):null, tmD=allB?bakAppData('study_timer_v1'):null;
   if(!l.length && !qtSets.length && !qtSubs().length && !trD && !tmD){ appAlert(allB?'There is nothing to back up yet.':'Your library is empty.'); return; }
   if(!qtLoaded){ appAlert('Quick test storage is still loading. Try again in a moment.'); return; }
-  if(qtReadFail && !askSkip){ appConfirm('Quick test storage could not be read in this browser, so the backup will NOT include quick tests. Make the backup anyway?',function(){ askSkip=true; try{ bakRun(allB,cb); }finally{ askSkip=false; } },{yes:'Make backup'}); return; }
+  if(qtReadFail && !askSkip){ appConfirm('Quick test storage could not be read in this browser, so the backup will NOT include quick tests. Make the backup anyway?',function(){ askSkip=true; try{ bakRun(allB,cb,after); }finally{ askSkip=false; } },{yes:'Make backup'}); return; }
   if(bakBusy) return;
+  var nw=new Date(),z2=function(n){return (n<10?'0':'')+n};
+  var dpart=nw.getFullYear()+'-'+z2(nw.getMonth()+1)+'-'+z2(nw.getDate());
+  var tpart=z2(nw.getHours())+':'+z2(nw.getMinutes());
+  var fname=(allB?'mcq-backup-all-':'mcq-library-backup-')+dpart+'_'+tpart.replace(':','-')+'.json';
+  var handle=null;
+  /* v174: Backup to GitHub (cb) saves on this device first, then uploads. Offline backup has no cb, so it never uploads. */
+  if(!fsDir&&!window.showSaveFilePicker){ askDownload(); return; }
+  bakBusy=true; bakSay(allB,fsDir?'Getting your save folder ready...':'Choose where to save the backup in the window that opened.');
+  fsSaveAs(fname,'Backup file','application/json','.json','mcqbackup',function(h){ handle=h; bakBusy=false; make(); },function(cancelled,why){
+    bakBusy=false; bakSay(allB,'');
+    if(cancelled){ bakSay(allB,why||('Cancelled. No backup was saved'+(cb?' or uploaded':'')+'.')); if(cb) ghSay(''); } else askDownload();
+  });
+  function askDownload(){ appConfirm('This browser could not open a Save as window. Save the backup to your Downloads folder instead?',make,{yes:'Save to Downloads'}); }
+  function make(){
   bakBusy=true; bakSay(allB,'Making the backup...');
-  picAll(function(all){ picPack(all,function(pics){
-    var nw=new Date(),z2=function(n){return (n<10?'0':'')+n};
-    var dpart=nw.getFullYear()+'-'+z2(nw.getMonth()+1)+'-'+z2(nw.getDate());
-    var tpart=z2(nw.getHours())+':'+z2(nw.getMinutes());
+  picAll(function(all){ picPack(all,function(pics){ akPackAll(true,function(akc){
     var blob;
-    try{ blob=new Blob([JSON.stringify(bakExtra(allB,{mcqLibrary:1,savedAt:dpart+' '+tpart,sets:l,sess:sessMapLocal(),books:bkTable(),bookLinks:bkLinksByName(qtSubs(),bkTable()),ai:aiStore(),pics:pics,qt:(qtSets.length||Object.keys(qtSessStr).length||qtSubs().length)?{sets:qtSetsAll(),sess:qtSessObj(),subs:qtSubs()}:undefined},trD,tmD))],{type:'application/json'}); }
+    try{ var akOb=bakExtra(allB,{mcqLibrary:1,savedAt:dpart+' '+tpart,sets:l,sess:sessMapLocal(),books:bkTable(),bookLinks:bkLinksByName(qtSubs(),bkTable()),ai:aiStore(),pics:pics,qt:(qtSets.length||Object.keys(qtSessStr).length||qtSubs().length)?{sets:qtSetsAll(),sess:qtSessObj(),subs:qtSubs()}:undefined},trD,tmD); if(akc) akOb.cards=akc; blob=new Blob([JSON.stringify(akOb)],{type:'application/json'}); }
     catch(x){ bakBusy=false; bakSay(allB,''); appAlert('The backup is too big to make. Try again after removing some pictures.'); return; }
-    var fname=(allB?'mcq-backup-all-':'mcq-library-backup-')+dpart+'_'+tpart.replace(':','-')+'.json';
-    if(typeof cb!=='function'){
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);
-      a.download=fname;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-    }
+    function done(where){
     sset('mcq_lastbak',String(Date.now())); bakUi(); storUi();
     bakBusy=false;
     if(typeof cb==='function'){ try{ cb(blob,fname); }catch(x){} }
-    bakSay(allB,(allB?'Backed up everything. Quiz: ':'Backed up: ')+l.length+(l.length===1?' set':' sets')+(qtSets.length?' + '+qtSets.length+' quick-test '+(qtSets.length===1?'set':'sets'):'')+(qtSubs().length?' + '+qtSubs().length+' quick-test '+(qtSubs().length===1?'subject':'subjects'):'')+' (with attempts'+(pics.length?' and '+pics.length+(pics.length===1?' picture':' pictures'):'')+').'+(allB?(trD?' Tracker saved.':'')+(tmD?' Timer saved.':''):''));
-  }); });
+    if(typeof after==='function'){ try{ after(); }catch(x){} }
+    bakSay(allB,where+(allB?'Backed up everything. Quiz: ':'Backed up: ')+l.length+(l.length===1?' set':' sets')+(qtSets.length?' + '+qtSets.length+' quick-test '+(qtSets.length===1?'set':'sets'):'')+(qtSubs().length?' + '+qtSubs().length+' quick-test '+(qtSubs().length===1?'subject':'subjects'):'')+' (with attempts'+(pics.length?' and '+pics.length+(pics.length===1?' picture':' pictures'):'')+')'+(akc?', '+akc.length+(akc.length===1?' flashcard':' flashcards'):'')+'.'+(allB?(trD?' Tracker saved.':'')+(tmD?' Timer saved.':''):''));
+    }
+    if(!handle){ fsDownload(blob,fname); done('It is in your Downloads folder. '); return; }
+    fsWrite(handle,blob).then(function(){ done('Saved as "'+handle.name+'"'+(handle.dirName?' '+fsWhere(handle):'')+'. '); },function(){
+      bakBusy=false; bakSay(allB,''); appAlert('Could not write '+fsWhere(handle)+'. No backup was saved'+(cb?' or uploaded':'')+'. Choose another place (Settings > Backup and storage > Default save folder).'); if(cb) ghSay('');
+    });
+  }); }); });
+  }
 }
 $('lbak').addEventListener('click',function(){ bakRun(false); });
 $('bakAll').addEventListener('click',function(){ bakRun(true); });
@@ -4607,9 +5022,11 @@ $('ghSave').addEventListener('click',function(){
 $('ghTwo').addEventListener('click',function(){
   var g=ghRead(); if(!g.u||!g.r){ ghSay('Type your GitHub username and the repository name first.'); return; }
   sset('mcq_gh',JSON.stringify(g));
-  try{ window.open(ghUploadUrl(g),'_blank','noopener'); }catch(e){}
-  bakRun(true);
-  ghSay('Step 1: the backup file goes to your Downloads folder. Step 2: in the GitHub tab that opened, drag the file in and press Commit changes.');
+  /* v173: save the file first (the Save as window needs this click), then open GitHub from a second click */
+  bakRun(true,null,function(){
+    ghSay('Now open GitHub, drag the saved file in and press Commit changes.');
+    appConfirm('Backup saved. Open GitHub now, then drag the file in and press Commit changes.',function(){ try{ window.open(ghUploadUrl(g),'_blank','noopener'); }catch(e){} },{yes:'Open GitHub'});
+  });
 });
 ghFill();
 /* v160: GitHub backup, build 2 (one-tap upload through the GitHub API). Overwrites one file, mcq-backup-latest.json; GitHub history keeps older versions. */
@@ -4672,10 +5089,10 @@ async function ghTestRun(){
   finally{ ghBusy=false; }
 }
 $('ghUp').addEventListener('click',function(){
-  var g=ghRead(); if(!g.u||!g.r||!g.t){ ghSay('Fill username, repository and token first.'); return; }
+  var g=ghRead(); if(!g.u||!g.r||!g.t){ $('ghBox').open=true; ghSay('Fill username, repository and token under GitHub connection first.'); return; }
   if(ghBusy) return;
   sset('mcq_gh',JSON.stringify(g));
-  ghSay('Making the backup...');
+  ghSay('');
   bakRun(true,function(blob){ ghPut(blob); });
 });
 $('ghTest').addEventListener('click',ghTestRun);
@@ -4811,7 +5228,7 @@ function libRestoreText(txt,hk){
 $('lbfile').addEventListener('change',function(e){
   var f=e.target.files[0]; if(!f) return;
   var rd=new FileReader();
-  rd.onload=function(){ libRestoreText(rd.result,null); };
+  rd.onload=function(){ var cd=null; try{ cd=JSON.parse(rd.result).cards; }catch(e){} akRestoreCards(cd,function(){ libRestoreText(rd.result,null); if(akRsN) akToast('Flashcards restored: '+akRsN+'.'); }); };
   rd.readAsText(f); e.target.value='';
 });
 /* v110: Restore everything. Quiz part adds only what is missing (old restore). Tracker and Timer are replaced after the user says yes. Small settings are added only if missing. */
@@ -4874,7 +5291,7 @@ function rsAllApply(tr,tm,st){
     if(sn) reload=true;
   }
   var msg=(q?q.replace(/^Restored /,'Quiz: restored '):'Quiz: done.')+(/[.]$/.test(q)||!q?'':'.');
-  msg+=(ok.length?' '+ok.join(' and ')+' merged.':'')+(sn?' Small settings restored.':'')+(bad.length?' Could not save: '+bad.join(' and ')+'.':'');
+  msg+=(ok.length?' '+ok.join(' and ')+' merged.':'')+(akRsN?' Flashcards: '+akRsN+' added.':'')+(sn?' Small settings restored.':'')+(bad.length?' Could not save: '+bad.join(' and ')+'.':'');
   if(reload){
     try{ sessionStorage.setItem('mcq_rsmsg',msg+' The app was reloaded. Books: open Settings and press Link books folder'+(sget('mcq_bkfolder')?' (your folder was: '+sget('mcq_bkfolder')+')':'')+'.'); }catch(x){}
     if(am) am.textContent=msg+' Reloading...';
@@ -4887,7 +5304,7 @@ function rsAllText(txt){
   if(!rsIsObj(data) || !Array.isArray(data.sets)){ appAlert('This is not a backup file from this app.'); return; }
   if(!qtLoaded){ appAlert('Quick test storage is still loading. Try again in a moment.'); return; }
   var tr=rsIsObj(data.tracker)?data.tracker:null, tm=rsIsObj(data.timer)?data.timer:null, st=rsIsObj(data.settings)?data.settings:null;
-  function go(){ libRestoreText(txt,function(){ rsAllApply(tr,tm,st); }); }
+  function go(){ akRestoreCards(data.cards,function(){ libRestoreText(txt,function(){ rsAllApply(tr,tm,st); }); }); }
   go();
 }
 $('rsAll').addEventListener('click',function(){ $('rsAllFile').click(); });
@@ -5326,29 +5743,16 @@ $('qgModal').addEventListener('click',function(e){ if(e.target===$('qgModal')) q
 
 /* ===== v125: practise all / mistaken / flagged questions of a whole subject ===== */
 function qtCopyPics(items,dst,cb){
-  var PS=['Q','A','B','C','D','E'], jobs=[];
+  /* v164: no copying any more. The set only remembers where the ORIGINAL pictures are (set.pr). */
+  var pr={};
   items.forEach(function(it,k){
-    if(!it.num) return;
-    var sb=sessKey(it.set.name,it.set.f||'')+'\u0002'+it.num, db=sessKey(dst.name,dst.f||'')+'\u0002'+(k+1);
-    PS.forEach(function(sl){ for(var n=0;n<PMAX;n++){
-      var a=(sl==='Q'?sb:sb+'\u0003'+sl)+(n>0?'\u0004'+n:''), b=(sl==='Q'?db:db+'\u0003'+sl)+(n>0?'\u0004'+n:'');
-      jobs.push([a,b]);
-    } });
+    if(!it.num||!it.set) return;
+    var base=sessKey(it.set.name,it.set.f||'')+'\u0002'+it.num;
+    if(it.set.pr&&it.set.pr[it.num]) base=it.set.pr[it.num];
+    pr[String(k+1)]=base;
   });
-  if(!jobs.length) return cb();
-  picDbOpen(function(db){
-    if(!db) return cb();
-    var ops=[], left=jobs.length, done=false;
-    function fin(){ if(done) return; done=true; picBatch(ops,function(){ cb(); }); }
-    try{
-      var st=db.transaction('pics').objectStore('pics');
-      jobs.forEach(function(j){
-        var rq=st.get(j[0]);
-        rq.onsuccess=function(){ var v=rq.result; if(v&&v.b){ var c={}; for(var key in v) c[key]=v[key]; c.sn=dst.name; c.sf=dst.f||''; ops.push({key:j[1],val:c}); } if(--left===0) fin(); };
-        rq.onerror=function(){ if(--left===0) fin(); };
-      });
-    }catch(e){ fin(); }
-  });
+  try{ var c=JSON.parse(JSON.stringify(dst)); c.pr=pr; qtSetSave(c); }catch(e){}
+  cb();
 }
 function qtSubjPractice(sid,mode){
   var sub=null; qtSubs().forEach(function(x){ if(x.id===sid) sub=x; }); if(!sub) return;
@@ -5761,14 +6165,13 @@ function pdfLibLoad(){
 function qpSafeName(t){ return String(t||'chapter').replace(/[^A-Za-z0-9 _-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'chapter'; }
 /* v116: the cutting work is shared. o = {book, from, to, name, btn, say(text), nf (text if book missing), done(info)} */
 function pdfCutCore(o){
-  /* v158: ask where to save. The Save as window must open now, inside the button click, so it comes before the slow work. */
-  if(!window.showSaveFilePicker){ pdfCutRun(o,null); return; }
-  var nm=qpSafeName(o.name)+' pages '+o.from+'-'+(o.to>=1?o.to:'end')+'.pdf', pr;
-  try{ pr=window.showSaveFilePicker({suggestedName:nm,types:[{description:'PDF file',accept:{'application/pdf':['.pdf']}}]}); }catch(e){ pdfCutRun(o,null); return; }
-  qpCutBusy=true; o.btn.disabled=true; o.say('Choose where to save the file in the window that opened.');
-  pr.then(function(h){ qpCutBusy=false; pdfCutRun(o,h); },function(e){
+  /* v158/v175: use the default folder, or ask where to save. This must happen now, inside the button click, before the slow work. */
+  if(!fsDir&&!window.showSaveFilePicker){ pdfCutRun(o,null); return; }
+  var nm=qpSafeName(o.name)+' pages '+o.from+'-'+(o.to>=1?o.to:'end')+'.pdf';
+  qpCutBusy=true; o.btn.disabled=true; o.say(fsDir?'Getting your save folder ready...':'Choose where to save the file in the window that opened.');
+  fsSaveAs(nm,'PDF file','application/pdf','.pdf','mcqpdf',function(h){ qpCutBusy=false; pdfCutRun(o,h); },function(cancelled,why){
     qpCutBusy=false; o.btn.disabled=false;
-    if(e&&e.name==='AbortError') o.say('Cancelled. Nothing was made.'); else pdfCutRun(o,null);
+    if(cancelled) o.say(why||'Cancelled. Nothing was made.'); else pdfCutRun(o,null);
   });
 }
 function pdfCutRun(o,handle){
@@ -5809,8 +6212,11 @@ function pdfCutRun(o,handle){
         if(!handle){ viaLink(); fin(' It is in your Downloads folder.'); return; }
         stage='saving the file in the place you chose';
         handle.createWritable().then(function(w){ return w.write(nb).then(function(){ return w.close(); }); }).then(function(){
-          fin(' Saved as "'+handle.name+'" in the place you chose.');
-        },function(){ viaLink(); fin(' Could not write to the place you chose, so it is in your Downloads folder.'); });
+          fin(' Saved as "'+handle.name+'" '+fsWhere(handle)+'.');
+        },function(){
+          fail('Could not write the file '+fsWhere(handle)+'. Nothing was saved.');
+          appConfirm('Could not write the file '+fsWhere(handle)+'. Save it to your Downloads folder instead?',function(){ viaLink(); fin(' It is in your Downloads folder.'); },{yes:'Save to Downloads'});
+        });
       }).catch(function(e){
         var em=(e&&e.message)?String(e.message):'';
         if(e&&e.mine) fail(em);
@@ -6096,7 +6502,7 @@ function qcOpen(sid,cid){
   if(!sub||!ch) return;
   var d=qtChData(sid,cid), sd='data-s="'+esc(sid)+'" data-c="'+esc(cid)+'"', h='';
   function bt(act,txt,cls){ h+='<button class="btn ghost'+(cls?' '+cls:'')+'" type="button" data-a="'+act+'" '+sd+'>'+esc(txt)+'</button>'; }
-  bt('st','History ('+d.rows.length+')');
+  bt('st','Sets ('+d.rows.length+')');
   var qaN=0; try{ qaN=qaList(sid,cid).length; }catch(e){}
   bt('aq','All questions ('+qaN+')');
   bt('cmap','Chapter map'+(cmGet(cid)?' (saved)':''));
@@ -6517,6 +6923,7 @@ function aqNorm(t){
 function aqParse(){
   var raw=$('aqText').value, r=parse(aqNorm(raw)), base=fullQs.length?fullQs:qs, seen={};
   base.forEach(function(q){ seen[qKey(q)]=1; });
+  if(/convert the question\(s\) below|option one[\s\S]{0,40}option two/i.test(raw)) return {empty:false,all:[],fresh:[],dup:0,bad:0,tmpl:true};
   var fresh=[], dup=0;
   r.list.forEach(function(q){ var k=qKey(q); if(seen[k]){ dup++; return; } seen[k]=1; fresh.push(q); });
   return {empty:!raw.trim(),all:r.list,fresh:fresh,dup:dup,bad:r.bad};
@@ -6560,6 +6967,7 @@ function aqClose(){ $('aqModal').classList.add('hidden'); }
 function aqLive(){
   var p=aqParse(), st=$('aqStat'), pv=$('aqPv'); st.className='aq-st'; pv.classList.add('hidden'); pv.innerHTML='';
   if(p.empty){ st.textContent='Paste a question and its options. The app reads it by itself.'; return p; }
+  if(p.tmpl){ st.className='aq-st bad'; st.textContent='This is the instruction text for the AI, not a question. Paste it into your AI chat with your question, then paste the AI answer here.'; return p; }
   if(!p.all.length){ st.className='aq-st bad'; st.textContent='Not understood yet. A question needs the question line and at least 2 options like A. and B.'; return p; }
   var n=p.all.length, msg=n+(n===1?' question found.':' questions found.');
   var noAns=p.all.filter(function(q){ return !q.ans&&!q.card; }).length;
@@ -6583,7 +6991,10 @@ function aqSave(){
   if(!p.fresh.length){ appAlert('These questions are already in this quiz.'); return; }
   var noAns=p.fresh.filter(function(q){ return !q.ans&&!q.card; }).length;
   if(noAns&&!askSkip){ appConfirm(noAns+(noAns===1?' question has':' questions have')+' no answer line (Ans=). Add anyway?',function(){ askSkip=true; try{ aqSave(); }finally{ askSkip=false; } },{yes:'Add'}); return; }
-  var list=p.fresh, t=aqFindTarget(), saved=false, setName='';
+  aqAdd(p.fresh,p.dup);
+}
+function aqAdd(list,dup){
+  var t=aqFindTarget(), saved=false, setName='';
   if(t){
     var s=t.set, cur=parse(s.src||'').list.length, ns=(s.src||'').replace(/\s+$/,'')+'\n\n'+aqNumText(list,cur+1), ok=true;
     if(t.kind==='lib'){
@@ -6602,19 +7013,36 @@ function aqSave(){
   try{ renderLib(); qtRefresh(); }catch(e){}
   aqClose();
   var n=list.length, num=qs.length-n+1;
-  appAlert((n===1?'Question added':n+' questions added')+(saved?' to '+setName:'')+'. '+(n===1?'It is':'They start at')+' question '+num+' in this quiz.'+(saved?'':' It is not saved in a set.')+(p.dup?'\n\n'+p.dup+' already here, skipped.':''));
+  appAlert((n===1?'Question added':n+' questions added')+(saved?' to '+setName:'')+'. '+(n===1?'It is':'They start at')+' question '+num+' in this quiz.'+(saved?'':' It is not saved in a set.')+(dup?'\n\n'+dup+' already here, skipped.':''));
 }
 function aqAiText(){
   return 'Convert the question(s) below into this exact plain-text format. Reply with only the converted text, no extra words.\n\n1. Question text\nA. Option one\nB. Option two\nC. Option three\nD. Option four\nAns=B\nTopic=Short topic name\nExplanation: Only why the correct option is right, in 1 to 3 sentences. Do not explain the wrong options. If my text has the book wording, keep it.\n\nRules: one blank line between questions; number them 1, 2, 3; use letters A to D (E only if there are five options); Ans= must be one letter; keep the original wording of the question and options.\n\nMy question(s):\n';
 }
-$('addQBtn').addEventListener('click',aqOpen);
+function aqPickOpen(){
+  if(reviewing){ appAlert('Finish reviewing first. Questions can be added while you practise.'); return; }
+  $('qmore').open=false; $('aqPick').classList.remove('hidden');
+}
+function aqPickClose(){ $('aqPick').classList.add('hidden'); }
+$('addQBtn').addEventListener('click',aqPickOpen);
+$('aqpCancel').addEventListener('click',aqPickClose);
+$('aqpImport').addEventListener('click',function(){ aqPickClose(); aqOpen(); });
+$('aqpManual').addEventListener('click',function(){ aqPickClose(); openEditNew(); });
 $('aqText').addEventListener('input',aqLive);
 $('aqSave').addEventListener('click',aqSave);
 $('aqCancel').addEventListener('click',aqClose);
 $('aqCopyFmt').addEventListener('click',function(){
   var b=this, txt=aqAiText();
   function done(ok){ var o=b.textContent; b.textContent=ok?'Copied':'Could not copy'; setTimeout(function(){ b.textContent=o; },1600); }
-  try{ navigator.clipboard.writeText(txt).then(function(){ done(true); },function(){ done(false); }); }catch(e){ done(false); }
+  function old(){
+    var ok=false, ta=document.createElement('textarea');
+    ta.value=txt; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0,txt.length); ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta); b.focus();
+    if(ok) done(true); else { try{ window.prompt('Copy this text:',txt); }catch(e){} done(false); }
+  }
+  /* v168: the clipboard API is refused in some browsers (for example when the file is opened from storage), so fall back to the old copy command, then to a box to copy from */
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ done(true); },old); else old(); }catch(e){ old(); }
 });
 
 /* chapter All questions: every question of every set of the chapter (same question text counts once) */
@@ -6730,7 +7158,7 @@ function qsClose(){ $('qsModal').classList.add('hidden'); qsCtx=null; qtRefresh(
 function qsRender(){
   if(!qsCtx) return;
   var d=qtChData(qsCtx.sid,qsCtx.cid), list=$('qsList'), n=d.rows.length;
-  $('qsTitle').textContent='History';
+  $('qsTitle').textContent='Sets';
   $('qsSub').textContent=qsCtx.sn+' · '+qsCtx.cn+' · '+(n?(n+(n===1?' test set':' test sets')):'no test sets');
   list.innerHTML='';
   if(!n){ var em=document.createElement('p'); em.className='sub'; em.style.margin='0'; em.textContent='No test sets yet. Press Practice to create set1.'; list.appendChild(em); return; }
@@ -6761,7 +7189,7 @@ function qsShowMore(st){
   function add(label,fn,danger){var b=document.createElement('button');b.type='button';b.className='btn ghost'+(danger?' danger':'');b.textContent=label;b.addEventListener('click',fn);acts.appendChild(b);}
   add('Rename',function(){ qsRenameSet=st; $('qsRenameInput').value=st.name; $('qsMoreModal').classList.add('hidden'); $('qsRenameModal').classList.remove('hidden'); $('qsRenameInput').focus(); $('qsRenameInput').select(); });
   add('Delete',function(){ $('qsMoreModal').classList.add('hidden'); qsDelete(st); },true);
-  add('Show all attempts',function(){ $('qsMoreModal').classList.add('hidden'); qsShowAttempts(st); });
+  add('History',function(){ $('qsMoreModal').classList.add('hidden'); qsShowAttempts(st); });
   $('qsMoreModal').classList.remove('hidden');
 }
 function qsRenameSave(){
@@ -6787,7 +7215,7 @@ function qsRenameSave(){
 }
 function qsShowAttempts(st){
   var se=qtSessOf(st), items=[], list=$('qsAttemptsList'); list.innerHTML='';
-  $('qsAttemptsTitle').textContent=st.name+' · Attempts';
+  $('qsAttemptsTitle').textContent=st.name+' · History';
   $('qsAttemptsSub').textContent=(se.actives.length+se.history.length)+' attempt'+(se.actives.length+se.history.length===1?'':'s');
   se.actives.forEach(function(a){items.push({t:a.up||a.st||0,active:a});});
   se.history.forEach(function(h){items.push({t:h.fi||h.st||0,history:h});});
@@ -7074,6 +7502,117 @@ $('file').addEventListener('change', async function(e){
 });
 
 $('esave').addEventListener('click',saveEdit);
+/* v169: delete a question (Edit question window) */
+function picRemap(pre,map,cb){
+  picDbOpen(function(db){
+    if(!db) return cb(false);
+    var rows=[], done=false;
+    function fin(ok){ if(!done){ done=true; cb(ok); } }
+    try{
+      var rq=db.transaction('pics').objectStore('pics').openCursor(IDBKeyRange.bound(pre,pre+'￿'));
+      rq.onsuccess=function(){
+        var c=rq.result;
+        if(c){ rows.push({k:String(c.key),v:c.value}); c.continue(); return; }
+        var dels=[], puts=[];
+        rows.forEach(function(r){
+          var rest=r.k.slice(pre.length), num=rest.split('\u0003')[0].split('\u0004')[0], sfx=rest.slice(num.length);
+          if(!Object.prototype.hasOwnProperty.call(map,num)) return;
+          var nn=map[num]; if(nn===num) return;
+          dels.push({key:r.k,val:null});
+          if(nn!==null){ var v={}; for(var p in r.v) v[p]=r.v[p]; v.nm=nn; puts.push({key:pre+nn+sfx,val:v}); }
+        });
+        picBatch(dels.concat(puts),fin);
+      };
+      rq.onerror=function(){ fin(false); };
+    }catch(e){ fin(false); }
+  });
+}
+/* practice sets point to original pictures (set.pr, v164); when numbers of the original set change, fix the pointers */
+function prRemap(pre,map){
+  qtSets.slice().forEach(function(st){
+    if(!st.pr) return;
+    var ch=false, np={};
+    Object.keys(st.pr).forEach(function(a){
+      var b=st.pr[a];
+      if(b.indexOf(pre)===0){ var num=b.slice(pre.length);
+        if(Object.prototype.hasOwnProperty.call(map,num)){ ch=true; if(map[num]!==null) np[a]=pre+map[num]; return; } }
+      np[a]=b;
+    });
+    if(ch){ var c=JSON.parse(JSON.stringify(st)); c.pr=np; qtSetSave(c); }
+  });
+}
+function qsIsGen(){
+  if(!qsSource) return null; var k=sessKey(qsSource.name,qsSource.folder||''), r=null;
+  qtSets.forEach(function(st){ if((st.mx||st.sm)&&sessKey(st.name,st.f||'')===k) r=st; });
+  return r;
+}
+function setIndexOf(list,q){ var k=qKey(q), ix=-1; list.forEach(function(x,j){ if(ix<0&&qKey(x)===k) ix=j; }); return ix; }
+function liveRemove(q){
+  var idx=qs.indexOf(q), was=i;
+  if(idx>=0){
+    var rs=results[idx], mk=(q.marks===undefined?1:q.marks);
+    if(rs){
+      if(rs.s==='skipped') skipped--;
+      else{
+        answeredN--; tsum-=rs.t||0;
+        if(q.card){ if(rs.f!==undefined) marksEarned-=mk*rs.f; }
+        else if(rs.s==='right'){ score--; marksEarned-=mk; }
+        else if(rs.s==='wrong'){ marksEarned+=mk*negF; penalty-=mk*negF; }
+      }
+    }
+    marksTotal-=mk;
+    results.splice(idx,1); qs.splice(idx,1);
+    if(idx<i) i--;
+  }
+  var bi=fullQs.indexOf(q); if(bi>=0) fullQs.splice(bi,1);
+  if(i>=qs.length) i=qs.length-1;
+  if(i<0) i=0;
+  return idx===was;
+}
+function eDelete(){
+  var m=$('editModal'), idx=parseInt(m.dataset.idx,10), q=qs[idx]; if(!q) return;
+  if(exam&&!reviewing){ appAlert('Questions cannot be deleted during an exam.'); return; }
+  if(qs.length<2){ appAlert('A quiz needs at least one question. This is the last one.'); return; }
+  var gen=qsIsGen(), t=gen?null:aqFindTarget();
+  var msg='Delete question '+(idx+1)+'?\n\n';
+  if(gen) msg+='It is removed from this practice set only. The original question stays in its own set.';
+  else if(t) msg+='It is deleted from '+t.set.name+'. The questions after it move up by one number and their pictures move with them. The pictures of this question are deleted.';
+  else msg+='It is removed from this quiz only. It is not saved in a set.';
+  appConfirm(msg,function(){ eDeleteGo(q,gen,t); },{yes:'Delete',danger:true});
+}
+function eDeleteGo(q,gen,t){
+  var set=gen||(t&&t.set), map={}, pre=null, base=fullQs.length?fullQs:qs;
+  function finish(){
+    base.forEach(function(x){ var o=String(x.num||''); if(Object.prototype.hasOwnProperty.call(map,o)&&map[o]!==null) x.num=map[o]; });
+    var cur=liveRemove(q);
+    epicReset(); $('editModal').classList.add('hidden');
+    if(cur) render();
+    else { $('pos').textContent=(i+1)+' / '+qs.length; $('fill').style.width=(i/qs.length*100)+'%'; $('prv').disabled=i===0; $('nxt').disabled=i===qs.length-1; var jn=$('jumpN'); if(jn){ jn.max=qs.length; jn.value=i+1; } $('sc').textContent='Score: '+score; strip(); }
+    try{ saveActive(); }catch(e){}
+    try{ renderLib(); qtRefresh(); }catch(e){}
+  }
+  if(!set){ finish(); return; }
+  var list=parse(set.src||'').list, ix=setIndexOf(list,q);
+  if(ix<0){ finish(); return; }
+  list.forEach(function(x,j){ map[String(x.num||(j+1))]=j<ix?String(j+1):(j>ix?String(j):null); });
+  var nl=list.slice(); nl.splice(ix,1);
+  var ns=nl.length?qsToText(nl):'', ok=true;
+  pre=sessKey(set.name,set.f||'')+'\u0002';
+  if(t&&t.kind==='lib'){
+    var l=lib(); l.forEach(function(x){ if(x.name===set.name&&(x.f||'')===(set.f||'')){ x.src=ns; x.n=nl.length; x.d=Date.now(); } });
+    ok=saveLib(l);
+  } else {
+    var qk=JSON.parse(JSON.stringify(set)); qk.src=ns; qk.n=nl.length; qk.d=Date.now();
+    if(gen&&qk.pr){ var np={}; Object.keys(qk.pr).forEach(function(a){ if(Object.prototype.hasOwnProperty.call(map,a)){ if(map[a]!==null) np[map[a]]=qk.pr[a]; } else np[a]=qk.pr[a]; }); qk.pr=np; }
+    qtSetSave(qk);
+  }
+  if(!ok){ appAlert('Could not save. The browser storage may be full.'); return; }
+  _parseCache={};
+  if(qsSource&&set.name===qsSource.name&&(set.f||'')===qsSource.folder) $('src').value=ns;
+  picRemap(pre,map,function(){ if(!gen) prRemap(pre,map); finish(); });
+}
+$('edel').addEventListener('click',eDelete);
+
 $('ecancel').addEventListener('click',function(){epicReset();$('editModal').classList.add('hidden')});
 
 /* v47: Open book (table topic -> book -> page; PDF copy kept in the browser) */
@@ -7502,8 +8041,14 @@ function picFp(q){
   for(var k=0;k<t.length;k++){ h=((h<<5)+h+t.charCodeAt(k))|0; }
   return (h>>>0).toString(36)+'.'+t.length;
 }
+/* v164: generated sets (mx or sm) point to the original picture through set.pr */
+function picRedir(n){
+  try{ var k=sessKey(qsSource.name,qsSource.folder||''); for(var i=0;i<qtSets.length;i++){ var st=qtSets[i]; if(st.pr&&sessKey(st.name,st.f||'')===k) return st.pr[n]||null; } }catch(e){}
+  return null;
+}
 function picKey(q){
   var n=q.num||String(fullQs.indexOf(q)+1);
+  var rd=picRedir(n); if(rd) return rd;
   return sessKey(qsSource.name,qsSource.folder||'')+'\u0002'+n;
 }
 function picSlotKey(q,s,n){ var k=(s==='Q')?picKey(q):picKey(q)+'\u0003'+s; return n>0?k+'\u0004'+n:k; }
@@ -8436,6 +8981,7 @@ function hbCloseTop(){
     if(!vis($('dlgModal')) && !m.classList.contains('hidden')){ m.classList.add('hidden'); }
     return true;
   }
+  if(akIsOpen()){ akBack(); return true; }
   if(vis($('askAiList'))){ askMenuShow(false); return true; }
   if(vis($('mkMenu'))){ mkMenuShow(false); return true; }
   if(vis($('qtMenu'))){ qtMenuShow(false); return true; }
@@ -8481,6 +9027,635 @@ function onGesture(){
 ['pointerup','touchend','keydown'].forEach(function(ev){ window.addEventListener(ev,onGesture,true); });
 try{ var s0=history.state; if(s0&&s0.mcqBack){ HB.seq=HB.cur=s0.mcqBack; } }catch(e){}
 hbArm();
+})();
+
+/* v176 Flashcards (build 1) */
+var akDbH=null, akUp=null, akEd=null, akUrls=[], akBusy=false;
+function akDb(){
+  return new Promise(function(res,rej){
+    if(akDbH) return res(akDbH);
+    var r=indexedDB.open('mcq_anki',1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore('cards',{keyPath:'id'}); };
+    r.onsuccess=function(){ akDbH=r.result; akDbH.onclose=function(){ akDbH=null; }; res(akDbH); };
+    r.onerror=function(){ rej(r.error); };
+  });
+}
+function akAll(){ return akDb().then(function(db){ return new Promise(function(res,rej){ var r=db.transaction('cards').objectStore('cards').getAll(); r.onsuccess=function(){ res(r.result||[]); }; r.onerror=function(){ rej(r.error); }; }); }); }
+function akPut(c){ return akDb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction('cards','readwrite'); tx.objectStore('cards').put(c); tx.oncomplete=function(){ res(); }; tx.onerror=tx.onabort=function(){ rej(tx.error); }; }); }); }
+/* v178: flashcards in Back up everything / Restore */
+function akB2D(b){ return new Promise(function(res){ if(!b||!b.size){ return res(null); } var r=new FileReader(); r.onload=function(){ var u=String(r.result),c=u.indexOf(','); res(c>0?{y:b.type||'image/png',d:u.slice(c+1)}:null); }; r.onerror=function(){ res(null); }; r.readAsDataURL(b); }); }
+function akD2B(o){ try{ var bin=atob(o.d), n=bin.length, u=new Uint8Array(n); for(var i=0;i<n;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:o.y||'image/png'}); }catch(e){ return null; } }
+function akPackImgs(list){ return Promise.all((list||[]).map(function(m){ return akB2D(m.b).then(function(p){ return p?{l:m.l,y:p.y,d:p.d}:null; }); })).then(function(a){ return a.filter(Boolean); }); }
+function akPackAll(allB,cb){
+  if(!allB) return cb(null);
+  var done=false; function fin(v){ if(done) return; done=true; cb(v); }
+  akAll().then(function(cards){
+    if(!cards.length) return fin(null);
+    return Promise.all(cards.map(function(c){
+      return Promise.all([akPackImgs(c.fimg),akPackImgs(c.bimg)]).then(function(r){ var o={}; Object.keys(c).forEach(function(k){ o[k]=c[k]; }); o.fimg=r[0]; o.bimg=r[1]; return o; });
+    })).then(function(arr){ fin(arr); });
+  }).catch(function(){ fin(null); });
+}
+var akRsN=0;
+function akRestoreCards(list,cb){
+  akRsN=0;
+  if(!Array.isArray(list)||!list.length) return cb();
+  akAll().then(function(cur){
+    var have={}; cur.forEach(function(c){ have[c.id]=1; });
+    var seq=Promise.resolve();
+    list.forEach(function(c){
+      if(!c||typeof c.id!=='string'||have[c.id]) return;
+      seq=seq.then(function(){
+        var o={}; Object.keys(c).forEach(function(k){ o[k]=c[k]; });
+        function un(a){ return (Array.isArray(a)?a:[]).map(function(m){ var b=m&&m.d?akD2B(m):null; return b?{l:m.l,b:b}:null; }).filter(Boolean); }
+        o.fimg=un(c.fimg); o.bimg=un(c.bimg);
+        return akPut(o).then(function(){ akRsN++; have[c.id]=1; });
+      }).catch(function(){});
+    });
+    return seq;
+  }).then(function(){ cb(); },function(){ cb(); });
+}
+/* which Library chapter a question belongs to */
+function akWhere(q){
+  var st=null;
+  if(qsSource){ var k=sessKey(qsSource.name,qsSource.folder||''); st=qtSets.filter(function(x){ return sessKey(x.name,x.f||'')===k; })[0]||null; }
+  var real=function(x){ return x.qs&&x.qs!=='~mock'&&x.qc&&!x.mx&&!x.sm; };
+  if(st&&real(st)) return {sid:st.qs,cid:st.qc};
+  var h=mkQH(q);
+  for(var i=0;i<qtSets.length;i++){
+    var x=qtSets[i]; if(!real(x)) continue;
+    try{ if(getParsed(x).some(function(y){ return y&&y.q&&mkQH(y)===h; })) return {sid:x.qs,cid:x.qc}; }catch(e){}
+  }
+  if(st&&st.qs&&st.qs!=='~mock') return {sid:st.qs,cid:st.qc||''};
+  return {sid:'',cid:''};
+}
+function akPics(q){
+  if(!qsSource) return Promise.resolve([]);
+  var fp=picFp(q);
+  return Promise.all(PSLOTS.map(function(slot){
+    return new Promise(function(res){
+      try{ picGetSlot(q,slot,function(list){ res(list.filter(function(x){ return x.rec.f===fp; }).map(function(x){ return {l:slot,b:x.rec.b}; })); }); }catch(e){ res([]); }
+    });
+  })).then(function(a){ return [].concat.apply([],a); });
+}
+function akMake(q){
+  var front=q.q, back=[];
+  if(q.card){ back=(q.pts||[]).map(function(p){ return '• '+p; }); }
+  else{
+    front+='\n\n'+(q.opts||[]).map(function(o){ return o.k+') '+o.t; }).join('\n');
+    var ok=(q.opts||[]).filter(function(o){ return o.k===q.ans; })[0];
+    back.push('Answer: '+(q.ans||'?')+(ok?') '+ok.t:''));
+  }
+  if(q.exp) back.push('\n'+q.exp);
+  var why=q.why||{}, wk=Object.keys(why);
+  if(wk.length) back.push('\n'+wk.sort().map(function(k){ return 'Why '+k+': '+why[k]; }).join('\n'));
+  var w=akWhere(q), sn='', cn='';
+  qtSubs().forEach(function(s){ if(s.id===w.sid){ sn=s.name; s.ch.forEach(function(c){ if(c.id===w.cid) cn=c.name; }); } });
+  return akPics(q).then(function(pics){
+    var now=Date.now();
+    return {id:'c'+now.toString(36)+Math.random().toString(36).slice(2,7),h:mkQH(q),sid:w.sid,cid:w.cid,sn:sn,cn:cn,front:front,back:back.join('\n'),fimg:pics,bimg:[],at:now,due:now,ivl:0,ease:2.5,reps:0,lapses:0};
+  });
+}
+/* adds one at a time; the same question is never added twice */
+function akAdd(list){
+  return akAll().then(function(cards){
+    var have={}; cards.forEach(function(c){ have[c.h]=1; });
+    var res={added:0,dup:0,loose:0,pics:0,ids:[]};
+    return list.reduce(function(chain,q){
+      return chain.then(function(){
+        var h=mkQH(q); if(have[h]){ res.dup++; return; }
+        have[h]=1;
+        return akMake(q).then(function(c){ return akPut(c).then(function(){ res.ids.push(c.id); res.added++; res.pics+=c.fimg.length; if(!c.sid) res.loose++; }); });
+      });
+    },Promise.resolve()).then(function(){ return res; });
+  });
+}
+function akMsg(r){
+  var t=r.added+(r.added===1?' card':' cards')+' added';
+  if(r.pics) t+=' with '+r.pics+(r.pics===1?' picture':' pictures');
+  if(r.dup) t+=', '+r.dup+' already saved';
+  if(r.loose) t+=', '+r.loose+' in Unsorted';
+  return t+'.';
+}
+function akDoneUI(){
+  var n=qs.filter(function(q){ return q.flag; }).length, b=$('akFlagBtn');
+  b.textContent='Add flagged to Flashcards'+(n?' ('+n+')':'');
+  b.disabled=!n; $('akStatus').textContent='';
+}
+function akHomeUI(){
+  akAll().then(function(c){
+    var n=akDue(c).length;
+    $('akHomeSub').textContent=c.length?c.length+(c.length===1?' card':' cards')+', '+n+' due':'Revise saved questions';
+  }).catch(function(){});
+}
+function akEl(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function akBtn(text,cls,fn){ var b=akEl('button','btn sm '+cls,text); b.type='button'; b.addEventListener('click',fn); return b; }
+function akIsOpen(){ return !$('akScr').classList.contains('hidden'); }
+function akClear(){ akSheetOff(); akUrls.forEach(function(u){ URL.revokeObjectURL(u); }); akUrls=[]; akEd=null; akKeyFn=null; $('akBody').innerHTML=''; $('akScr').scrollTop=0; }
+/* up: what Back does. null closes the screen */
+function akShow(title,up){ akClear(); akUp=up||null; $('akTitle').textContent=title; $('akScr').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function akClose(){ akClear(); akUp=null; $('akScr').classList.add('hidden'); document.body.style.overflow=''; akHomeUI(); }
+function akGo(){ if(akUp) akUp(); else akClose(); }
+function akBack(){
+  if(akEd&&akEd.dirty){ appConfirm('Leave without saving this card?',function(){ akEd=null; akGo(); }); return; }
+  akGo();
+}
+function akUrl(b){ var u=URL.createObjectURL(b); akUrls.push(u); return u; }
+function akImgs(box,list){
+  (list||[]).forEach(function(p){
+    if(p.l&&p.l!=='Q') box.appendChild(akEl('div','akpl','Picture for option '+p.l));
+    var im=akEl('img'); im.src=akUrl(p.b); im.alt='Card picture'; box.appendChild(im);
+  });
+}
+function akDue(list){ var now=Date.now(); return list.filter(function(c){ return c.due<=now; }); }
+/* which cards a deck holds. d: {all} | {loose} | {sid} | {sid,cid} | {sid,other} */
+function akIn(d,c){
+  if(d.all) return true;
+  var subs=qtSubs(), s=subs.filter(function(x){ return x.id===c.sid; })[0];
+  if(d.loose) return !s;
+  if(!s||c.sid!==d.sid) return false;
+  if(d.cid) return c.cid===d.cid;
+  if(d.other) return !s.ch.some(function(h){ return h.id===c.cid; });
+  return true;
+}
+function akTools(d,cards){
+  var bar=akEl('div','akbar'), n=akDue(cards).length;
+  var st=akBtn('Study ('+n+' due)','',function(){ akStudy(d,false); }); st.disabled=!n; bar.appendChild(st);
+  if(cards.length&&!n) bar.appendChild(akBtn('Practise all','ghost',function(){ akStudy(d,true); }));
+  bar.appendChild(akBtn('New card','ghost',function(){ akEdit(null,d,function(){ akOpenDeck(d); }); }));
+  $('akBody').appendChild(bar);
+}
+var akFoldS={}, akQ='', akTT=null;
+try{ akFoldS=JSON.parse(sget('mcq_akfold')||'{}')||{}; }catch(e){ akFoldS={}; }
+function akFoldSave(){ try{ sset('mcq_akfold',JSON.stringify(akFoldS)); }catch(e){} }
+function akStat(list){ var now=Date.now(), s={n:list.length,due:0,nw:0,ln:0}; list.forEach(function(c){ if(c.due<=now) s.due++; if(!c.reps) s.nw++; else if(c.ivl>=21) s.ln++; }); return s; }
+function akToast(text,undo){
+  var t=$('akToast'); if(!t){ t=akEl('div','aktoast'); t.id='akToast'; t.setAttribute('role','status'); document.body.appendChild(t); }
+  t.innerHTML=''; t.appendChild(akEl('span','',text));
+  if(undo){ var u=akEl('button','aktoastb','Undo'); u.type='button'; u.addEventListener('click',function(){ t.classList.remove('show'); undo(); }); t.appendChild(u); }
+  t.classList.add('show'); clearTimeout(akTT); akTT=setTimeout(function(){ t.classList.remove('show'); },9000);
+}
+/* fold: {open,fn} puts a fold arrow in front of the tile */
+function akTile(d,list,label,cls,fold){
+  var s=akStat(list), t=akEl('div','akdeck '+cls);
+  if(fold){ var f=akEl('button','akfold',fold.open?'\u25BE':'\u25B8'); f.type='button'; f.setAttribute('aria-expanded',fold.open?'true':'false'); f.setAttribute('aria-label',(fold.open?'Fold ':'Unfold ')+label); f.addEventListener('click',fold.fn); t.appendChild(f); }
+  var m=akEl('button','akdmain'); m.type='button';
+  var top=akEl('div','akdtop'); top.appendChild(akEl('span','akdname',label)); top.appendChild(akEl('span','akn',s.n+(s.n===1?' card':' cards'))); m.appendChild(top);
+  var pb=akEl('div','akpb'), a=akEl('i','akpg1'), b=akEl('i','akpg2');
+  if(s.n){ a.style.width=(100*s.ln/s.n)+'%'; b.style.width=(100*(s.n-s.nw-s.ln)/s.n)+'%'; }
+  pb.appendChild(a); pb.appendChild(b); m.appendChild(pb);
+  var ch=akEl('div','akchips');
+  [['Due',s.due,'akc-due'],['New',s.nw,'akc-new'],['Learned',s.ln,'akc-ok']].forEach(function(x){ if(x[1]) ch.appendChild(akEl('span','akchip '+x[2],x[0]+' '+x[1])); });
+  if(!s.n) ch.appendChild(akEl('span','akchip','Empty'));
+  m.appendChild(ch);
+  m.addEventListener('click',function(){ akOpenDeck(d); });
+  t.appendChild(m);
+  if(s.due){ var st=akEl('button','akstudy','Study'); st.type='button'; st.setAttribute('aria-label','Study '+label); st.addEventListener('click',function(){ akStudy(d,false); }); t.appendChild(st); }
+  return t;
+}
+function akDrawList(box,cards){
+  box.innerHTML='';
+  var q=akQ.trim().toLowerCase(), subs=qtSubs(), shown=0;
+  function nm(x){ return (x||'').toLowerCase().indexOf(q)>=0; }
+  function of(d){ return cards.filter(function(c){ return akIn(d,c); }); }
+  subs.forEach(function(s){
+    var sd={sid:s.id,name:s.name}, kids=[];
+    s.ch.forEach(function(ch){ var d={sid:s.id,cid:ch.id,name:s.name+' \u203A '+ch.name}; kids.push({d:d,l:of(d),t:ch.name}); });
+    var o={sid:s.id,other:true,name:s.name+' \u203A No chapter'}, ol=of(o);
+    if(ol.length) kids.push({d:o,l:ol,t:'No chapter'});
+    if(q && !nm(s.name)){ kids=kids.filter(function(k){ return nm(k.t); }); if(!kids.length) return; }
+    var open=!!q||!!akFoldS[s.id], g=akEl('div','akgrp');
+    g.appendChild(akTile(sd,of(sd),s.name,'aksubt',kids.length?{open:open,fn:function(){ if(akFoldS[s.id]) delete akFoldS[s.id]; else akFoldS[s.id]=1; akFoldSave(); akDrawList(box,cards); }}:null));
+    if(open&&kids.length){ var kb=akEl('div','akkids'); kids.forEach(function(k){ kb.appendChild(akTile(k.d,k.l,k.t,'akchd')); }); g.appendChild(kb); }
+    box.appendChild(g); shown++;
+  });
+  var u={loose:true,name:'Unsorted'}, ul=of(u);
+  if(ul.length && (!q||nm('unsorted'))){ box.appendChild(akTile(u,ul,'Unsorted','aksubt')); shown++; }
+  if(q){
+    var hit=cards.filter(function(c){ return nm(c.front)||nm(c.back); }).slice(0,30);
+    if(hit.length){
+      box.appendChild(akEl('p','akpl','Cards'));
+      hit.forEach(function(c){ var r=akEl('button','akrow'); r.type='button'; r.appendChild(akEl('span','',(c.front.split('\n')[0]||'(picture card)').slice(0,90))); r.appendChild(akEl('span','akn',c.cn||c.sn||'Unsorted')); r.addEventListener('click',function(){ akEdit(c,null,function(){ akDecks(); }); }); box.appendChild(r); shown++; });
+    }
+    if(!shown) box.appendChild(akEl('p','hint','Nothing found.'));
+  }
+}
+function akDecks(){
+  akShow('Flashcards',null);
+  akAll().then(function(cards){
+    var body=$('akBody'), tot=akStat(cards);
+    if(!cards.length){
+      var em=akEl('div','akempty'); em.appendChild(akEl('h3','','No flashcards yet'));
+      var ol=akEl('ol'); ['Finish a quiz, then tap Add flagged to Flashcards on the result screen.','Or tap \uFF0B to write your own card, with pictures.','Decks appear by themselves from your Library subjects and chapters.'].forEach(function(t){ ol.appendChild(akEl('li','',t)); });
+      em.appendChild(ol); body.appendChild(em);
+    } else {
+      var all={all:true,name:'All decks'};
+      if(tot.due){ var bn=akEl('button','akban'); bn.type='button'; bn.appendChild(akEl('span','akbt','Study all due ('+tot.due+')')); bn.appendChild(akEl('span','akbs',tot.n+(tot.n===1?' card':' cards')+' in total')); bn.addEventListener('click',function(){ akStudy(all,false); }); body.appendChild(bn); }
+      else { var ok=akEl('div','akcaught'); ok.appendChild(akEl('span','','All caught up. Nothing is due.')); ok.appendChild(akBtn('Practise all','ghost',function(){ akStudy(all,true); })); body.appendChild(ok); }
+      var si=akEl('input','akin aksearch'); si.type='search'; si.placeholder='Search decks and cards'; si.setAttribute('aria-label','Search decks and cards'); si.value=akQ;
+      var box=akEl('div','aklist');
+      si.addEventListener('input',function(){ akQ=si.value; akDrawList(box,cards); });
+      body.appendChild(si); body.appendChild(box); akDrawList(box,cards);
+    }
+    var fab=akEl('button','akfab','\uFF0B'); fab.type='button'; fab.setAttribute('aria-label','New card');
+    fab.addEventListener('click',function(){ akEdit(null,{},function(){ akDecks(); }); }); body.appendChild(fab);
+  }).catch(function(){ $('akBody').appendChild(akEl('p','hint','Your browser could not open flashcard storage.')); });
+}
+function akOpenDeck(d,st){
+  st=st||{flt:'all',pg:50};
+  akShow(d.name,akDecks);
+  akAll().then(function(all){
+    var list=all.filter(function(c){ return akIn(d,c); }).sort(function(a,b){ return a.at-b.at; });
+    akTools(d,list);
+    if(!list.length){ $('akBody').appendChild(akEl('p','hint','No cards in this deck yet.')); return; }
+    var now=Date.now(), sel={}, mode=false;
+    var kinds=[['all','All',function(){ return true; }],['due','Due',function(c){ return c.due<=now; }],['new','New',function(c){ return !c.reps; }],
+      ['learned','Learned',function(c){ return c.reps&&c.ivl>=21; }],['pic','Pictures',function(c){ return (c.fimg&&c.fimg.length)||(c.bimg&&c.bimg.length); }]];
+    function fn(){ for(var i=0;i<kinds.length;i++) if(kinds[i][0]===st.flt) return kinds[i][2]; return kinds[0][2]; }
+    function chosen(){ return list.filter(function(c){ return sel[c.id]; }); }
+    var fl=akEl('div','akfl'), sb=akEl('div','aksb'), mv=akEl('div','akbar'), lst=akEl('div');
+    sb.style.display='none'; mv.style.display='none';
+    var dest=akEl('select','akin'); dest.setAttribute('aria-label','Move to');
+    var opt=function(v,t){ var o=akEl('option','',t); o.value=v; dest.appendChild(o); };
+    opt('\u0001','Unsorted');
+    qtSubs().forEach(function(s){ opt(s.id+'\u0001',s.name+' (no chapter)'); s.ch.forEach(function(c){ opt(s.id+'\u0001'+c.id,s.name+' › '+c.name); }); });
+    mv.appendChild(dest);
+    mv.appendChild(akBtn('Move here','',function(){
+      var cs=chosen(); if(!cs.length) return;
+      var v=dest.value.split('\u0001'), sn='', cn='';
+      qtSubs().forEach(function(s){ if(s.id===v[0]){ sn=s.name; s.ch.forEach(function(h){ if(h.id===v[1]) cn=h.name; }); } });
+      Promise.all(cs.map(function(c){ c.sid=v[0]; c.cid=v[1]; c.sn=sn; c.cn=cn; return akPut(c); })).then(function(){ akOpenDeck(d); },function(){ appAlert('Could not move. Please try again.'); });
+    }));
+    function drawF(){
+      fl.innerHTML='';
+      kinds.forEach(function(k){
+        var n=list.filter(k[2]).length; if(!n&&k[0]!==st.flt&&k[0]!=='all') return;
+        var b=akEl('button','akchip akfb'+(k[0]===st.flt?' on':''),k[1]+' '+n); b.type='button';
+        b.addEventListener('click',function(){ st.flt=k[0]; st.pg=50; drawF(); drawL(); });
+        fl.appendChild(b);
+      });
+      var t=akBtn(mode?'Cancel':'Select','ghost',function(){ mode=!mode; sel={}; mv.style.display='none'; drawF(); drawL(); drawS(); });
+      t.style.marginLeft='auto'; fl.appendChild(t);
+    }
+    function drawS(){
+      sb.innerHTML='';
+      if(!mode){ sb.style.display='none'; mv.style.display='none'; return; }
+      sb.style.display='block';
+      var n=chosen().length;
+      sb.appendChild(akEl('p','akpl',n+' selected'));
+      var bar=akEl('div','akbar');
+      bar.appendChild(akBtn('Select all shown','ghost',function(){ list.filter(fn()).forEach(function(c){ sel[c.id]=true; }); drawL(); drawS(); }));
+      var m=akBtn('Move…','ghost',function(){ mv.style.display=mv.style.display==='none'?'flex':'none'; }); m.disabled=!n; bar.appendChild(m);
+      var x=akBtn('Delete','ghost',function(){
+        var cs=chosen();
+        appConfirm('Delete '+cs.length+' card'+(cs.length===1?'':'s')+'? This cannot be undone.',function(){
+          Promise.all(cs.map(function(c){ return akDel(c.id); })).then(function(){ akOpenDeck(d); },function(){ appAlert('Could not delete. Please try again.'); });
+        });
+      }); x.disabled=!n; bar.appendChild(x);
+      sb.appendChild(bar);
+    }
+    function drawL(){
+      lst.innerHTML='';
+      var v=list.filter(fn());
+      if(!v.length) lst.appendChild(akEl('p','hint','No cards match this filter.'));
+      v.slice(0,st.pg).forEach(function(c){
+        var r=akEl('div','akcrow'+(sel[c.id]?' on':'')), ck=null;
+        if(mode){ ck=akEl('input','akck'); ck.type='checkbox'; ck.checked=!!sel[c.id]; ck.setAttribute('aria-label','Select card'); r.appendChild(ck); }
+        if(c.fimg&&c.fimg.length&&c.fimg[0].b){ var im=akEl('img','akth'); im.src=akUrl(c.fimg[0].b); im.alt=''; r.appendChild(im); }
+        var m=akEl('div','akcmain');
+        m.appendChild(akEl('div','akct',(c.front||'').split('\n')[0]||'(picture card)'));
+        m.appendChild(akEl('div','akcs',(c.back||'').split('\n')[0]||((c.bimg&&c.bimg.length)?'[picture]':'')));
+        var ch=!c.reps?['akc-new','New']:c.due<=now?['akc-due','Due']:c.ivl>=21?['akc-ok','Learned']:null;
+        if(ch){ var ce=akEl('span','akchip '+ch[0],ch[1]); ce.style.cssText='display:inline-block;margin-top:4px'; m.appendChild(ce); }
+        r.appendChild(m);
+        r.addEventListener('click',function(e){
+          if(!mode){ akEdit(c,d,function(){ akOpenDeck(d,st); }); return; }
+          sel[c.id]=(e.target===ck)?ck.checked:!sel[c.id]; ck.checked=!!sel[c.id];
+          r.classList.toggle('on',!!sel[c.id]); drawS();
+        });
+        lst.appendChild(r);
+      });
+      if(v.length>st.pg) lst.appendChild(akBtn('Show more ('+(v.length-st.pg)+')','ghost akwide',function(){ st.pg+=50; drawL(); }));
+    }
+    var bd=$('akBody'); bd.appendChild(fl); bd.appendChild(sb); bd.appendChild(mv); bd.appendChild(lst);
+    drawF(); drawL(); drawS();
+  });
+}
+/* ---- study: simplified SM-2 ---- */
+function akNext(c,g){ /* g: 0 again, 1 hard, 2 good, 3 easy */
+  var o={ivl:c.ivl||0,ease:c.ease||2.5,reps:c.reps||0,lapses:c.lapses||0};
+  if(g===0){ if(o.reps) o.lapses++; o.reps=0; o.ivl=0; o.ease=Math.max(1.3,o.ease-0.2); o.due=Date.now()+600000; return o; }
+  var hard=o.ivl?Math.max(o.ivl+1,Math.round(o.ivl*1.2)):1;
+  var good=o.ivl?Math.max(hard+1,Math.round(o.ivl*o.ease)):3;
+  var easy=o.ivl?Math.max(good+1,Math.round(o.ivl*o.ease*1.3)):5;
+  o.ivl=Math.min(3650,[0,hard,good,easy][g]);
+  if(g===1) o.ease=Math.max(1.3,o.ease-0.15);
+  if(g===3) o.ease+=0.15;
+  o.reps++;
+  var day=new Date(); day.setHours(0,0,0,0); day.setDate(day.getDate()+o.ivl); o.due=day.getTime();
+  return o;
+}
+var akKeyFn=null;
+document.addEventListener('keydown',function(e){
+  if(!akKeyFn||!akIsOpen()||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')) return;
+  akKeyFn(e);
+});
+function akStudy(d,practice){
+  akAll().then(function(all){
+    var q=all.filter(function(c){ return akIn(d,c); });
+    if(!practice) q=akDue(q);
+    mkShuffle(q);
+    var done=0, hist=[], cnt=[0,0,0,0], t0=Date.now();
+    function undo(){
+      var h=hist.pop(); if(!h) return;
+      var cur=h.c; for(var k in h.prev) cur[k]=h.prev[k];
+      akPut(cur).then(function(){
+        if(h.g===0){ var i=q.lastIndexOf(cur); if(i>-1) q.splice(i,1); }
+        q.unshift(cur); done--; cnt[h.g]--; step();
+      },function(){ hist.push(h); appAlert('Could not undo. Please try again.'); });
+    }
+    function step(){
+      akShow(d.name,function(){ akOpenDeck(d); });
+      var c=q[0];
+      if(!c){
+        var sm=akEl('div','akcard');
+        sm.appendChild(akEl('h3','',!done?'Nothing to study':(practice?'Practice finished':'Session complete')));
+        sm.appendChild(akEl('p','hint',!done?'No cards are due in this deck.':done+(done===1?' answer':' answers')+' · '+Math.max(1,Math.round((Date.now()-t0)/60000))+' min'));
+        if(!practice&&done){ var ch=akEl('div','akchips'); ['Again','Hard','Good','Easy'].forEach(function(n,g){ ch.appendChild(akEl('span','akchip s'+g,n+' '+cnt[g])); }); sm.appendChild(ch); }
+        $('akBody').appendChild(sm);
+        var bb=akEl('div','akbar');
+        if(hist.length) bb.appendChild(akBtn('\u21b6 Undo last','ghost',undo));
+        bb.appendChild(akBtn('Back to deck','',function(){ akOpenDeck(d); }));
+        $('akBody').appendChild(bb);
+        akKeyFn=function(e){ if((e.key==='z'||e.key==='Z')&&hist.length){ e.preventDefault(); undo(); } };
+        return;
+      }
+      var pg=akEl('div','akprog'), pi=akEl('i'); pi.style.width=Math.round(100*done/(done+q.length))+'%'; pg.appendChild(pi); $('akBody').appendChild(pg);
+      var row=akEl('div','akrow2'); row.appendChild(akEl('span','akpl',q.length+' left'));
+      var tl=akEl('span','aktl');
+      if(hist.length) tl.appendChild(akBtn('\u21b6 Undo','ghost',undo));
+      var menu=akEl('div','akbar'); menu.style.display='none';
+      var more=akBtn('\u22ef','ghost',function(){ menu.style.display=menu.style.display==='none'?'flex':'none'; }); more.setAttribute('aria-label','More');
+      tl.appendChild(more); row.appendChild(tl); $('akBody').appendChild(row);
+      menu.appendChild(akBtn('Edit this card','ghost',function(){ akEdit(c,d,function(){ akStudy(d,practice); }); }));
+      menu.appendChild(akBtn('Skip for now','ghost',function(){ q.push(q.shift()); step(); }));
+      menu.appendChild(akBtn('End session','ghost',function(){ q.length=0; step(); }));
+      $('akBody').appendChild(menu);
+      var box=akEl('div','akcard akflip'); box.appendChild(akEl('div','aktx',c.front)); akImgs(box,c.fimg); $('akBody').appendChild(box);
+      var shown=false, busy=false;
+      var show=akBtn('Show answer','akwide',function(){ reveal(); });
+      function go(g){
+        if(busy) return; busy=true;
+        if(practice){ q.shift(); done++; step(); return; }
+        Array.prototype.forEach.call(document.querySelectorAll('#akBody .akr'),function(x){ x.disabled=true; });
+        var prev={ivl:c.ivl,ease:c.ease,reps:c.reps,lapses:c.lapses,due:c.due};
+        var upd=akNext(c,g); for(var k in upd) c[k]=upd[k];
+        akPut(c).then(function(){ hist.push({c:c,prev:prev,g:g}); cnt[g]++; q.shift(); if(g===0) q.push(c); done++; step(); },
+          function(){ for(var k in prev) c[k]=prev[k]; appAlert('Could not save. Please try again.'); step(); });
+      }
+      function reveal(){
+        if(shown) return; shown=true; show.remove(); box.classList.add('akshown');
+        box.appendChild(akEl('hr')); box.appendChild(akEl('div','aktx',c.back)); akImgs(box,c.bimg);
+        var bar=akEl('div','akrate'+(practice?'':' ak4'));
+        if(practice) bar.appendChild(akBtn('Next','',function(){ go(2); }));
+        else ['Again','Hard','Good','Easy'].forEach(function(name,g){
+          var n=akNext(c,g);
+          var rb=akBtn('','akr akr'+g,function(){ go(g); });
+          rb.appendChild(akEl('b','',name)); rb.appendChild(akEl('small','',g?n.ivl+'d':'10m'));
+          bar.appendChild(rb);
+        });
+        $('akBody').appendChild(bar);
+        $('akBody').appendChild(akEl('p','akpl','Swipe the card: left = Again, right = Good'));
+      }
+      var sx=0, sy=0;
+      box.addEventListener('click',function(){ reveal(); });
+      box.addEventListener('touchstart',function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+      box.addEventListener('touchend',function(e){
+        if(!shown) return; var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+        if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)) go(dx<0?0:2);
+      });
+      akKeyFn=function(e){
+        var k=e.key;
+        if(k==='z'||k==='Z'){ if(hist.length){ e.preventDefault(); undo(); } return; }
+        if(!shown){ if(k===' '||k==='Enter'){ e.preventDefault(); reveal(); } return; }
+        if(practice){ if(k===' '||k==='Enter'||k==='ArrowRight'){ e.preventDefault(); go(2); } return; }
+        if(k>='1'&&k<='4'){ e.preventDefault(); go(+k-1); }
+        else if(k===' '){ e.preventDefault(); go(2); }
+      };
+      $('akBody').appendChild(show);
+    }
+    step();
+  });
+}
+/* ---- editor ---- */
+/* large photos are shrunk to keep storage small */
+function akShrink(f){
+  if(/gif/i.test(f.type)||!window.createImageBitmap) return Promise.resolve(f);
+  return createImageBitmap(f).then(function(bm){
+    var k=Math.min(1,1600/Math.max(bm.width,bm.height));
+    if(k===1) return f;
+    var cv=document.createElement('canvas'); cv.width=Math.round(bm.width*k); cv.height=Math.round(bm.height*k);
+    var x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(bm,0,0,cv.width,cv.height);
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b||f); },'image/jpeg',0.9); });
+  }).catch(function(){ return f; });
+}
+function akAddPics(side,files){
+  var ed=akEd; if(!ed) return;
+  Array.prototype.filter.call(files||[],function(f){ return /^image\//.test(f.type); }).forEach(function(f){
+    ed.pending++;
+    akShrink(f).then(function(b){ ed.pending--; ed[side].push({l:'Q',b:b}); ed.dirty=true; if(akEd===ed) ed.draw(side); });
+  });
+}
+var akSheetKey=null;
+function akSheetOff(){ var e=document.getElementById('akSheet'); if(e&&e.parentNode) e.parentNode.removeChild(e); if(akSheetKey){ document.removeEventListener('keydown',akSheetKey); akSheetKey=null; } }
+function akDraftGet(){ try{ var o=JSON.parse(sget('mcq_akdraft')||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+function akDraftPut(f,b){ try{ if(!(f||'').trim()&&!(b||'').trim()) localStorage.removeItem('mcq_akdraft'); else localStorage.setItem('mcq_akdraft',JSON.stringify({f:f,b:b,t:Date.now()})); }catch(e){} }
+/* card: existing card or null. d: deck hint {sid,cid}. up: what to do after something was saved or deleted (null = just close). */
+function akEdit(card,d,up){
+  var fresh=!akIsOpen();
+  if(fresh){ akClear(); document.body.style.overflow='hidden'; }
+  akSheetOff();
+  var keyHold=akKeyFn; akKeyFn=null;
+  var opener=document.activeElement, anySaved=false, nSaved=0, busy=false, ed=null, msg=null, tmr=0, saveFn=null;
+  var bg=akEl('div','aksheetbg'); bg.id='akSheet';
+  var sh=akEl('div','aksheet'); sh.tabIndex=-1; sh.setAttribute('role','dialog'); sh.setAttribute('aria-modal','true'); sh.setAttribute('aria-labelledby','akShTitle');
+  bg.appendChild(sh); document.body.appendChild(bg);
+  var texts={}, tabs={}, panels={}, boxes={};
+  var defs=[['fimg','Front','front','Front (question)'],['bimg','Back','back','Back (answer)']];
+  function freeUrls(side){ if(!ed||!ed.urls) return; (ed.urls[side]||[]).forEach(function(u){ URL.revokeObjectURL(u); }); ed.urls[side]=[]; }
+  function flushDraft(){ clearTimeout(tmr); if(!card&&texts.fimg&&texts.bimg) akDraftPut(texts.fimg.value,texts.bimg.value); }
+  function finish(){
+    clearTimeout(tmr); freeUrls('fimg'); freeUrls('bimg');
+    akSheetOff(); akEd=null;
+    if(fresh){ document.body.style.overflow=''; akHomeUI(); }
+    else if(anySaved){ if(up) up(); else akGo(); return; }
+    else akKeyFn=keyHold;
+    try{ if(opener&&opener.focus&&document.body.contains(opener)) opener.focus(); }catch(e){}
+  }
+  function tryClose(){
+    if(busy) return;
+    flushDraft();
+    var pics=ed.fimg.length+ed.bimg.length;
+    if(card){ if(ed.dirty) appConfirm('Close without saving your changes?',finish); else finish(); return; }
+    if(pics) appConfirm('Close this card? The text is kept as a draft, but pictures are not.',finish); else finish();
+  }
+  function render(c,src,useDraft){
+    freeUrls('fimg'); freeUrls('bimg'); sh.innerHTML='';
+    ed=akEd={dirty:false,pending:0,side:'fimg',fimg:c?c.fimg.slice():[],bimg:c?c.bimg.slice():[],urls:{fimg:[],bimg:[]}};
+    var grab=akEl('div','akgrab'); grab.setAttribute('aria-hidden','true'); sh.appendChild(grab);
+    var head=akEl('div','aksh-h'), ttl=akEl('h3','',c?'Edit card':'New card'); ttl.id='akShTitle';
+    var x=akBtn('\u2715 Close','ghost',tryClose); x.setAttribute('aria-label','Close');
+    head.appendChild(ttl); head.appendChild(x); sh.appendChild(head);
+    var sel=akEl('select','akin'); sel.setAttribute('aria-label','Deck');
+    var opt=function(v,t){ var o=akEl('option','',t); o.value=v; sel.appendChild(o); };
+    opt('\u0001','Unsorted');
+    qtSubs().forEach(function(sb){
+      opt(sb.id+'\u0001',sb.name+' (no chapter)');
+      sb.ch.forEach(function(ch){ opt(sb.id+'\u0001'+ch.id,sb.name+' \u203A '+ch.name); });
+    });
+    var s0=c||src||{};
+    sel.value=(s0.sid||'')+'\u0001'+(s0.cid||'');
+    if(sel.selectedIndex<0) sel.value='\u0001';
+    sel.addEventListener('change',function(){ ed.dirty=true; });
+    sh.appendChild(akEl('label','akpl','Deck')); sh.appendChild(sel);
+    var dr=(!c&&useDraft)?akDraftGet():null;
+    if(dr&&!((dr.f||'').trim()||(dr.b||'').trim())) dr=null;
+    if(dr){
+      var note=akEl('div','akdraft'); note.appendChild(akEl('span','','Draft restored. Pictures are not kept in drafts.'));
+      note.appendChild(akBtn('Discard draft','ghost',function(){ texts.fimg.value=''; texts.bimg.value=''; akDraftPut('',''); refreshTabs(); if(note.parentNode) note.parentNode.removeChild(note); texts.fimg.focus(); }));
+      sh.appendChild(note);
+    }
+    var tl=akEl('div','aktabs'); tl.setAttribute('role','tablist'); tl.setAttribute('aria-label','Card side');
+    defs.forEach(function(df){
+      var side=df[0], t=akEl('button','aktab',df[1]); t.type='button'; t.setAttribute('role','tab'); t.id='akTab_'+side; t.setAttribute('aria-controls','akPan_'+side);
+      t.addEventListener('click',function(){ showTab(side); });
+      t.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); var o=side==='fimg'?'bimg':'fimg'; showTab(o); tabs[o].focus(); } });
+      tabs[side]=t; tl.appendChild(t);
+    });
+    sh.appendChild(tl);
+    defs.forEach(function(df){
+      var side=df[0], p=akEl('div','akpan'); p.id='akPan_'+side; p.setAttribute('role','tabpanel'); p.setAttribute('aria-labelledby','akTab_'+side);
+      var ta=texts[side]=akEl('textarea','akin');
+      ta.value=c?c[df[2]]:(dr?((side==='fimg'?dr.f:dr.b)||''):''); ta.rows=6; ta.setAttribute('aria-label',df[3]);
+      ta.addEventListener('input',function(){ ed.dirty=true; refreshTabs(); if(!c){ clearTimeout(tmr); tmr=setTimeout(flushDraft,400); } });
+      ta.addEventListener('focus',function(){ ed.side=side; });
+      var file=akEl('input','hidden'); file.type='file'; file.accept='image/*'; file.multiple=true; file.id='akFile_'+side;
+      file.addEventListener('change',function(){ akAddPics(side,file.files); file.value=''; });
+      p.appendChild(ta); boxes[side]=akEl('div','akthumbs'); p.appendChild(boxes[side]);
+      p.appendChild(akBtn('Add picture','ghost',function(){ ed.side=side; file.click(); })); p.appendChild(file);
+      sh.appendChild(p); panels[side]=p;
+    });
+    ed.draw=function(side){
+      var box=boxes[side]; freeUrls(side); box.innerHTML='';
+      ed[side].forEach(function(p,ix){
+        var w=akEl('div','akthumb'), im=akEl('img'), u=URL.createObjectURL(p.b); ed.urls[side].push(u); im.src=u; im.alt='Picture '+(ix+1);
+        w.appendChild(im);
+        w.appendChild(akBtn('Remove'+(p.l!=='Q'?' ('+p.l+')':''),'ghost',function(){ ed[side].splice(ix,1); ed.dirty=true; ed.draw(side); }));
+        box.appendChild(w);
+      });
+      refreshTabs();
+    };
+    function refreshTabs(){
+      defs.forEach(function(df){
+        var side=df[0], n=ed[side].length, has=!!(texts[side]&&texts[side].value.trim());
+        tabs[side].textContent=df[1]+(n?' ('+n+(n===1?' pic':' pics')+')':'')+(has?' \u2022':'');
+      });
+    }
+    function showTab(side){
+      ed.side=side;
+      defs.forEach(function(df){ var k=df[0], on=k===side; tabs[k].classList.toggle('on',on); tabs[k].setAttribute('aria-selected',on?'true':'false'); tabs[k].tabIndex=on?0:-1; panels[k].hidden=!on; });
+    }
+    ed.draw('fimg'); ed.draw('bimg'); showTab('fimg');
+    sh.appendChild(akEl('p','hint','You can also paste a copied picture. It goes to the tab you are on. Ctrl+Enter saves.'));
+    msg=akEl('p','hint'); msg.setAttribute('role','status'); sh.appendChild(msg);
+    var bar=akEl('div','akshbar');
+    var save=akBtn('Save card','',function(){ doSave(false); });
+    var saveNext=akBtn('Save & add next','ghost',function(){ doSave(true); });
+    function doSave(next){
+      if(busy) return;
+      var f=texts.fimg.value.trim(), b=texts.bimg.value.trim();
+      if(ed.pending){ msg.textContent='A picture is still loading. Try again in a moment.'; return; }
+      if(!f&&!ed.fimg.length){ msg.textContent='Add text or a picture to the front.'; showTab('fimg'); texts.fimg.focus(); return; }
+      var v=sel.value.split('\u0001'), now=Date.now(), cc={};
+      if(c) for(var k in c) cc[k]=c[k];
+      else cc={id:'c'+now.toString(36)+Math.random().toString(36).slice(2,7),h:'',at:now,due:now,ivl:0,ease:2.5,reps:0,lapses:0};
+      cc.front=f; cc.back=b; cc.fimg=ed.fimg; cc.bimg=ed.bimg; cc.sid=v[0]; cc.cid=v[1]; cc.sn=''; cc.cn='';
+      qtSubs().forEach(function(sb){ if(sb.id===cc.sid){ cc.sn=sb.name; sb.ch.forEach(function(h){ if(h.id===cc.cid) cc.cn=h.name; }); } });
+      busy=true; save.disabled=true; saveNext.disabled=true;
+      akPut(cc).then(function(){
+        busy=false; ed.dirty=false; anySaved=true; nSaved++;
+        if(!c) akDraftPut('','');
+        if(next){ render(null,{sid:cc.sid,cid:cc.cid},false); msg.textContent='Saved ('+nSaved+' this time). Add the next card.'; texts.fimg.focus(); }
+        else finish();
+      },function(){ busy=false; save.disabled=false; saveNext.disabled=false; msg.textContent='Could not save. Please try again.'; });
+    }
+    saveFn=doSave;
+    bar.appendChild(save); bar.appendChild(saveNext);
+    if(c) bar.appendChild(akBtn('Delete card','ghost',function(){
+      appConfirm('Delete this card? This cannot be undone.',function(){
+        akDel(c.id).then(function(){ ed.dirty=false; anySaved=true; finish(); },function(){ msg.textContent='Could not delete.'; });
+      },{yes:'Delete',danger:true});
+    }));
+    sh.appendChild(bar);
+  }
+  bg.addEventListener('mousedown',function(e){ if(e.target===bg) tryClose(); });
+  akSheetKey=function(e){
+    if(!document.body.contains(bg)) return;
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); tryClose(); }
+    else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); if(saveFn) saveFn(false); }
+    else if(e.key==='Tab'&&sh.contains(document.activeElement)){
+      var fo=Array.prototype.filter.call(sh.querySelectorAll('button,textarea,select,input'),function(n){ return !n.disabled&&n.offsetParent!==null; });
+      if(!fo.length) return;
+      var first=fo[0], last=fo[fo.length-1];
+      if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  };
+  document.addEventListener('keydown',akSheetKey);
+  render(card,d,true);
+  if(card) sh.focus(); else texts.fimg.focus();
+}
+function akDel(id){ return akDb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction('cards','readwrite'); tx.objectStore('cards').delete(id); tx.oncomplete=function(){ res(); }; tx.onerror=tx.onabort=function(){ rej(tx.error); }; }); }); }
+function akPickList(){
+  var all=qs.slice();
+  akShow('Pick questions',null);
+  var body=$('akBody');
+  akAll().then(function(cards){
+    var have={}; cards.forEach(function(c){ have[c.h]=1; });
+    all.forEach(function(q,ix){
+      var row=akEl('div','akpick'), b=akEl('button','btn sm ghost'); b.type='button';
+      row.appendChild(akEl('div','aktx',(ix+1)+'. '+q.q+(q.flag?'  (flagged)':'')));
+      var done=function(){ b.textContent='Added'; b.disabled=true; };
+      if(have[mkQH(q)]) done(); else b.textContent='Add';
+      b.addEventListener('click',function(){ b.disabled=true; akAdd([q]).then(done).catch(function(){ b.disabled=false; b.textContent='Failed, try again'; }); });
+      row.appendChild(b); body.appendChild(row);
+    });
+  });
+}
+(function(){
+  var d=akEl('div','hidden'); d.id='akScr'; d.setAttribute('role','dialog'); d.setAttribute('aria-labelledby','akTitle');
+  d.innerHTML='<div class="akwrap"><div class="akhead"><button class="btn ghost sm" id="akBackBtn" type="button">&larr; Back</button><h2 id="akTitle"></h2></div><div id="akBody"></div></div>';
+  document.body.appendChild(d);
+  document.addEventListener('paste',function(e){
+    if(!akEd||!akIsOpen()) return;
+    var files=[], it=(e.clipboardData&&e.clipboardData.items)||[];
+    for(var i=0;i<it.length;i++){ if(it[i].kind==='file'){ var f=it[i].getAsFile(); if(f&&/^image\//.test(f.type)) files.push(f); } }
+    if(files.length&&akEd){ e.preventDefault(); akAddPics(akEd.side,files); }
+  });
+  $('akBackBtn').addEventListener('click',akBack);
+  $('akOpen').addEventListener('click',akDecks);
+  $('akPickBtn').addEventListener('click',akPickList);
+  $('akNewBtn').addEventListener('click',function(){
+    var w={sid:'',cid:''}; try{ if(qs[0]) w=akWhere(qs[0]); }catch(e){}
+    akEdit(null,w,null);
+  });
+  $('akFlagBtn').addEventListener('click',function(){
+    if(akBusy) return; akBusy=true; $('akStatus').textContent='Adding...';
+    akAdd(qs.filter(function(q){ return q.flag; }))
+      .then(function(r){ $('akStatus').textContent=akMsg(r); if(r.ids.length) akToast(akMsg(r),function(){ Promise.all(r.ids.map(function(id){ return akDel(id); })).then(function(){ $('akStatus').textContent='Undone.'; akHomeUI(); }); }); },function(){ $('akStatus').textContent='Could not save the cards. Please try again.'; })
+      .then(function(){ akBusy=false; });
+  });
+  akHomeUI();
 })();
 })();
 </script>
@@ -9259,6 +10434,22 @@ init();
 .mfpts{margin:0;padding:2px 14px 10px 34px;font-size:16px;line-height:1.4;color:var(--ink)}
 .mfpts li{margin:0 0 4px}
 .mfsrc{padding:0 14px 8px;color:var(--mute);font-size:13px}
+
+/* v182 B1: home screen */
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0}
+.qtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.qtiles .panel{margin:0}
+.qtiles .qtile{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.qtiles .qtile:active{transform:scale(.98)}
+@media (hover:hover){.qtiles .qtile:hover{box-shadow:var(--sh-2)}}
+.qtile .tico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.qtile .tico svg{width:22px;height:22px}
+.qtile .ttxt{flex:1;min-width:0;width:100%}
+.qtiles .mfhome b{font-size:1.0625rem;color:var(--ink);letter-spacing:-.01em;display:block}
+.qtiles .mfhome small{font-size:.8125rem;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qtile .btn{align-self:stretch;padding:8px 14px}
+.mfnewb{background:var(--accent)}
+@media (max-width:330px){.qtiles{grid-template-columns:1fr}}
 </style>
 <div class="mffeed hidden" id="mfFeed" role="dialog" aria-modal="true" aria-label="Memebook">
   <div class="mfstick">
@@ -9781,6 +10972,12 @@ $('mfNew').addEventListener('click',function(){ this.classList.add('hidden'); })
 $('mfOpen').addEventListener('click',openFeed);
 $('mfBack').addEventListener('click',function(){ $('mfFeed').classList.add('hidden'); hidePick(); $('mfMenu').classList.add('hidden'); homeBadge(); });
 })();
+</script>
+<script>
+/* v182 B1: whole tile opens its app; the inner Open buttons stay the real controls */
+(function(){ try{ var g=document.getElementById('qTiles'); if(!g) return;
+  g.addEventListener('click',function(e){ var t=e.target.closest('.qtile'); if(!t||e.target.closest('button')) return; var b=t.querySelector('button'); if(b) b.click(); });
+}catch(e){} })();
 </script>
 </body>
 </html>
