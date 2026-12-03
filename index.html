@@ -1,3 +1,15 @@
+<!-- v140: NEW (build 1 of 3). Questions carry a book page. The Practice message asks for a line Page=<printed page> (digits, printed in the header or footer; the AI leaves it out if unsure). Parser reads Page= into q.pg; saved with the question (qsToText, mock test copy). Open book in a chapter quiz now opens at printed page + subject offset (functions bkQPage, bkQCur; qtPdf has a 4th argument); the button shows Open book (p. N). Subject PDF window has a Page offset box (id bkOff, saved as sub:ID .o, same offset as Import syllabus). Questions without a page, and chapters with their own PDF, open the chapter page as before. NOT tested in a real PDF viewer. -->
+<!-- v140b: NEW (build 2 of 3). Micro-syllabus uses printed book pages. The message asks for "book pages <from>-<to>" (printed in the header or footer, ? if unsure). msParse marks such topics (bk:true). Open PDF buttons show "book p.N" and open at printed page + subject offset (msPdfPg); chapters with their own PDF open page 1; a note (msOffNote) asks for the Page offset when none is saved. Micro-syllabi saved earlier ("pages", viewer pages) work as before. NOT tested in a real PDF viewer. -->
+<!-- v140c: NEW (build 3 of 3). (1) Page= line also added to the Definition card format, the Fm (exam style) message and the Generate curiosity message (not to Convert my questions, which has no book). (2) Edit question window has a Book page box (id epage) so a wrong page can be fixed and saved. (3) Under Open book, buttons -1 and +1 (ids pgMinus, pgPlus, row pgNudge) change the question page by one and save it to the library (function bkNudge). Hidden in exam mode and when the chapter has its own PDF. -->
+<!-- v143: CHANGE. Help message now includes the question you are on (question text and options; if you have answered it and it is not exam mode, also the option you chose and the correct answer; written-answer cards send the question only). Step 2 of Help has a Send it to list (id hpAi, same AI list as Ask AI, saved in localStorage key mcq_helpai; first time it follows Settings > Open AI choice). Functions hpAiBuild, hpAiUrl. -->
+<!-- v144: CHANGE (prompts only). The messages to the AI no longer say CEE entrance, first-year or pass comfortably. Help, Curiosity, Chapter map and Micro-syllabus now say: I am an MBBS student, trying to be the best I can be in medicine. MECEE-PG mock test presets unchanged. -->
+<!-- v139e: CHANGE. The Settings button on Home (id setBtn) is now a gear icon instead of the word Settings (aria-label and tooltip kept). -->
+<!-- v139h: FIX (swap). Subject row order is now: three-dot Subject menu (far left), drag grip, subject name, then the big open/close chapters arrow (qts-x) on the right. v139g had them the wrong way round. -->
+<!-- v139g: CHANGE. Subject row: the open/close chapters arrow is now its own big button (class qts-x, data-a=tg) at the far left, in front of the drag grip and the subject name, rotating when open. The three-dot Subject menu stays on the right. Tapping the name still opens the chapters. -->
+<!-- v139f: CHANGE. Subject row: the Subject menu button (data-a=sm, Rename, Delete and so on) is now a small grey three-dot icon with no border, so it is not mistaken for the open-chapters arrow. The open/close arrow in front of the subject name is now bigger and in the accent colour (class qts-ch). Tapping the name still opens the chapters. -->
+<!-- v139d: CHANGE. The saved Micro-syllabus is now a study plan, not text: a progress bar (topics done, minutes left), one card per study session with its micro-topics, each with a tick box (saved per chapter in localStorage key mcq_msdone, in Back up everything under settings.msdone, removed with the chapter), priority badge (A+/A/B/C), Understand/Memorize/Recognize, minutes, "After this I can" line and a page button that opens the chapter PDF at that page (uses Settings > Open PDF with). Under each session its Quick check; then Revision and Skim or skip cards. Text button shows the full saved answer. Built from the saved answer, so earlier saved micro-syllabi work. New ids: msBox, msTgl, msCtl. New functions: msParse, msDraw, msDoneGet, msDoneSet, msGoPdf. -->
+<!-- v139c: CHANGE. The saved Chapter map is now drawn as a visual, tappable mind map (left to right tree with curved lines, one colour per branch) instead of plain text. Tap a node to open or close its sub-items; Expand all, Collapse, zoom - and +, and a Text button for the full saved answer (study order, must-memorize, traps and so on). The map is built from part 1 MIND MAP of the saved answer, so maps saved earlier work too. The Chapter map message now asks for short labels (2 to 6 words) in the mind map so it draws cleanly. New ids: cmMapBox, cmTgl, cmExp, cmCol, cmZm, cmZp. New functions: cmParse, cmDraw. Saved data unchanged. -->
+<!-- v139b: NEW. Subject PDF window has a View PDF button next to Pick PDF file (id bkView, shown only in the Subject PDF window). It opens the book chosen in the Book list at page 1, using Settings > Open PDF with. -->
 <!-- v139: NEW. Micro-syllabus and study order. The chapter More window has a new button Micro-syllabus (next to Chapter map), built the same way: a window with a ready message for the AI (copy and open, same AI site list), pasted answer saved per chapter (localStorage key mcq_msyl, in Back up everything under settings.msyl, removed when the chapter or subject is deleted), shown, copied and deleted. The message asks for plain text: the chapter cut into small micro-topics (one exam-able idea each, with pages, A+/A/B/C priority, Understand/Memorize/Recognize, minutes, what to be able to do, and the questions it can give) and a study order in sessions (foundations first, quick check after each session, revision after the last). Pages come from the same source as Chapter map (saved chapter pages or the whole PDF tick box). New ids: msModal, msView, msCopy, msSrc, msSave, msDel, msCopyMap, msClose, msAi, msPgNote, msTitle, msSub, msErr. Functions: msMap, msGet, msPut, msDrop, msText, msShow, msOpen, msClose. Not tested on a real phone. -->
 <!-- v138: NEW. Chapter map. The chapter More window has a new button Chapter map. It opens a window with a ready message for the AI (copy and open, same AI site list as Practice). The message asks for plain text: a mind map outline, study order with A+/A/B/C priority and Understand/Memorize/Recognize, must-memorize facts, looks-low-yield items, exam traps, where it comes back later (KP BRIDGE only when real) and safe-to-skim parts. The pasted answer is saved per chapter (localStorage key mcq_cmaps, in Back up everything under settings.cmaps, removed when the chapter or subject is deleted) and can be shown, copied and deleted. Pages in the message come from the saved chapter pages, or the whole PDF if the Practice tick box was set. New ids: cmModal, cmView, cmCopy, cmSrc, cmSave, cmDel, cmCopyMap, cmClose, cmAi, cmPgNote, cmTitle, cmSub, cmErr. Functions: cmMap, cmGet, cmPut, cmDrop, cmText, cmPageInfo, cmView, cmOpen, cmClose. Not tested on a real phone. -->
 <!-- v137: CHANGE (prompt only). The Curiosity messages (Generate curiosity alone, and the Curiosity type inside Practice) now ask for exam-style questions on the core ideas first, ordered easy to harder, with an Explanation of three parts on one line: Direct question (same question in simple English), Simple answer (blunt ELI5, no analogies, correct biology) and Read more. Quiz, parser and saved data are unchanged. Not tested on a real phone. -->
@@ -490,7 +502,7 @@ details.g>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2
 .qa-body{margin:8px 0 2px 16px;font-size:.9375rem;line-height:1.55;overflow-wrap:anywhere}
 .qa-body div{margin:2px 0}.qa-body .ok{color:var(--ok);font-weight:600}
 .qa-body .ex{margin-top:8px;color:var(--ink-2)}
-.exam #qmore #openBook,.exam #qmore #addQBtn,.exam #qmore .askrow,.exam #qmore .asklist{display:none}
+.exam #qmore #pgNudge,.exam #qmore #openBook,.exam #qmore #addQBtn,.exam #qmore .askrow,.exam #qmore .asklist{display:none}
 /* v60: pictures (question picture above options, option picture inside the card, picture parts in the Edit window) */
 .qpic{margin:0 0 16px;text-align:center}
 .qpic img{display:inline-block;max-width:100%;max-height:36vh;border-radius:12px;border:1px solid var(--line-soft);background:#fff}
@@ -633,7 +645,11 @@ details.g>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2
 .qts-menu{width:100%;max-height:250px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line-soft);padding:8px 12px 10px;background:var(--card)}
 .qts-menu-actions,.qts-submenu{display:flex;flex-wrap:wrap;gap:6px}
 .qts-submenu{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft)}
-.qts-arrow{flex:none;border:1px solid var(--line-soft);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;padding:7px 11px;cursor:pointer}
+.qts-arrow{flex:none;display:flex;align-items:center;justify-content:center;border:none;border-radius:10px;background:transparent;color:var(--mute);font:inherit;padding:7px 6px;cursor:pointer}
+.qts-arrow svg{display:block}
+.qts-x{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;margin-right:-4px;border:none;border-radius:12px;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.qts-x svg{display:block;transition:transform .15s}
+.qts-x:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .qts-arrow[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
 /* v128: library search and Recent */
 #qtTop{margin:0 0 14px}
@@ -919,7 +935,7 @@ body.hubapp main{display:none}
 <main>
 <section id="setup">
   <header class="pagehead">
-    <div class="hrow"><h1>MCQ practice</h1><button class="btn ghost sm" id="setBtn" type="button">Settings</button></div>
+    <div class="hrow"><h1>MCQ practice</h1><button class="btn ghost sm" id="setBtn" type="button" aria-label="Settings" title="Settings" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <p class="sub">Your subjects and chapters. Tap <b>Practice</b> on a chapter to start a quiz.</p>
     <p class="instrow hidden" id="instRow"><button class="btn ghost sm" id="instBtn" type="button" aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg>Install app</button></p>
   </header>
@@ -1071,6 +1087,7 @@ body.hubapp main{display:none}
         <button class="btn ghost" id="openBook">Open book</button>
         <button class="btn ghost" id="finish">Finish now</button>
       </div>
+      <div class="row" id="pgNudge" style="display:none;align-items:center;gap:8px"><span class="hint" style="margin:0">Book page wrong?</span><button class="btn ghost" id="pgMinus" type="button" aria-label="Book page minus one">−1</button><button class="btn ghost" id="pgPlus" type="button" aria-label="Book page plus one">+1</button></div>
       <div class="askrow">
         <button class="btn ghost" id="askAi" type="button">Ask AI</button>
         <button class="btn ghost" id="askAiMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="askAiList" aria-label="Choose which AI to ask" title="Choose which AI to ask">&#9662;</button>
@@ -1251,8 +1268,10 @@ body.hubapp main{display:none}
     </div>
     <div id="hpStep2" class="hidden">
       <h3>Your message for the AI</h3>
-      <p class="hint" style="margin-top:0">Read it. You can change it. The button copies it and opens the AI. If the box there is empty, press Ctrl+V.</p>
+      <p class="hint" style="margin-top:0">Read it. You can change it. The button copies it and opens the AI you choose below. If the box there is empty, press Ctrl+V.</p>
       <textarea id="hpText" maxlength="6000" aria-label="Your message for the AI"></textarea>
+      <label for="hpAi">Send it to</label>
+      <select id="hpAi" aria-label="Which AI to send the message to"></select>
       <div class="row">
         <button class="btn" id="hpSend" type="button">Copy and open AI</button>
         <button class="btn ghost" id="hpBack" type="button">Back</button>
@@ -1370,6 +1389,8 @@ body.hubapp main{display:none}
   <div class="mbox">
     <h3 id="cmTitle">Chapter map</h3>
     <p class="hint" id="cmSub"></p>
+    <div class="row" id="cmCtl"><button class="btn ghost sm" id="cmTgl" type="button">Text</button><button class="btn ghost sm" id="cmExp" type="button">Expand all</button><button class="btn ghost sm" id="cmCol" type="button">Collapse</button><button class="btn ghost sm" id="cmZm" type="button" aria-label="Zoom out">&minus;</button><button class="btn ghost sm" id="cmZp" type="button" aria-label="Zoom in">+</button></div>
+    <div id="cmMapBox" style="max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card-2);margin-bottom:8px;-webkit-overflow-scrolling:touch"></div>
     <div id="cmView" style="white-space:pre-wrap;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.45;background:var(--card-2);margin-bottom:8px"></div>
     <div class="row"><button class="btn ghost" id="cmCopyMap" type="button">Copy map</button><button class="btn ghost" id="cmDel" type="button">Delete map</button></div>
     <label for="cmAi">AI site</label>
@@ -1390,6 +1411,8 @@ body.hubapp main{display:none}
   <div class="mbox">
     <h3 id="msTitle">Micro-syllabus</h3>
     <p class="hint" id="msSub"></p>
+    <div class="row" id="msCtl"><button class="btn ghost sm" id="msTgl" type="button">Text</button></div>
+    <div id="msBox" style="max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card-2);margin-bottom:8px;-webkit-overflow-scrolling:touch"></div>
     <div id="msView" style="white-space:pre-wrap;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.45;background:var(--card-2);margin-bottom:8px"></div>
     <div class="row"><button class="btn ghost" id="msCopyMap" type="button">Copy micro-syllabus</button><button class="btn ghost" id="msDel" type="button">Delete micro-syllabus</button></div>
     <label for="msAi">AI site</label>
@@ -1499,6 +1522,7 @@ Why A: Why A is wrong.</pre>
     <select id="eans"></select>
     <div class="half">
       <div><label for="etopic">Topic</label><input type="text" id="etopic" maxlength="60" placeholder="General"></div>
+      <div><label for="epage">Book page (printed number, optional)</label><input type="number" id="epage" min="1" step="1" placeholder="e.g. 245"></div>
       <div><label for="emarks">Marks</label><input type="number" id="emarks" min="0" step="any" value="1"></div>
     </div>
     <label for="eexp">Explanation</label>
@@ -1530,10 +1554,11 @@ Why A: Why A is wrong.</pre>
     <h3 id="bkTitle">Open book</h3>
     <div class="bkname" id="bkTopic"></div>
     <div id="bkSelRow"><label for="bkSel">Book</label><select id="bkSel"></select></div>
-    <div class="row"><button class="btn ghost" id="bkPick" type="button">Pick PDF file</button></div>
+    <div class="row"><button class="btn ghost" id="bkPick" type="button">Pick PDF file</button><button class="btn ghost" id="bkView" type="button" style="display:none">View PDF</button></div>
     <input type="file" id="bkFile" accept="application/pdf,.pdf" hidden>
     <label for="bkPage" id="bkPageLbl">Page number</label>
     <input type="number" id="bkPage" min="1" step="1" placeholder="e.g. 45">
+    <div id="bkOffBox" style="display:none"><label for="bkOff">Page offset (optional)</label><input type="number" id="bkOff" step="1" placeholder="e.g. 12"><p class="hint" style="margin-top:4px">Offset = PDF viewer page minus printed page. If printed page 1 is viewer page 13, type 12. Used so that Open book can jump to the printed page the AI gives for a question.</p></div>
     <div class="bknote">Use the page number shown in the PDF viewer, not the printed number in the book.</div>
     <div id="bkCutBox" class="hidden">
       <div class="half">
@@ -2362,6 +2387,7 @@ function parse(text){
     if(/^type\s*[=:]\s*short\b/i.test(l)){ if(cur){ cur.card=true; if(!cur.pts) cur.pts=[]; } last=null; cont=null; return; }
     if((m=l.match(/^(?:key\s*)?point(?:\s*\d+)?\s*[=:]\s*(.*)/i))){ if(cur){ if(!cur.pts) cur.pts=[]; cur.pts.push(m[1]); var pi=cur.pts.length-1; last=null; cont=function(s2){cur.pts[pi]+=' '+s2}; } return; }
     if((m=l.match(/^topic\s*[=:]\s*(.+)/i))){ if(cur) cur.topic=m[1].trim(); last=null; cont=null; return; }
+    if((m=l.match(/^page\s*[=:]\s*(\d{1,4})\b/i))){ if(cur){ cur.pg=parseInt(m[1],10); } last=null; cont=null; return; }
     if((m=l.match(/^level\s*[=:]\s*([A-Za-z]+)/i))){ if(cur){ var lv0=mkLvParse(m[1]); if(lv0) cur.lv=lv0; } last=null; cont=null; return; }
     if((m=l.match(/^marks?\s*[=:]\s*(\d+(?:\.\d+)?)/i))){ if(cur) cur.marks=parseFloat(m[1]); last=null; cont=null; return; }
     if(/^check\s*[=:]\s*yes/i.test(l)){ if(cur) cur.check=true; last=null; cont=null; return; }
@@ -2385,6 +2411,7 @@ function qsToText(arr){
     if(q.marks!==undefined && q.marks!==1) lines.push('Marks='+q.marks);
     if(q.topic && q.topic!=='General') lines.push('Topic='+q.topic);
     if(q.lv&&MK_LVN[q.lv]) lines.push('Level='+MK_LVN[q.lv]);
+    if(q.pg>=1) lines.push('Page='+q.pg);
     if(q.exp) lines.push('Explanation: '+q.exp);
     Object.keys(q.why).sort().forEach(function(L){ if(q.why[L]) lines.push('Why '+L+': '+q.why[L]); });
     if(q.check) lines.push('Check=yes');
@@ -3153,6 +3180,7 @@ function openEdit(idx){
     sel.appendChild(op);
   });
   $('etopic').value=q.topic||'';
+  $('epage').value=(q.pg>=1)?q.pg:'';
   $('emarks').value=(q.marks===undefined?1:q.marks);
   $('eexp').value=q.exp||'';
   var m=$('editModal'); m.dataset.idx=String(idx);
@@ -3188,6 +3216,7 @@ function saveEdit(){
   picRefreshFp(q,picOld,dirtyNow,function(){ epicCommit(q,listNow,dirtyNow,picOld); });
   q.opts.forEach(function(o){ var inp=$('eo'+o.k); if(inp) o.t=inp.value; });
   q.topic=($('etopic').value.trim()||'General');
+  var epv=parseInt($('epage').value,10); if(epv>=1) q.pg=epv; else delete q.pg;
   q.marks=newMarks;
   q.exp=$('eexp').value;
   q.ans=newAns;
@@ -3330,7 +3359,7 @@ function helpOpen(){
 function helpClose(){ $('helpModal').classList.add('hidden'); }
 function helpMsg(){
   var L=[];
-  L.push('I am studying for the Nepal CEE (MBBS entrance exam), and it is hard right now. I need someone to talk to. Please be a caring friend, not a machine that rushes to fix me.');
+  L.push('I am an MBBS student, trying to be the best I can be in medicine, and it is hard right now. I need someone to talk to. Please be a caring friend, not a machine that rushes to fix me.');
   L.push('');
   L.push('How to talk to me:');
   L.push('Listen first. Do not give any advice in your first reply.');
@@ -3352,6 +3381,17 @@ function helpMsg(){
     var tp=qs[i].topic; if(tp&&tp!=='General') pos+=' (topic: '+tp+')';
     pos+='.';
     L.push(pos);
+    var hq=qs[i], hrs=results[i];
+    L.push(''); L.push('The question I am looking at:'); L.push(String(hq.q||'').trim());
+    if(hq.card){ /* written-answer card: question only */ }
+    else{
+      (hq.opts||[]).forEach(function(o){ L.push(o.k+'. '+o.t); });
+      if(!exam&&hrs&&hrs.k&&hrs.s!=='skipped'){
+        L.push('I chose '+hrs.k+'.');
+        if(hq.ans) L.push('The correct answer in my book is '+hq.ans+'.');
+      }
+    }
+    L.push('');
   }
   var any=false;
   Array.prototype.forEach.call(document.querySelectorAll('#helpModal .hchip[aria-pressed="true"]'),function(c){ L.push(c.getAttribute('data-t')); any=true; });
@@ -3362,9 +3402,18 @@ function helpMsg(){
   L.push('Please start by listening to me.');
   return L.join('\n');
 }
+/* v143: Help has its own AI choice (saved in localStorage key mcq_helpai). First time it follows the Settings choice. */
+function hpAiBuild(){
+  var sel=$('hpAi'), saved=sget('mcq_helpai'), def=aiSiteKey(), keys=askSites().map(function(x){ return x[0]; });
+  sel.innerHTML='';
+  askSites().forEach(function(x){ var o=document.createElement('option'); o.value=x[0]; o.textContent=x[1]; sel.appendChild(o); });
+  sel.value=(keys.indexOf(saved)>=0)?saved:((keys.indexOf(def)>=0)?def:keys[0]);
+}
+function hpAiUrl(){ var k=$('hpAi').value, u=''; askSites().forEach(function(x){ if(x[0]===k) u=x[2]; }); return u||aiUrlGet(); }
+$('hpAi').addEventListener('change',function(){ sset('mcq_helpai',$('hpAi').value); });
 function helpSend(){
   var t=$('hpText').value, b=$('hpSend');
-  var u=aiUrlGet(),full=u,filled=false;
+  var u=hpAiUrl(),full=u,filled=false;
   if(u.indexOf('{text}')>=0){
     var enc=encodeURIComponent(t);
     if(u.length+enc.length<=8000){ full=u.split('{text}').join(enc); filled=true; }
@@ -3387,7 +3436,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#helpModal .hchip'),func
   c.addEventListener('click',function(){ c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true'); });
 });
 $('hpMake').addEventListener('click',function(){
-  $('hpText').value=helpMsg();
+  $('hpText').value=helpMsg(); hpAiBuild();
   $('hpStep1').classList.add('hidden'); $('hpStep2').classList.remove('hidden');
 });
 $('hpBack').addEventListener('click',function(){ $('hpStep2').classList.add('hidden'); $('hpStep1').classList.remove('hidden'); });
@@ -3553,6 +3602,7 @@ function resultDocxText(arr){
     lines.push('Marks='+(q.marks===undefined?1:q.marks));
     lines.push('Topic='+(q.topic||'General'));
     if(q.lv&&MK_LVN[q.lv]) lines.push('Level='+MK_LVN[q.lv]);
+    if(q.pg>=1) lines.push('Page='+q.pg);
     if(q.exp) lines.push('Explanation: '+q.exp);
     Object.keys(q.why||{}).sort().forEach(function(L){ if(q.why[L]) lines.push('Why '+L+': '+q.why[L]); });
     if(q.check) lines.push('Check=yes');
@@ -4311,7 +4361,7 @@ function bakExtra(all,ob,tr,tm){
   if((me.a||'').trim()||(me.b||'').trim()||(me.c||'').trim()) st.me={a:String(me.a||''),b:String(me.b||''),c:String(me.c||'')};
   if(Object.keys(qw).length) st.qpwhole=qw;
   try{ var cmx=cmMap(); if(Object.keys(cmx).length) st.cmaps=cmx; }catch(e){}
-  try{ var msx=msMap(); if(Object.keys(msx).length) st.msyl=msx; }catch(e){}
+  try{ var msx=msMap(); if(Object.keys(msx).length) st.msyl=msx; var mdx=JSON.parse(sget('mcq_msdone')||'{}'); if(mdx&&Object.keys(mdx).length) st.msdone=mdx; }catch(e){}
   var bfn=sget('mcq_bkfolder'); if(bfn) st.bkfolder=bfn;
   var ak=sget('mcq_askai'); if(ak) st.askai=ak;
   try{ var mkb=mkBackup(); if(mkb) st.mock=mkb; }catch(e){}
@@ -4523,6 +4573,11 @@ function rsAllApply(tr,tm,st){
       Object.keys(st.msyl).forEach(function(k){ var v=st.msyl[k]; if(rsIsObj(v) && typeof v.t==='string' && v.t && !msm[k]){ msm[k]={t:v.t.slice(0,MS_MAX),d:Number(v.d)||0}; msc=true; } });
       if(msc && sset('mcq_msyl',JSON.stringify(msm))) sn++;
     }
+    if(rsIsObj(st.msdone)){
+      var mdd=msDoneAll(), mdc=false;
+      Object.keys(st.msdone).forEach(function(k){ if(!mdd[k] && rsIsObj(st.msdone[k])){ mdd[k]=st.msdone[k]; mdc=true; } });
+      if(mdc && sset('mcq_msdone',JSON.stringify(mdd))) sn++;
+    }
     if(typeof st.askai==='string' && st.askai && !sget('mcq_askai')){ if(sset('mcq_askai',st.askai.slice(0,20))) sn++; }
     if(typeof st.bkfolder==='string' && st.bkfolder && !sget('mcq_bkfolder')){ if(sset('mcq_bkfolder',st.bkfolder.slice(0,120))) sn++; }
     if(rsIsObj(st.mock)){ try{ sn+=mkRestore(st.mock); }catch(x){} }
@@ -4665,7 +4720,7 @@ function qtRender(){
     var CGRIP_='<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg>';
     h+='<div class="qts"><div class="qts-h">';
     if(qtEd&&qtEd.k==='rs'&&qtEd.s===x.id) h+=qtEditRow('Subject name',x.name,'Subject name');
-    else h+=(a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'\u25BE ':'\u25B8 ')+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></button><button class="qts-arrow" type="button" data-a="sm" data-s="'+esc(x.id)+'" aria-label="Subject menu" aria-expanded="'+(qtMenuId===x.id?'true':'false')+'">▾</button>';
+    else h+='<button class="qts-arrow" type="button" data-a="sm" data-s="'+esc(x.id)+'" aria-label="Subject menu" title="Subject menu" aria-expanded="'+(qtMenuId===x.id?'true':'false')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>'+(a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></button>'+'<button class="qts-x" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'" aria-label="'+(open?'Close chapters':'Open chapters')+'" title="'+(open?'Close chapters':'Open chapters')+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?'90':'0')+'deg)"><path d="M9 5l7 7-7 7"/></svg></button>';
     h+='</div>';
     if(qtMenuId===x.id){
       var sid_=esc(x.id), qm_=null; try{ qm_=qtQuestionMap(x.id); }catch(e){ qm_=null; }
@@ -5208,8 +5263,8 @@ function qpText(sn,cn,n,pf,pt,o){
   else optLine=(has('tf')?'Each question has 4 options, A to D, except True or False questions (2 options, A and B).':'Each question has 4 options, A to D.')+(mixCd?' A Definition or Explain card has no options.':'')+' Work out the correct answer yourself and double-check it. Marks reflect difficulty, 1 to 5.';
   var quality=onlyCd?'Quality rules: Each key point is correct, short and clear. Together the points make a complete exam answer. Each point has its reason inside it.\n\n'
     :'Quality rules: Each question has exactly one correct option. The wrong options are believable (they use common mistakes), not silly. Do not use \"all of the above\" or \"none of the above\". Do not give the answer away in the question. In the Explanation, explain only the correct option. Do not say why the other options are wrong. Write the explanation in the exact words of the book (use its own terms and sentences, not your own paraphrase), so that I can remember it. If you are not sure of the exact words, give the closest wording and add the line Check=yes.'+(mixCd?' For a Definition or Explain card, each Point is correct, short and complete.':'')+'\n\n';
-  var mcqFmt='1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nExplanation: <only the correct option, in the exact words of the book>';
-  var cardFmt='1. <question text>\nType=short\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nExplanation: <the model answer in 2 to 4 lines, in the exact words of the book>';
+  var mcqFmt='1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nPage=<the printed page number of the book, written in the header or footer of the page where the answer is found, digits only>\nExplanation: <only the correct option, in the exact words of the book>';
+  var cardFmt='1. <question text>\nType=short\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nPage=<page number PRINTED in the header or footer of the page where the answer is found, digits only; leave this line out if not sure>\nExplanation: <the model answer in 2 to 4 lines, in the exact words of the book>';
   var fmt=onlyCd?cardFmt:(mixCd?(mcqFmt+'\n\nA Definition or Explain card uses this format instead:\n\n'+cardFmt):mcqFmt);
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
   'Make '+n+' new '+kind+' from this PDF. Write the questions in new words (do not copy sentences from the PDF).\n'+
@@ -5219,7 +5274,7 @@ function qpText(sn,cn,n,pf,pt,o){
   quality+
   'Output only the formatted text inside one code block, in exactly this format:\n\n'+
   fmt+'\n\n'+
-  (onlyCd?'':'Level line: Recall = a fact to remember; Understanding = needs a reason or mechanism; Clinical = a short patient case; Higher = a multi-step clinical or reasoning question. Choose the one that fits each question.\n')+
+  (onlyCd?'':'Page line: give the number PRINTED on the page (header or footer), not the position of the page in the PDF viewer. If the page has no printed number, or you are not sure, leave the Page line out. Never guess.\nLevel line: Recall = a fact to remember; Understanding = needs a reason or mechanism; Clinical = a short patient case; Higher = a multi-step clinical or reasoning question. Choose the one that fits each question.\n')+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly \"'+cn+'\" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
 function qpTypePick(){
@@ -5254,7 +5309,7 @@ function qtSend(t,b,orig){
 /* --- v103: Generate curiosity (first time mode) message --- */
 function qpTextFm(sn,cn,n,pf,pt){
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
-  'I am a first-year MBBS student and I have NOT read this chapter yet. Make '+n+' multiple-choice questions that make me curious to read it. I will answer them BEFORE reading, so I will often be wrong. That is fine. The goal is: I think \"wait, why does that happen?\" and then I want to read the chapter.\n'+
+  'I am an MBBS student and I have NOT read this chapter yet. Make '+n+' multiple-choice questions that make me curious to read it. I will answer them BEFORE reading, so I will often be wrong. That is fine. The goal is: I think \"wait, why does that happen?\" and then I want to read the chapter.\n'+
   qpPageLine(pf,pt)+
   'Rules for the questions:\n'+
   '- Cover the most important ideas of the chapter first (the core mechanisms and the things later MBBS subjects depend on). Give most questions to those ideas, a few to lesser ideas, and none to rare details.\n'+
@@ -5271,7 +5326,7 @@ function qpTextFm(sn,cn,n,pf,pt){
   '  Simple answer: <the correct answer in very simple words. Short sentences. Blunt and a little funny if it fits, mild swearing is allowed only if it makes the point clearer. NO analogies, NO metaphors, no stories. Say what ACTUALLY happens and why. Never make the biology wrong just to make it simple. Keep it short, 2 to 4 sentences, a hook and not a lecture. Explain only the correct option.>\n'+
   '  Read more: <the heading of the part of the chapter where I find this>\n\n'+
   'Output only the formatted text inside one code block, in exactly this format:\n\n'+
-  '1. <question text in exam style>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<1 or 2>\nTopic='+cn+'\nExplanation: Direct question: <simple version> Simple answer: <simple answer> Read more: <heading>\n\n'+
+  '1. <question text in exam style>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<1 or 2>\nTopic='+cn+'\nPage=<page number PRINTED in the header or footer of the page where the answer is found, digits only; leave this line out if not sure>\nExplanation: Direct question: <simple version> Simple answer: <simple answer> Read more: <heading>\n\n'+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly \"'+cn+'\" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
 function qpOpen(sid,cid){
@@ -5751,7 +5806,7 @@ function cmPut(cid,t){ var m=cmMap(); if(t) m[cid]={t:t,d:Date.now()}; else dele
 function cmDrop(cid){ var m=cmMap(); if(m[cid]){ delete m[cid]; sset('mcq_cmaps',JSON.stringify(m)); } }
 function cmText(sn,cn,pageLine){
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
-  'I am a first-year MBBS student reading this chapter for the FIRST time. I have a weak rote memory, I do not want to memorise everything, and I want to pass my exams comfortably while really understanding the important ideas. Make a CHAPTER MAP for me: a filter that tells me what is worth my attention. It is a map, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
+  'I am an MBBS student reading this chapter for the FIRST time. I have a weak rote memory, I do not want to memorise everything, and I want to be the best I can be in medicine by really understanding the important ideas. Make a CHAPTER MAP for me: a filter that tells me what is worth my attention. It is a map, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
   pageLine+
   'Priority meaning:\n'+
   '- A+ = a foundation that many later topics depend on.\n'+
@@ -5762,7 +5817,7 @@ function cmText(sn,cn,pageLine){
   'Output only plain text inside one code block. No tables, no bold, no # headings. Use short lines, simple dashes, and -> for cause and effect or sequence. Use exactly these 7 parts, in this order:\n\n'+
   'CHAPTER MAP: '+cn+'\n\n'+
   '1. MIND MAP\n'+
-  'A text outline of the whole chapter: the chapter at the top, 3 to 7 main branches, and 2 to 5 short items under each. Indent with 2 spaces and start every item with \"- \". Show how the ideas connect with -> where it is genuinely true (for example: pressure falls -> valve opens -> blood moves). Do not invent links.\n\n'+
+  'A text outline of the whole chapter that I will see drawn as a mind map. First line: the chapter name, with no dash. Then 4 to 7 main branches, 2 to 5 items under each branch, and a third level only where it really helps. Indent with 2 spaces and start every item with \"- \". Every item is a SHORT LABEL of 2 to 6 words: no sentences, no full stops, no -> and no brackets. Use the words I will meet in the chapter. Do not invent topics that are not in the chapter.\n\n'+
   '2. STUDY ORDER\n'+
   'A numbered list of the 6 to 15 learning units I should study, in the best order for a first-time learner (foundations first, not necessarily the book order). One line for each, in this format:\n'+
   '<number>. <unit name> | <A+, A, B or C> | <UNDERSTAND, MEMORIZE, UNDERSTAND + MEMORIZE or RECOGNIZE> | <one short reason>\n'+
@@ -5789,17 +5844,95 @@ function cmPageInfo(sid,cid){
   }
   return {line:'', note:'No saved pages for this chapter, so the message does not name pages. Attach a PDF that has only this chapter.'};
 }
+/* ===== v139c: visual Chapter map ===== */
+var cmTree=null, cmTxt=false, cmZoom=0.9;
+function cmParse(t,cn){
+  var L=String(t||'').replace(/\r/g,'').split('\n'), on=false, found=false, it=[];
+  for(var k=0;k<L.length;k++){
+    var l=L[k];
+    if(!on){ if(/^\s*(?:\d+[\.\)]\s*)?MIND\s*MAP\b/i.test(l)){ on=true; found=true; } continue; }
+    if(/^\s*[2-9][\.\)]\s+[A-Z][A-Z \-']{3,}\s*$/.test(l)) break;
+    var m=/^(\s*)(?:[-\u2022*\u2013]|\d+[\.\)])\s+(.*\S)\s*$/.exec(l);
+    if(m){ it.push({i:m[1].replace(/\t/g,'  ').length,t:m[2].replace(/\*\*/g,'').replace(/\s*:\s*$/,'').replace(/\s*->\s*/g,' \u2192 ')}); continue; }
+    if(/^\s*[2-9][\.\)]\s+[A-Z][A-Za-z \-]{3,}/.test(l)) break;
+  }
+  if(!found||!it.length) return null;
+  var root={t:cn,k:[]}, st=[{n:root,i:-1}];
+  it.forEach(function(x){
+    while(st.length>1&&st[st.length-1].i>=x.i) st.pop();
+    var nd={t:x.t,k:[]}; st[st.length-1].n.k.push(nd); st.push({n:nd,i:x.i});
+  });
+  while(root.k.length===1) root=root.k[0];
+  if(!root.k.length) return null;
+  (function init(n,d){ n.o=d<=1; n.k.forEach(function(c){ init(c,d+1); }); })(root,0);
+  return root;
+}
+function cmWrap(t){
+  var w=t.split(/\s+/), out=[], cur='';
+  w.forEach(function(x){ if(cur&&(cur+' '+x).length>19){ out.push(cur); cur=x; } else cur=cur?cur+' '+x:x; });
+  if(cur) out.push(cur);
+  if(out.length>4){ out=out.slice(0,4); out[3]=out[3].slice(0,17)+'\u2026'; }
+  return out;
+}
+function cmDraw(){
+  var box=$('cmMapBox'); if(!cmTree){ box.innerHTML=''; return; }
+  var W=150, GX=40, LH=16, PY=8, GAP=10, nodes=[], maxD=0;
+  function lay(n,d,y0,c){
+    n.id=nodes.length; nodes.push(n); n.d=d; n.c=c; if(d>maxD) maxD=d;
+    n.l=cmWrap(n.t); n.h=n.l.length*LH+2*PY;
+    if(n.k.length&&n.o){
+      var y=y0; n.k.forEach(function(x,j){ y=lay(x,d+1,y,d===0?j:c); });
+      n.cy=(n.k[0].cy+n.k[n.k.length-1].cy)/2; return Math.max(y,y0+n.h+GAP);
+    }
+    n.cy=y0+n.h/2; return y0+n.h+GAP;
+  }
+  var H=lay(cmTree,0,6,0), TW=(maxD+1)*W+maxD*GX+24;
+  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function hue(c){ return [210,150,28,280,350,180,48][c%7]; }
+  var e='', g='';
+  nodes.forEach(function(n){
+    var x=n.d*(W+GX)+6, y=n.cy-n.h/2, h=hue(n.c);
+    if(n.k.length&&n.o) n.k.forEach(function(c){
+      var x2=c.d*(W+GX)+6, a=x+W, b=c.cy; e+='<path d="M'+a+' '+n.cy+' C'+(a+GX/2)+' '+n.cy+' '+(x2-GX/2)+' '+b+' '+x2+' '+b+'" fill="none" stroke="hsl('+hue(c.c)+',55%,55%)" stroke-width="2" opacity=".8"/>';
+    });
+    var root=n.d===0, fill=root?'hsl(222,55%,42%)':'hsla('+h+',60%,50%,.16)', stroke=root?'hsl(222,55%,42%)':'hsl('+h+',60%,50%)';
+    g+='<g data-n="'+n.id+'" style="cursor:'+(n.k.length?'pointer':'default')+'"><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+n.h+'" rx="10" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(n.d===1?2:1.2)+'"/>';
+    n.l.forEach(function(s2,j){ g+='<text x="'+(x+W/2)+'" y="'+(y+PY+LH*j+12)+'" text-anchor="middle" font-size="13"'+(root||n.d===1?' font-weight="600"':'')+' fill="'+(root?'#fff':'currentColor')+'">'+esc(s2)+'</text>'; });
+    if(n.k.length) g+='<circle cx="'+(x+W)+'" cy="'+n.cy+'" r="9" fill="'+stroke+'"/><text x="'+(x+W)+'" y="'+(n.cy+4.5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+(n.o?'\u2212':'+')+'</text>';
+    g+='</g>';
+  });
+  var sx=box.scrollLeft, sy=box.scrollTop;
+  box.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+TW+' '+H+'" width="'+Math.round(TW*cmZoom)+'" height="'+Math.round(H*cmZoom)+'" style="display:block;color:inherit;font-family:inherit" role="img" aria-label="Mind map of the chapter">'+e+g+'</svg>';
+  box.scrollLeft=sx; box.scrollTop=sy; box._nodes=nodes;
+}
+function cmSetAll(o){ (function f(n,d){ if(n.k.length) n.o=o?true:(d===0); n.k.forEach(function(c){ f(c,d+1); }); })(cmTree,0); }
+$('cmMapBox').addEventListener('click',function(ev){
+  var g=ev.target.closest?ev.target.closest('g[data-n]'):null; if(!g||!this._nodes) return;
+  var n=this._nodes[Number(g.getAttribute('data-n'))]; if(n&&n.k.length){ n.o=!n.o; cmDraw(); }
+});
+$('cmExp').addEventListener('click',function(){ if(cmTree){ cmSetAll(true); cmDraw(); } });
+$('cmCol').addEventListener('click',function(){ if(cmTree){ cmSetAll(false); cmDraw(); } });
+$('cmZm').addEventListener('click',function(){ cmZoom=Math.max(0.4,cmZoom-0.15); cmDraw(); });
+$('cmZp').addEventListener('click',function(){ cmZoom=Math.min(2,cmZoom+0.15); cmDraw(); });
+$('cmTgl').addEventListener('click',function(){ cmTxt=!cmTxt; cmView(); });
 function cmView(){
   if(!cmCtx) return;
   var e=cmGet(cmCtx.cid), v=$('cmView');
-  if(e){ v.textContent=e.t; v.style.display=''; }
+  cmTree=e?cmParse(e.t,cmCtx.cn):null;
+  var map=!!(e&&cmTree&&!cmTxt);
+  if(e){ v.textContent=e.t; v.style.display=map?'none':''; }
   else { v.textContent=''; v.style.display='none'; }
+  $('cmMapBox').style.display=map?'':'none';
+  $('cmCtl').style.display=e?'':'none';
+  ['cmExp','cmCol','cmZm','cmZp'].forEach(function(i){ $(i).style.display=map?'':'none'; });
+  $('cmTgl').style.display=(e&&cmTree)?'':'none'; $('cmTgl').textContent=cmTxt?'Map':'Text';
+  if(map) cmDraw();
   $('cmCopyMap').style.display=e?'':'none'; $('cmDel').style.display=e?'':'none';
   $('cmTitle').textContent=e?'Chapter map (saved)':'Chapter map';
 }
 function cmOpen(sid,cid){
   var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
-  cmCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name};
+  cmCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name}; cmTxt=false;
   $('cmSub').textContent=f.ch.name+' (subject: '+f.sub.name+')';
   $('cmSrc').value=''; $('cmErr').textContent='';
   $('cmPgNote').textContent=cmPageInfo(sid,cid).note;
@@ -5839,10 +5972,10 @@ var MS_MAX=30000, msCtx=null;
 function msMap(){ try{ var o=JSON.parse(sget('mcq_msyl')||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
 function msGet(cid){ var e=msMap()[cid]; return (e&&typeof e.t==='string'&&e.t)?e:null; }
 function msPut(cid,t){ var m=msMap(); if(t) m[cid]={t:t,d:Date.now()}; else delete m[cid]; return sset('mcq_msyl',JSON.stringify(m)); }
-function msDrop(cid){ var m=msMap(); if(m[cid]){ delete m[cid]; sset('mcq_msyl',JSON.stringify(m)); } }
+function msDrop(cid){ var m=msMap(); if(m[cid]){ delete m[cid]; sset('mcq_msyl',JSON.stringify(m)); } try{ var a=JSON.parse(sget('mcq_msdone')||'{}'); if(a&&a[cid]){ delete a[cid]; sset('mcq_msdone',JSON.stringify(a)); } }catch(e){} }
 function msText(sn,cn,pageLine){
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
-  'I am a first-year MBBS student reading this chapter for the FIRST time. I have a weak rote memory and I want to pass my exams comfortably while really understanding the important ideas. Cut this chapter into a MICRO-SYLLABUS (small topics I can finish one at a time) and give me a STUDY ORDER. It is a plan, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
+  'I am an MBBS student reading this chapter for the FIRST time. I have a weak rote memory and I want to be the best I can be in medicine by really understanding the important ideas. Cut this chapter into a MICRO-SYLLABUS (small topics I can finish one at a time) and give me a STUDY ORDER. It is a plan, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
   pageLine+
   'Priority meaning:\n'+
   '- A+ = a foundation that many later topics depend on.\n'+
@@ -5854,8 +5987,8 @@ function msText(sn,cn,pageLine){
   'MICRO-SYLLABUS: '+cn+'\n\n'+
   '1. MICRO-TOPICS\n'+
   'Cut the whole chapter into 8 to 25 micro-topics in book order. Each micro-topic is ONE idea that I can study in 10 to 30 minutes and then be tested on. One line for each, in this format:\n'+
-  'M<number>. <micro-topic name> | pages <from>-<to> | <A+, A, B or C> | <UNDERSTAND, MEMORIZE, UNDERSTAND + MEMORIZE or RECOGNIZE> | <minutes> min | After this I can: <one short thing I should be able to say or do>\n'+
-  'Use the page numbers shown in the PDF viewer. If you cannot be sure of a page, write pages ? and never invent one. Do not split one idea into many tiny topics and do not merge unrelated ideas.\n\n'+
+  'M<number>. <micro-topic name> | book pages <from>-<to> | <A+, A, B or C> | <UNDERSTAND, MEMORIZE, UNDERSTAND + MEMORIZE or RECOGNIZE> | <minutes> min | After this I can: <one short thing I should be able to say or do>\n'+
+  'For book pages, use the page numbers PRINTED on the pages (in the header or footer), not the position of the page in the PDF viewer. If a page has no printed number or you cannot be sure of it, write book pages ? and never invent one. Do not split one idea into many tiny topics and do not merge unrelated ideas.\n\n'+
   '2. STUDY ORDER\n'+
   'Group the micro-topics into sessions of about 45 to 60 minutes, in the best order for a first-time learner (foundations first, not necessarily the book order). Format:\n'+
   'Session <number> (<total minutes> min): M<a>, M<b>, M<c> | why this comes here\n'+
@@ -5864,17 +5997,112 @@ function msText(sn,cn,pageLine){
   'The micro-topics I can safely skim or leave for the last revision, one short line each with the reason. Write None if there are none.\n\n'+
   'Rules: The PDF is the main source. Do not add facts from outside the PDF unless you label them \"Outside the PDF:\". If the book looks outdated or doubtful, add a line starting with \"Check:\" and do not fix it silently. Every micro-topic must appear in exactly one session. Keep the whole answer short enough to read in about 3 minutes.';
 }
+/* ===== v139d: visual Micro-syllabus (study plan with tick boxes) ===== */
+var msPlan=null, msTxt=false;
+function msDoneAll(){ try{ var o=JSON.parse(sget('mcq_msdone')||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function msDoneGet(cid){ var d=msDoneAll()[cid]; return (d&&typeof d==='object')?d:{}; }
+function msDoneSet(cid,id,on){ var a=msDoneAll(), d=a[cid]||{}; if(on) d[id]=1; else delete d[id]; if(Object.keys(d).length) a[cid]=d; else delete a[cid]; return sset('mcq_msdone',JSON.stringify(a)); }
+function msParse(t){
+  var L=String(t||'').replace(/\r/g,'').split('\n'), top=[], ses=[], cur=null, rev='', skip=[], mode=0, inRev=false;
+  L.forEach(function(l){
+    var tr=l.trim(); if(!tr) return;
+    if(/^[3][\.\)]\s*SKIP/i.test(tr)){ mode=3; inRev=false; return; }
+    if(/^[12][\.\)]\s+[A-Z][A-Z \-']{3,}$/.test(tr)){ mode=0; inRev=false; return; }
+    var m=/^M(\d+)\s*[\.\):]\s*(.+)$/i.exec(tr);
+    if(m&&mode!==3){
+      var p=m[2].split('|').map(function(x){ return x.trim(); }), pg=/(\d+)\s*[-\u2013]\s*(\d+)/.exec(p[1]||'')||/(\d+)/.exec(p[1]||'');
+      var mn=/(\d+)/.exec(p[4]||''), pr=/A\+|[ABC]/i.exec(p[2]||'');
+      top.push({id:'M'+m[1],bk:/book\s*pages?/i.test(p[1]||''),n:p[0],f:pg?Number(pg[1]):0,to:(pg&&pg[2])?Number(pg[2]):0,p:pr?pr[0].toUpperCase():'',md:(p[3]||'').toLowerCase(),min:mn?Number(mn[1]):0,a:(p[5]||'').replace(/^After this I can:?\s*/i,'')});
+      return;
+    }
+    var s2=/^Session\s*(\d+)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/i.exec(tr);
+    if(s2){ var pt=s2[3].split('|'); cur={no:s2[1],tm:s2[2]||'',ids:(pt[0].match(/M\d+/gi)||[]).map(function(x){ return x.toUpperCase(); }),why:(pt[1]||'').trim(),qc:''}; ses.push(cur); inRev=false; return; }
+    var q=/^Quick check\s*:\s*(.*)$/i.exec(tr);
+    if(q&&cur){ cur.qc=q[1]; return; }
+    var r=/^Revision\s*:?\s*(.*)$/i.exec(tr);
+    if(r&&mode!==3){ rev=r[1]; inRev=true; return; }
+    if(inRev&&mode!==3){ rev+=' '+tr; return; }
+    if(mode===3&&!/^none\.?$/i.test(tr)) skip.push(tr.replace(/^[-\u2022*]\s*/,''));
+  });
+  if(!top.length) return null;
+  var by={}; top.forEach(function(x){ by[x.id]=x; });
+  var used={}; ses.forEach(function(x){ x.ids=x.ids.filter(function(i){ return by[i]&&!used[i]&&(used[i]=1); }); });
+  var rest=top.filter(function(x){ return !used[x.id]; });
+  if(rest.length) ses.push({no:'',tm:'',ids:rest.map(function(x){ return x.id; }),why:'Not placed in a session',qc:''});
+  return {top:top,by:by,ses:ses.filter(function(x){ return x.ids.length; }),rev:rev,skip:skip};
+}
+function msEsc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* v140: a printed (book) page becomes a PDF page with the subject offset. Old saved plans (viewer pages) are used as they are. */
+function msPdfPg(x){
+  if(!x.bk) return x.f;
+  var t=bkTable(), ce=t['ch:'+msCtx.cid];
+  if(chOwn(ce)) return 1;
+  return bkQPage(t,msCtx.sid,x.f)||x.f;
+}
+function msOffNote(){
+  if(!msPlan||!msCtx) return '';
+  var t=bkTable(), se=t['sub:'+msCtx.sid], any=msPlan.top.some(function(x){ return x.bk&&x.f; });
+  if(!any||chOwn(t['ch:'+msCtx.cid])||(se&&typeof se.o==='number')) return '';
+  return '<div style="font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;margin-bottom:10px">These are printed book pages. To open the right page, set the Page offset in the PDF window of this subject (PDF button on the subject row). Until then the buttons open the same number as the PDF viewer page.</div>';
+}
+function msDraw(){
+  var box=$('msBox'); if(!msPlan||!msCtx){ box.innerHTML=''; return; }
+  var dn=msDoneGet(msCtx.cid), tot=msPlan.top.length, ok=0, left=0, H={'A+':350,'A':28,'B':210,'C':150};
+  msPlan.top.forEach(function(x){ if(dn[x.id]) ok++; else left+=x.min; });
+  var h='<div style="font-size:14px;font-weight:600">'+ok+' of '+tot+' topics done'+(left?' \u00b7 about '+left+' min left':'')+'</div><div style="height:8px;border-radius:6px;background:var(--line);margin:6px 0 10px;overflow:hidden"><div style="height:100%;width:'+Math.round(ok/tot*100)+'%;background:hsl(150,55%,42%)"></div></div>'+msOffNote();
+  msPlan.ses.forEach(function(se){
+    var all=se.ids.every(function(i){ return dn[i]; });
+    h+='<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px'+(all?';opacity:.65':'')+'"><div style="font-weight:700;font-size:14px">'+(se.no?('Session '+se.no+(se.tm?' \u00b7 '+msEsc(se.tm):'')):'Other topics')+(all?' \u2713':'')+'</div>'+(se.why?'<div style="font-size:12.5px;opacity:.75;margin-bottom:4px">'+msEsc(se.why)+'</div>':'');
+    se.ids.forEach(function(i){
+      var x=msPlan.by[i], d=!!dn[i], hu=H[x.p]!=null?H[x.p]:210;
+      h+='<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><button type="button" data-t="'+i+'" role="checkbox" aria-checked="'+d+'" aria-label="Done: '+msEsc(x.n)+'" style="flex:none;width:26px;height:26px;border-radius:7px;border:2px solid hsl('+hu+',60%,50%);background:'+(d?'hsl('+hu+',60%,50%)':'transparent')+';color:#fff;font-size:16px;line-height:1;padding:0">'+(d?'\u2713':'')+'</button><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600'+(d?';text-decoration:line-through;opacity:.6':'')+'">'+msEsc(x.n)+'</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;font-size:11.5px">'+
+      (x.p?'<span style="padding:1px 7px;border-radius:9px;background:hsla('+hu+',60%,50%,.2);border:1px solid hsl('+hu+',60%,50%);font-weight:700">'+msEsc(x.p)+'</span>':'')+(x.md?'<span style="padding:1px 7px;border-radius:9px;border:1px solid var(--line)">'+msEsc(x.md)+'</span>':'')+(x.min?'<span style="padding:1px 7px;border-radius:9px;border:1px solid var(--line)">'+x.min+' min</span>':'')+
+      (x.f?'<button type="button" data-pg="'+msPdfPg(x)+'" class="btn ghost sm" style="padding:0 8px;min-height:22px;font-size:11.5px">'+(x.bk?'book p.':'p.')+x.f+(x.to&&x.to!==x.f?'\u2013'+x.to:'')+' \u00b7 Open PDF</button>':'')+'</div>'+(x.a?'<div style="font-size:12.5px;opacity:.85;margin-top:3px">After this I can: '+msEsc(x.a)+'</div>':'')+'</div></div>';
+    });
+    if(se.qc) h+='<div style="font-size:12.5px;font-style:italic;border-top:1px solid var(--line);padding-top:6px">Quick check: '+msEsc(se.qc)+'</div>';
+    h+='</div>';
+  });
+  if(msPlan.rev) h+='<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px"><div style="font-weight:700;font-size:14px">Revision</div><div style="font-size:13px">'+msEsc(msPlan.rev)+'</div></div>';
+  if(msPlan.skip.length) h+='<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px"><div style="font-weight:700;font-size:14px">Skim or skip</div>'+msPlan.skip.map(function(x){ return '<div style="font-size:13px;margin-top:3px">\u2022 '+msEsc(x)+'</div>'; }).join('')+'</div>';
+  var sy=box.scrollTop; box.innerHTML=h; box.scrollTop=sy;
+}
+function msGoPdf(page){
+  if(!msCtx) return; var t=bkTable(), bk=chBookOf(t,msCtx.sid,msCtx.cid);
+  if(!bk){ $('msErr').textContent='This chapter has no PDF yet. Choose one with More > Change PDF or page.'; return; }
+  $('msErr').textContent='';
+  var pm=pdfMode(), w=null;
+  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(bk,page); return; }
+  if(pm==='view'){ try{ w=window.open('','_blank'); }catch(x){} }
+  bkGet(bk,function(blob){
+    if(!blob){ if(w) w.close(); $('msErr').textContent='PDF not found, pick it again in More > Change PDF or page.'; return; }
+    if(pm!=='view'){ pdfExternal(pm,bk,blob,page); return; }
+    if(!w){ appAlert('The browser blocked the new tab. Allow pop-ups for this page, then try again.'); return; }
+    w.location.replace(bkUrl(bk,blob)+'#page='+page);
+  });
+}
+$('msBox').addEventListener('click',function(ev){
+  var el=ev.target.closest?ev.target.closest('button'):null; if(!el||!msCtx) return;
+  var pg=el.getAttribute('data-pg'); if(pg){ msGoPdf(Number(pg)); return; }
+  var id=el.getAttribute('data-t'); if(!id) return;
+  msDoneSet(msCtx.cid,id,!msDoneGet(msCtx.cid)[id]); msDraw();
+});
+$('msTgl').addEventListener('click',function(){ msTxt=!msTxt; msShow(); });
 function msShow(){
   if(!msCtx) return;
   var e=msGet(msCtx.cid), v=$('msView');
-  if(e){ v.textContent=e.t; v.style.display=''; }
+  msPlan=e?msParse(e.t):null;
+  var map=!!(e&&msPlan&&!msTxt);
+  if(e){ v.textContent=e.t; v.style.display=map?'none':''; }
   else { v.textContent=''; v.style.display='none'; }
+  $('msBox').style.display=map?'':'none';
+  $('msCtl').style.display=(e&&msPlan)?'':'none'; $('msTgl').textContent=msTxt?'Plan':'Text';
+  if(map) msDraw();
   $('msCopyMap').style.display=e?'':'none'; $('msDel').style.display=e?'':'none';
   $('msTitle').textContent=e?'Micro-syllabus (saved)':'Micro-syllabus';
 }
 function msOpen(sid,cid){
   var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
-  msCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name};
+  msCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name}; msTxt=false;
   $('msSub').textContent=f.ch.name+' (subject: '+f.sub.name+')';
   $('msSrc').value=''; $('msErr').textContent='';
   $('msPgNote').textContent=cmPageInfo(sid,cid).note;
@@ -6654,6 +6882,8 @@ function bkUI(){
   var c=bkChCtx(), t=bkTable(), e;
   if(c){ var cb=chBookOf(t,c.sid,c.cid), ce=t['ch:'+c.cid]; e=(cb&&ce&&ce.p)?{b:cb}:null; }
   else e=t[bkTopic()];
+  try{ $('pgNudge').style.display=(c&&bkQCur()&&!chOwn(t['ch:'+c.cid]))?'flex':'none'; }catch(x){}
+  try{ var pg=bkQCur(); $('openBook').textContent=(c&&pg&&!chOwn(t['ch:'+c.cid]))?('Open book (p. '+pg+')'):'Open book'; }catch(x){}
 }
 function bkModal(topic,msg){
   bkTopicNow=topic; bkCh=null; bkSubj=null; bkChrome('topic'); bkNoteSet(''); $('bkCutBox').classList.add('hidden');
@@ -6704,6 +6934,8 @@ function bkChrome(kind){
   $('bkPageLbl').style.display=d; $('bkPage').style.display=d;
   $('bkSave').textContent=(kind==='subject')?'Save':'Save & open';
   $('bkSaveOnly').style.display=(kind==='chapter')?'':'none';
+  $('bkView').style.display=(kind==='subject')?'':'none';
+  $('bkOffBox').style.display=(kind==='subject')?'':'none';
 }
 function bkOwnNow(){ return !!(bkSubB&&bkSelB&&bkSelB!==bkSubB); }
 function bkChapterNote(){
@@ -6745,6 +6977,19 @@ function qtBkModal(sid,cid,msg){
   $('bookModal').classList.remove('hidden');
   $('bkPage').focus();
 }
+/* v140: question page. printed page + subject offset = PDF viewer page. Returns 0 when it cannot be used. */
+function bkQPage(t,sid,printed){
+  var se=t['sub:'+sid], off=(se&&typeof se.o==='number')?se.o:0, p=Math.floor(printed)+off;
+  return p>=1?p:0;
+}
+function bkNudge(d){
+  var q=qs[i]; if(!q||!(q.pg>=1)) return;
+  var n=q.pg+d; if(n<1) return;
+  q.pg=n;
+  try{ saveEditsToLibrary(); saveActive(); }catch(e){}
+  try{ bkUI(); }catch(e){}
+}
+function bkQCur(){ var q=qs[i]; return (q&&q.pg>=1)?q.pg:0; }
 /* --- v117: Subject PDF window (the PDF button on the subject row) --- */
 function qtSubModal(sid,msg){
   var sub=null; qtSubs().forEach(function(x){ if(x.id===sid) sub=x; });
@@ -6752,6 +6997,7 @@ function qtSubModal(sid,msg){
   var se=bkTable()['sub:'+sid]||{};
   bkTopicNow=''; bkCh=null; bkSubj=sid; bkChrome('subject'); $('bkCutBox').classList.add('hidden');
   $('bkTopic').textContent='Subject: '+sub.name;
+  $('bkOff').value=(typeof se.o==='number')?se.o:'';
   bkNoteSet('This PDF is the default for all chapters of '+sub.name+'. A chapter keeps using it until you change the PDF of that chapter yourself (More, then Change PDF or page). Each chapter keeps its own page number.');
   $('bkMsg').textContent=msg||'';
   bkNames(function(names){
@@ -6770,6 +7016,9 @@ function qtSubSave(){
   if(!sub) return;
   var t=bkTable(), old=t['sub:'+sid], nS={b:b,p:1};
   if(old&&typeof old.o==='number') nS.o=old.o;
+  var ov=$('bkOff').value.trim();
+  if(ov!==''){ if(!/^-?\d+$/.test(ov)){ $('bkMsg').textContent='The page offset must be a whole number, for example 12.'; return; } nS.o=parseInt(ov,10); }
+  else delete nS.o;
   t['sub:'+sid]=nS;
   var own=0, withPg=0;
   sub.ch.forEach(function(x){ var e=t['ch:'+x.id]; if(!e) return; if(chOwn(e)) own++; else { e.b=b; if(e.p) withPg++; } });
@@ -6818,9 +7067,11 @@ function bkCutRun(){
     }
   });
 }
-function qtPdf(sid,cid,forceModal){
+function qtPdf(sid,cid,forceModal,qpg){
   var t=bkTable(), ce=t['ch:'+cid], bk=chBookOf(t,sid,cid);
-  if(forceModal||!(bk&&ce&&ce.p)){ qtBkModal(sid,cid,''); return; }
+  var pdfPg=(qpg>=1&&!chOwn(ce))?bkQPage(t,sid,qpg):0;
+  if(forceModal||!(bk&&((ce&&ce.p)||pdfPg))){ qtBkModal(sid,cid,''); return; }
+  ce=ce||{}; if(pdfPg) ce={p:pdfPg};
   try{ qrNote(cid); }catch(e){}
   var pm=pdfMode(), w=null;
   if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(bk,ce.p); return; }
@@ -6832,6 +7083,21 @@ function qtPdf(sid,cid,forceModal){
     w.location.replace(bkUrl(bk,blob)+'#page='+ce.p);
   });
 }
+/* v139: View PDF in the Subject PDF window. Opens the book chosen in the Book list (page 1) the way Settings > Open PDF with says. */
+$('bkView').addEventListener('click',function(){
+  var b=$('bkSel').value;
+  if(!b){ $('bkMsg').textContent='Pick a PDF file first.'; return; }
+  $('bkMsg').textContent='';
+  var pm=pdfMode(), w=null;
+  if(pm==='reader'){ if(window.mcqReader) window.mcqReader.open(b,1); return; }
+  if(pm==='view'){ try{ w=window.open('','_blank'); }catch(x){} }
+  bkGet(b,function(blob){
+    if(!blob){ if(w) w.close(); $('bkMsg').textContent='PDF not found, pick it again.'; return; }
+    if(pm!=='view'){ pdfExternal(pm,b,blob,1); return; }
+    if(!w){ appAlert('The browser blocked the new tab. Allow pop-ups for this page, then press View PDF again.'); return; }
+    w.location.replace(bkUrl(b,blob)+'#page=1');
+  });
+});
 function qtBkSave(openAfter){
   var c=bkCh; if(!c) return;
   var b=$('bkSel').value, pg=parseInt($('bkPage').value,10);
@@ -7267,8 +7533,11 @@ function pvClose(){
   window.addEventListener('resize',function(){ if(pv.open) pvLayout(); });
 })();
 (function(){ var ps=$('pdfOpenSel'); if(!ps) return; ps.value=pdfMode(); ps.addEventListener('change',function(){ sset('mcq_pdfopen',this.value); }); })();
-$('openBook').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(c.sid,c.cid,false); else bkGo(bkTopic()); });
+$('pgMinus').addEventListener('click',function(){ bkNudge(-1); });
+$('pgPlus').addEventListener('click',function(){ bkNudge(1); });
+$('openBook').addEventListener('click',function(){ var c=bkChCtx(); if(c) qtPdf(c.sid,c.cid,false,bkQCur()); else bkGo(bkTopic()); });
 $('qmore').addEventListener('toggle',function(){ if($('qmore').open) bkUI(); });
+(function(){ var r0=render; render=function(){ var x=r0.apply(this,arguments); try{ bkUI(); }catch(e){} return x; }; })();
 $('bkCancel').addEventListener('click',function(){ $('bookModal').classList.add('hidden'); });
 $('bkCut').addEventListener('click',bkCutRun);
 $('bkSel').addEventListener('change',bkSelChanged);
@@ -7559,7 +7828,7 @@ function mkGo(){
   var b=mkBuild(n,c,mkPoolCache||mkPool(c)), items=b.items;
   if(items.length<10){ appAlert('There are not enough questions yet. Add more questions or fresh questions first.'); return; }
   var recs=items.map(function(it){
-    var q=it.q, o={q:q.q,num:q.num,topic:mkLabel(it.sk),opts:q.opts,ans:q.ans,marks:1,check:!!q.check,exp:q.exp||'',why:q.why||{},lv:it.lv};
+    var q=it.q, o={q:q.q,num:q.num,topic:mkLabel(it.sk),opts:q.opts,ans:q.ans,marks:1,check:!!q.check,exp:q.exp||'',why:q.why||{},lv:it.lv,pg:q.pg};
     return o;
   });
   var src=qsToText(recs), nm=mkNextName();
@@ -7718,7 +7987,7 @@ function mkfMsg(sn,cn,n){
   'Question types (use about this mix): 50% Recall (a fact to remember), 30% Understanding (needs a reason or mechanism), 14% Clinical (a short patient case: age, sex, symptoms, findings, then one question), 6% Higher (a multi-step clinical or reasoning question).\n'+
   'Each question has 4 options, A to D, and exactly one correct option. Work out the answer yourself and double-check it. The wrong options are believable. Do not use "all of the above" or "none of the above". Do not give the answer away in the question. Explain only the correct option.\n\n'+
   'Output only the formatted text inside one code block, in exactly this format:\n\n'+
-  '1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=1\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nExplanation: <only the correct option and its reason>\n\n'+
+  '1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=1\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nPage=<page number PRINTED in the header or footer of the page where the answer is found, digits only; leave this line out if not sure>\nExplanation: <only the correct option and its reason>\n\n'+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly "'+cn+'" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
 $('mkfCopy').addEventListener('click',function(){
