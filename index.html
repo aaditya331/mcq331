@@ -1,3 +1,7 @@
+<!-- v139: NEW. Micro-syllabus and study order. The chapter More window has a new button Micro-syllabus (next to Chapter map), built the same way: a window with a ready message for the AI (copy and open, same AI site list), pasted answer saved per chapter (localStorage key mcq_msyl, in Back up everything under settings.msyl, removed when the chapter or subject is deleted), shown, copied and deleted. The message asks for plain text: the chapter cut into small micro-topics (one exam-able idea each, with pages, A+/A/B/C priority, Understand/Memorize/Recognize, minutes, what to be able to do, and the questions it can give) and a study order in sessions (foundations first, quick check after each session, revision after the last). Pages come from the same source as Chapter map (saved chapter pages or the whole PDF tick box). New ids: msModal, msView, msCopy, msSrc, msSave, msDel, msCopyMap, msClose, msAi, msPgNote, msTitle, msSub, msErr. Functions: msMap, msGet, msPut, msDrop, msText, msShow, msOpen, msClose. Not tested on a real phone. -->
+<!-- v138: NEW. Chapter map. The chapter More window has a new button Chapter map. It opens a window with a ready message for the AI (copy and open, same AI site list as Practice). The message asks for plain text: a mind map outline, study order with A+/A/B/C priority and Understand/Memorize/Recognize, must-memorize facts, looks-low-yield items, exam traps, where it comes back later (KP BRIDGE only when real) and safe-to-skim parts. The pasted answer is saved per chapter (localStorage key mcq_cmaps, in Back up everything under settings.cmaps, removed when the chapter or subject is deleted) and can be shown, copied and deleted. Pages in the message come from the saved chapter pages, or the whole PDF if the Practice tick box was set. New ids: cmModal, cmView, cmCopy, cmSrc, cmSave, cmDel, cmCopyMap, cmClose, cmAi, cmPgNote, cmTitle, cmSub, cmErr. Functions: cmMap, cmGet, cmPut, cmDrop, cmText, cmPageInfo, cmView, cmOpen, cmClose. Not tested on a real phone. -->
+<!-- v137: CHANGE (prompt only). The Curiosity messages (Generate curiosity alone, and the Curiosity type inside Practice) now ask for exam-style questions on the core ideas first, ordered easy to harder, with an Explanation of three parts on one line: Direct question (same question in simple English), Simple answer (blunt ELI5, no analogies, correct biology) and Read more. Quiz, parser and saved data are unchanged. Not tested on a real phone. -->
+<!-- v136: NEW. MOCK TEST. "Quiz settings" is now a Mock test card on Home (ids mockPanel, mkStart, mkResume, mkMenu). Start mock test opens a setup window (#mkModal): 100 to 200 questions, time (default 0.9 min per question), question types (Recall, Understanding, Clinical, Higher; default 50/30/20 exam pattern) and freshness (Unseen first / Only unseen / Any). Marking is fixed: +1 right, -0.25 wrong, 0 blank, exam mode (no answers shown). Questions are drawn from ALL library sets by exam subject (MECEE-PG blueprint, editable in More > Subjects and weights; library subjects are matched to exam subjects by name and can be changed). A subject with too few questions gives its share to the others in proportion to their marks; bigger chapters get more questions (weight = chapter size ^ 0.7). Freshness: a question is unseen if it was never answered in any attempt (scan of all attempts plus saved list mcq_seen) or in an earlier mock; questions seen in a mock are all counted as seen. A mock is saved as a hidden generated set (flag sm:'mock', folder Mock tests, qs ~mock) and runs on the normal quiz engine (resume works). On finish the app stores a small record in localStorage mcq_mocks (score, subject and level breakdown); More has Progress (bar graph: scores, subjects, question types), Past mock tests (Result, Delete), Subjects and weights, Add fresh questions (AI message + paste, saved as set Mock reserve N in a chapter, stays unseen) and Practice quiz settings (the old Quiz settings, same ids neg exam mins rangeFrom rangeTo meceePreset, now in window #qsetModal). New optional question line Level=Recall|Understanding|Clinical|Higher (parse, qsToText, DOCX text, Practice AI message); questions without it are classified by words. Backup everything also holds mcq_mocks, mcq_mockcfg, mcq_seen (settings.mock). Code block: "v136: MOCK TEST" before the Back button block. Draw tool untouched. -->
 <!-- v135: NEW. PDF links now survive a restore by NAMES. The backup has a new part bookLinks: for each subject and chapter that has a PDF, the subject name, chapter name, PDF file name and page (no internal ids). Restore puts each link on the subject/chapter with the same name in the app, even when the ids are different (for example after you re-created the subject, or cleared the browser). Old backup files work too: the names are worked out from the books and subjects already inside the file. Then Settings > Resources > PDFs > Link books folder (or Pick book files) copies the PDF files by file name and every chapter opens its PDF. New: bkEntryClean, bkLinksByName, rsLinkKeys. -->
 <!-- v134: FIX. Picking a PDF said "Could not save the book. The browser storage may be full." for ANY failure. Now the app shows the real reason (browser limit reached, storage blocked, or other, with the book size and the space the browser allows). If the browser refuses to keep the book, the book is kept in memory for this session only, so Save, Save and open, Open book and the in-app reader still work until the page is closed or reloaded; then you pick the PDF again. Settings > Resources > PDFs marks such books "this session only". New: bkMem, bkErr, bkWhy, bkPut(name,blob,cb,keepMem); bkGet/bkNames/bkList/bkDel and the reader look in bkMem too. -->
 <!-- v133: NEW. SETTINGS TIDIED. Settings is now a list of collapsed sections like the Android Settings app (only one open at a time): General (Text size, Open PDF with), Ask AI, About me, Quiz, Resources, Backup and storage. Resources holds two collapsed parts: PDFs (My books, Edited books) and Pictures. Both lists have a Select button: tick many items (tap a row; tap a set name to tick the whole set), Select all, then Delete in one go (pictures in one saved step). All ids are unchanged. New: CSS .sgrp .sgi .sgt .sgb .sgsub .selbar .rsel; JS pcMode pcSel bkMode bkSel resBar. -->
@@ -24,7 +28,7 @@
 <!-- v109 changes: FIX. After Download chapter PDF the message to the AI still said Use only pages X to Y. Cause: the app remembered the cut only while the same Practice window stayed open and only when From and To were unchanged; qpOpen made a new qpCtx each time, so the memory was lost. Now a tick box (id qpWholeCb) in the Practice window says The PDF I attach has only the pages of this chapter. It is saved for each chapter (localStorage key mcq_qpwhole, not in the Backup file), it is ticked by itself after a good cut, and the message reads the box (qpWhole is set from the box in the Copy handler). The old qpCtx.cut value is still set but not used. Nothing else changed. v108 changes: POLISH step 2. New app icon on the browser tab (teal rounded square with a white check mark, an SVG inside a link rel icon, no extra file). The tab title now shows the screen: Home is MCQ Practice, Tracker and Timer tabs are Tracker and Timer then MCQ Practice, a running quiz is Practice then the subject name, the results screen is Results then the subject name. New function appTitle in the main script (called at the end of show and from the hub setTab). Nothing else changed. v107 changes: POLISH step 1. All 44 alert and 14 confirm browser pop-ups are replaced by one in-app dialog (id dlgModal, ids dlgMsg dlgOk dlgNo, functions appAlert and appConfirm in a small script before the main script). Same words as before. Delete and Remove buttons are red and the focus starts on Cancel. Esc or a click outside means Cancel. Tab moves between the two buttons. Long functions (replace a set, backup, save quiz without answers) ask first and then run again with the flag askSkip. The Tracker and the Timer frames are not changed. v106 changes: FIX in Download chapter PDF. Locked books (PDF with an owner password, which open without a password) gave the error Expected instance of e, but got instance of undefined. The old PDF tool pdf-lib 1.17.1 cannot read locked PDFs. It is replaced by the fork cantoo pdf-lib 2.11.1 (still kept as text in script id pdfLibSrc, now 617 KB) and the book is opened with the empty password. The error message now tells the step (reading, counting, copying, saving), and a book that needs a real password says so. Nothing else changed. v105 changes: Subject rows in My library: the blue up and down arrows are removed. A small grip (6 dots) sits on the left of the subject name. Press it and move up or down to change the order (the open subject folds while you drag; Escape cancels; the order is saved when you let go). With the keyboard: Tab to the grip, then Up or Down arrow. The grip shows only when there are 2 or more subjects. New: class qtg, qtdrag, qtdragging; functions qtDragRows, qtDragKey, qtDragEnd. The old sup and sdn code stays in qtClick, unused. Nothing else changed. v104 changes: New button Download chapter PDF in the Practice window (ids qpCut, qpCutMsg). It cuts the pages From to To out of the saved subject PDF inside the browser (library pdf-lib 1.17.1 kept as text in script id pdfLibSrc and started only on the first press) and downloads a small PDF. After a cut, Copy message and open AI says the attached PDF has only the chapter pages, if the From and To boxes are unchanged. Nothing else changed. v103 changes: New button Generate curiosity in the chapter More window (first time mode). It opens the Practice window with the title Generate curiosity; Difficulty, Style and Question types are hidden. The message to the AI asks for questions to try before reading the chapter (surprising facts, why puzzles, real life and clinical hooks) and every Explanation ends with Read more and the heading of the chapter part. Same answer format, so the quiz is unchanged. New: button data-a gc, function qpTextFm, qpOpen has a third value fm. Normal Practice is unchanged. v102 changes: New round button at the top right of every screen (icon with 4 corners) that runs the whole app in full screen in the browser. Press it again, or press Esc, to leave. The icon changes while in full screen. It hides itself if the browser does not allow full screen. New ids and classes: fsBtn, fsbtn. Nothing else changed. v101 changes: FIX in the Tracker (now Tracker v10). The button Copy message and open AI in Import syllabus did not copy the message, so nothing could be pasted in DeepSeek. The hidden copy box is now inside the open window. The Tracker frame also has the clipboard-write permission. The Quiz and the Timer are not changed. v100 changes: The Tracker tab, Syllabus part, has an Import syllabus button (same idea as in the Quiz library). Only the Tracker app inside APPS changed (now Tracker v9); the Quiz and the Timer are not changed. v99 changes: Home has a tab row at the top: Quiz, Tracker, Timer. Quiz is the old Home, unchanged. Tracker is your tracker app v8 and Timer is your Study Timer v2, each in its own frame (their code is not changed, so no names clash). The frames start the first time you press the tab and stay alive, so a running timer keeps going when you change tab. The tab row shows only on Home. Storage keys stay separate: tracker_v1, study_timer_v1 and mcq_*. v98 changes: The Practice window fills From page and To page by itself from the saved chapter pages (Import syllabus or Open PDF). From is the saved page of the chapter. To is the page before the next chapter that has a saved page. If there is no later chapter with a page, To stays empty and a note tells the user. The user can still change both boxes. v97 changes: New button Import syllabus (My library panel). The AI reads a syllabus or a contents page and writes a list: Subject lines and Chapter lines with the printed page (Chapter: name | 45). The user pastes the list and the app adds the missing subjects and chapters (nothing is deleted or changed) and saves the PDF page for each chapter as printed page plus offset. One page offset per subject is saved (field o of the key sub:ID in the book table). v96 changes: New question type: key-points card (definition and explain questions). The question has no options. The user thinks and writes on paper, presses Show key points, ticks the points covered, then presses Done. Marks are partial (marks times points ticked divided by all points), no negative marks. A card counts as right only if all points are ticked. Practice window has a new tick box for the card type. The reader, the save text, the edit window and the results note know cards. Draw tool, backup format and MCQ questions are unchanged. v95 changes: Practice window has new choices: Difficulty (Mixed, Easy, Hard, Very hard), Style (Mixed, Facts, Understanding) and Question types (Normal, True or False, Assertion and Reason, NOT or EXCEPT, Clinical case, Match the following). The message to the AI is built from them and always has short quality rules. The quiz, the reader, the draw tool and all saved data are unchanged. The ROADMAP ideas were removed. v94 changes: Comment only, no code change. The ROADMAP line of the status block was restored (it was lost by mistake in v89 to v93) and the decision about IndexedDB is recorded. v93 changes: Cleanup only, no new feature. Removed code that nothing uses: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics and the click handlers for the removed Resume and Retry all missed buttons. v92 changes: In a quiz started from a chapter, Open book and Change book or page use the chapter PDF and page. Chapter More: Move up, Move down, Move to another subject. Subject row: up and down arrows. v91 changes: Chapter More window: the Retry all missed button is removed; new Open PDF button (and Change PDF or page after it is saved). One PDF per subject, one page per chapter. v90 changes: Removed the info line (Practised N times, Last score) from the chapter rows and from the chapter More window subtitle. v89 changes: The Quick test panel is now called My library and is the only library on Home. Quiz settings and Backup / restore moved into it (same ids). The old library panel (set list, Import new document) is hidden by CSS. New button Delete old library sets (only shown while old sets exist) deletes them with their attempts and pictures after one confirm. v88 changes: Removed the Resume button and the In progress text from the library set rows (Start quiz and More stay). Removed the Resume option from the Quick test chapter More window. Continue from Attempts / History (library) or Saved tests (Quick test). v87 changes: Cleaner chapter rows in the Quick test panel. Each chapter row has the name and info line, and only Practice and More (everything else is inside the More window), and only two buttons stay on the row (Practice and More); Resume, Sets, Missed, Rename and Delete are inside the More window. v86 changes: The Practice window now allows 1 to 100 questions (was 1 to 50). v85 changes: Retry all missed for a Quick test chapter. New button Missed (N) on the chapter row. It collects the missed questions of all saved tests of that chapter (newest answer wins), saves them as a NEW saved test named Missed - chapter - date (field mx), copies their pictures, and starts it. The same list again reuses the saved test. Missed tests do not count in the Practised line. v84 changes: Retry all missed for one library set. New button Retry all missed (N) in the set More window (hidden when N is 0). A question counts as missed when its newest saved answer was wrong or skipped (Finish now with Count the N I reached ignores the rest); a later right answer removes it. The quiz starts as a retry round (ir). v83 changes: (1) Choose the AI site from a list (Claude, ChatGPT, Gemini, DeepSeek, Other) in Settings and in the Practice window. One choice is used by Ask AI, Help and Quick test Practice. (2) Practice window has From page and To page, and the AI message says to use only those pages of the PDF. v82 changes: Quick test chapter tools. (1) Info line under each chapter: Practised N times, Last score R / N (P%). (2) Resume button on the chapter row. (3) Sets button: a window with all saved tests of the chapter, each with Resume, Start again and Delete (Delete also removes its attempts and pictures). (4) Settings shows a Quick tests line with the size. (5) Deleting a chapter or subject also deletes its saved tests. Retry rounds are marked with the field ir on finished attempts so they do not count as practice. v81 changes: Practice button on every chapter in the Quick test panel. A window asks how many questions, copies a ready AI message and opens the AI site (same AI site setting as Ask AI), then takes the pasted AI answer and saves it as a quick-test set (qtSetSave) and starts the quiz. The set remembers its subject id and chapter id (fields qs and qc). Edit question and the Retry code of Past results now also work for quick-test sets (the Past results panel on Home is hidden by an old CSS rule). v80 changes: Quick test area on Home (new panel under My library). You can add, rename and delete subjects, and add, rename and delete chapters inside a subject. The list is small, so it is kept in localStorage key mcq_qtsubs. Backup library and Restore include it under qt.subs (old backups still restore). No Practice button yet. v79 changes: Quick test storage foundation (no new screen). Quick-test sets and their attempts are kept in a new IndexedDB database (mcq_qt) with an in-memory mirror, so the 5 MB localStorage box is not used by them. Backup library and Restore include them under the new key qt (old backups still restore). Results screen: topics with the same percent now put the topic with more not-right answers first. v78 was skipped because weakest topic first already existed. v77 changes: Library fixes. (1) The Attempts window shows all attempts in ONE list, newest first (in progress and finished mixed). (2) The Resume button in the library row shows the question number, for example Resume Q12 / 40, when the set has ONE unfinished attempt; when it has MORE than one, Resume opens the Attempts window so the user picks. (3) The Backup / restore line on the Library screen shows Last backup: N days ago (or Never backed up). v76 changes: new Help button beside More on the Quiz screen (tap questions, then one ready message for the AI) and a small About me (3 short lines) in Settings. v75 changes: the big bottom button on the Quiz screen keeps the light outline look in all states (Skip question, Next question, See results, Back to results). v74 changes: Quiz screen polish for laptop. The Skip question button is now an outline button (light) while the question is not answered. Next question, See results and Back to results stay the dark main button. v73 changes: the default AI prompt is now empty. Ask AI sends only the question and options unless the user writes a prompt in Settings. Reset prompt makes it empty. v72 changes: Finish now asks what the result should count when the quiz was not finished: only the questions reached, or all questions (the rest count as skipped). The choice is saved in History. v71 changes: Copy question and Ask AI copy the text only again. The picture copying from v69 and v68 is removed (the user decided pictures are rarely needed and can be copied by hand). v70 changes: Mouse wheel on the top number strip is reversed: wheel up moves the strip right (later numbers), wheel down moves it left. v69 changes: The Copy picture button is removed. Copy question now copies the picture too, and Ask AI puts the picture on the clipboard so Ctrl+V pastes it in the AI chat. v68 changes: Copy picture button in the More menu (one combined picture for Ask AI: question picture on top, option pictures with letters under it) and mouse wheel moves the question number strip left and right. v67 changes: My pictures list in Settings (small picture, set name, question number, size, Remove) and a Pictures line under the storage bar. v66 changes: Rename or folder change moves the pictures of the set; Delete also deletes them (and tells how many). v65 changes: Save as .docx (with pictures) in the library More window, and loading that .docx brings the pictures back. v64 changes: Backup and Restore now include the pictures (question and options). v63 changes: Question picture opens the big view only with the magnifier button (tap on the picture does nothing). v62 changes: Big picture view with zoom (magnifier button on pictures). v61 changes: Draw tool touch fix (a resting palm or a lost touch no longer blocks the finger). v60 changes: Pictures step 2. Picture parts moved into the Edit question window (question and options A to D); pictures inside option cards. v59 changes: Pictures step 1 (Add, Change, Remove picture for a question). v58 changes: Resume quiz after Finish now (result screen and History). v57 changes: Draw tool redesign: small quiet pen button, slim toolbar that hides while drawing, Tools and Done buttons; the drawing layer is above everything so strokes over Skip, arrows, Index, More and Library draw and nothing is pressed (on top of v56) -->
 <!--
 HANDOFF STATUS (the AI updates this block in EVERY build; max 25 lines; it is newer than any handoff text)
-Version: v127 (NEW: chapter More window cleaned: Move up and Move down removed and chapters are dragged by a grip on the left; Open PDF and Change PDF or page joined into one PDF button with Open and Change; Generate curiosity moved into the Practice window as the question type Curiosity; tested by the AI only for script syntax and logic, NOT on a real phone, NOT tested by the user). Older: v126 (NEW: Add question in the quiz More menu (paste one or many questions in the normal text format, it understands them; saved to the set and added to the running quiz); All questions list in the chapter More window (every question of all sets of the chapter, search, open to see options, Practice all). Change book or page button removed from the quiz More menu (still in chapter More: Change PDF or page). Tested by the AI in Chromium, NOT tested by the user). Older: v125 (Quiz start gate: every new quiz asks how many questions, shuffle, negative marking first (defaults: all, no shuffle, no negative marking); subject menu redesigned; Practice for All, Mistaken and Flagged questions of a subject. Includes v124: Library header cleaned: title is Library, count removed, small ··· button opens a menu with Import syllabus and Add subject; hidden until opened. Includes v123: Subject tools: subject menu, subject-wide delete and question lists. Includes v122 separate Save and Save & open for chapter PDFs, and v121 History redesign: named test sets, set management, and individual attempt controls. Includes v120 result screen DOCX export: all set questions or only questions flagged in this attempt; sequential numbering; preserves question/option pictures; existing library exporter unchanged. Tested in Chromium: all/flagged exports, sequential numbering, metadata, image embedding, and disabled zero-flag choice; user real-world testing still needed)
+Version: v136 (NEW: Mock test, see the v136 comment; tested by the AI in Chromium with generated questions, NOT on a real phone, NOT tested by the user). Older: v135 to v128 (see their comments). v127 (NEW: chapter More window cleaned: Move up and Move down removed and chapters are dragged by a grip on the left; Open PDF and Change PDF or page joined into one PDF button with Open and Change; Generate curiosity moved into the Practice window as the question type Curiosity; tested by the AI only for script syntax and logic, NOT on a real phone, NOT tested by the user). Older: v126 (NEW: Add question in the quiz More menu (paste one or many questions in the normal text format, it understands them; saved to the set and added to the running quiz); All questions list in the chapter More window (every question of all sets of the chapter, search, open to see options, Practice all). Change book or page button removed from the quiz More menu (still in chapter More: Change PDF or page). Tested by the AI in Chromium, NOT tested by the user). Older: v125 (Quiz start gate: every new quiz asks how many questions, shuffle, negative marking first (defaults: all, no shuffle, no negative marking); subject menu redesigned; Practice for All, Mistaken and Flagged questions of a subject. Includes v124: Library header cleaned: title is Library, count removed, small ··· button opens a menu with Import syllabus and Add subject; hidden until opened. Includes v123: Subject tools: subject menu, subject-wide delete and question lists. Includes v122 separate Save and Save & open for chapter PDFs, and v121 History redesign: named test sets, set management, and individual attempt controls. Includes v120 result screen DOCX export: all set questions or only questions flagged in this attempt; sequential numbering; preserves question/option pictures; existing library exporter unchanged. Tested in Chromium: all/flagged exports, sequential numbering, metadata, image embedding, and disabled zero-flag choice; user real-world testing still needed)
 Older: v119 (up to 5 pictures for the question and for each option A to E) older: v118 (NEW: Review later and Help swapped, Change book and Ask AI swapped, Ask AI split button with AI list and Google AI Mode default remembered; tested by the AI in Chromium, NOT tested by the user) older: v117 (NEW: subject PDF button on the subject row = default PDF of its chapters; a chapter picking another PDF gets it as its own and page 1; tested by the AI in Chromium, NOT tested by the user) older: v116 (NEW: From, To and Download chapter PDF in the Change PDF or page window, auto filled from the saved chapter pages; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v115 (NEW: one backup place, merge-only restore, Link books folder; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) (then: Library Backup / restore box removed; Link books folder tells you when the page is inside another app) older: v114 (NEW: in-app PDF reader, see the v114 comment; tested by the AI in Chromium only, NOT on a real phone, NOT tested by the user) older: v113 (NEW: Open PDF with setting, see the v113 comment; tested by the AI in Chromium with mocks only, NOT on a real Android phone, NOT tested by the user) older: v112 (NEW: installable app / PWA, see the v112 comment; tested by the AI in Chromium with a local server; NOT tested by the user) older: v111 (NEW, small: MECEE-PG style button in Quiz settings; tested by the AI only for script syntax, NOT run in a browser, NOT tested by the user) older: v110 (NEW, the user said ok: Backup everything and Restore everything in Settings; tested by the AI in Chromium; NOT tested by the user) older: v109 (BUG FIX asked by the user: the message still told the AI to use only the original pages after the user attached the cut PDF; new tick box saved per chapter; tested by the AI in Chromium; NOT tested by the user) older: v108 (the user tested v107: works, said next; polish step 2: tab icon and tab title that shows the screen; tested by the AI in Chromium; NOT tested by the user) older: v107 (the user said ok to the polish plan; step 1: alert and confirm replaced by the in-app dialog; tested by the AI in Chromium; NOT tested by the user) older: v106 (the user sent a screenshot: Download chapter PDF showed Expected instance of e, but got instance of undefined on a real book; the AI reproduced it with locked test books made by qpdf (AES 128, AES 256, RC4 40 and 128); fixed by the fork cantoo pdf-lib 2.11.1 and load with password empty string; tested with all lock types in Node and in the browser; NOT tested by the user) older: v105 (the user did not like the blue up and down arrows on every subject row; asked for a drag button on the left of the subject name; plan approved with ok; pointer events on the grip, order saved with qtSubsSave; NOT tested by the user) older: v104 (the user said the book PDFs are above 100 MB and DeepSeek takes only 100 MB, so we cut the chapter pages inside the app; plan approved with ok; functions qpCutRun, qpCutMsg, pdfLibLoad, qpSafeName; flag qpWhole in qpPageLine; the cut is remembered as qpCtx.cut; NOT tested by the AI with a real 100 MB book, NOT tested by the user) older: v103 (the user asked: first time mode to make curiosity before reading a chapter; put it in the chapter More window as Generate curiosity, NOT as a tick box in Practice; built; NOT tested by the user) older: v102 (the user asked: a button to run the app in full screen; button #fsBtn fixed at top right, small script at the end of the file; NOT tested by the user) older: v101 (the user said Import syllabus in the Tracker did not paste in DeepSeek; cause: the hidden copy box was outside the modal dialog, so the copy failed; fixed in Tracker v10 and the frame got clipboard-write; tested by the AI with the real clipboard; NOT tested by the user) older: v100 (the user asked for it: INSIDE the Tracker Syllabus there must be an Import syllabus option like the library). Only the Tracker app text in APPS was rebuilt (base64 decoded, edited, encoded again; now Tracker v9). New in Tracker v9: button Import syllabus next to Paste my list (data-act isyl; functions isylText, isylParse, isylSend, isylDlg). Format: Subject: name then Chapter: name | teaching hours. A chapter with no hours gets 1 hour. The Add to box picks the year and a Year line wins. AI site choice shares localStorage key mcq_ai with the Quiz library. Not tested by the user yet. v99 (approved: the user said ok to the plan): HUB TABS. New nav #hubBar with buttons data-hub quiz, tracker, timer; frames are made by function frame inside a new script at the end of the file (variable APPS holds the two apps as base64 text, decoded to srcdoc). Container #hubApps. Body class hubapp hides main while Tracker or Timer is open. show() has one new line that calls hubSync(id): the tab row shows only when the screen is Home (setup), and any other screen resets the tab to Quiz. Frames have allow fullscreen and screen-wake-lock for the Timer F key. NOT tested by the AI: F full screen and screen awake inside the frame on a real laptop; whether the tracker data from the old file shows here (browser storage may be new for this file path, so press Backup in the tracker first); the user did not answer if the tab row should also show during a quiz, so it shows only on Home. The 2 old files stay unchanged and separate. Updating the apps later: the base64 text in APPS must be rebuilt from the new files. v98 (approved: the user said ok to idea 1): AUTO PAGE RANGE IN PRACTICE. Function qpPgFill(sid,cid), called at the end of qpOpen. It reads the book table key ch:ID (viewer page, already printed page plus offset) and the keys of the later chapters of the same subject in list order; the nearest later chapter with a bigger page gives To = that page minus 1. Note line #qpPgNote under the pages hint tells what was filled (empty when nothing is saved). The boxes #qpFrom and #qpTo are still free to edit and qpPages checks them as before. Nothing else changed. Ideas offered after v97 and NOT chosen: Paste and start button, Practice my weak topics, Practice a whole subject. v97 (approved: the user said do whatever you like, the vision is automation of subjects and syllabus): IMPORT SYLLABUS. Button #qtImpSyl in the My library header, window #isModal (select #isAi, button #isCopy, number box #isOff, textarea #isSrc, error #isErr, buttons #isGo and #isCancel). Functions isText (the AI message), isParse, isImport, isOpen, isClose. List format: Subject: name, then Chapter: name | printed page, optional Offset: N line inside a subject. Existing subjects and chapters are matched by name (not case sensitive) and are never changed or deleted; an existing chapter that has no page yet gets one. Page saved = printed page + offset, as key ch:ID {b,p} in the book table (b is empty until a PDF is picked; the Open PDF window then shows the saved page). The offset is saved as field o in key sub:ID (this entry can have an empty b). Offset order of use: Offset line in the list, then the box #isOff, then the saved offset, then 0. Small changes elsewhere: qtBkSave and qtMoveChapter keep the field o, Restore copies o, aiSelSync also fills #isAi, Escape closes #isModal. The AI does not know the PDF viewer pages, so the user must check 2 or 3 chapters with Open PDF. NOT tested by the AI: a real AI answer. v96. (1) KEY-POINTS CARD. In the text format a card is: number and question line, the line Type=short, 3 to 6 lines Point: text, then Marks, Topic, Explanation (the model answer). Reader: q.card=true and q.pts=[...]; a question with 2 or more Point lines is a card even without Type=short; a question with fewer than 2 points is counted as bad. A new numbered line starts a new question when the current one is a card or has Point lines. qsToText writes Type=short and Point lines. (2) Quiz: render() calls cardStart(q) (button #cardShow), cardReveal(q) (tick boxes in #cpts, button #cardDone, model answer in #ex with the heading Model answer), cardDone(), paintCard() (also used by paint() for review and resume). results[i]={s:right or wrong, t, k:"C", f:fraction, p:[ticks]}. right only if all points ticked; marksEarned += marks*f; no negative marks. (3) Results and Practice start treat cards as having an answer key (hasAny, noAns). (4) Edit window: for a card the Correct answer select is hidden, no option rows; key points cannot be edited; changing Marks changes marksEarned by (new-old)*f. (5) Practice window: tick box value cd in #qpTypes; QP_TYPES has cd; qpText has a card-only form and a mixed form (without cd the message is identical to v95). In Exam mode a card still shows its key points at once. Print shows only the question text of a card. v95: Practice window selects #qpDiff, #qpStyle and tick boxes nm, tf, ar, ne, cc, mt; data QP_DIFF, QP_STYLE, QP_TYPES; qpText(sn,cn,n,pf,pt,o); choices stay until the page is reloaded. The reader already accepts 2 to 5 options and many-line questions, so True or False, Assertion and Reason, NOT or EXCEPT, Clinical case and Match use the normal quiz. Comment only: ROADMAP line restored and updated, no code change. v93 (cleanup, approved with do all ideas): removed only code with ZERO references: hasActiveSess, activeCount, qtInfoText, qtResumeChapter, qtMissedStart, qmCopyPics, and the data-a=rz and data-a=ms handlers in qtClick. NOT removed on purpose, because it is still wired to the quiz, history and backup code: the hidden old library panel code (renderLib, import window, old More and Attempts windows, rename window), qtMissedFrom and the other missed helpers. Removing those blind could break the quiz; do it only with a full test list from the user. v92 (approved: do all ideas): (1) In a quiz started from a Quick test chapter (found by bkChCtx: libSource name and folder match a qtSets item with qs and qc), the Open book button and Change book or page use qtPdf, so they open the chapter PDF at the chapter page. Other quizzes keep the old topic behaviour. (2) Chapter More window: Move up (cup), Move down (cdn), Move to another subject (mv, picker qcMovePick, action mt, function qtMoveChapter). Moving changes only qs of the saved tests (their key and attempts stay); the page entry is cleared if the new subject has another PDF; if the new subject has no PDF it adopts the chapter PDF. (3) Subject row has up (sup) and down (sdn) arrow buttons. The next version v93 is the code cleanup. v91 (approved by the user): (1) Retry all missed is removed from the chapter More window (the code qtMissedStart stays, unused). (2) New buttons in that window: Open PDF (data-a=pf) and Change PDF or page (data-a=pc, only after saved). Design chosen by the user: ONE PDF per SUBJECT and ONE PAGE per CHAPTER. Data in the book table (localStorage mcq_books, also in Backup under books): key sub:SUBJECTID gives {b:file,p:1}; key ch:CHAPTERID gives {b:file,p:page}. The subject entry is the source of truth for the file. The same window #bookModal is reused (variable bkCh is set in this mode, null in the quiz mode; bkSave calls qtBkSave when bkCh is set). Functions qtBkModal, qtPdf, qtBkSave, qtBkDrop (deleting a chapter or subject removes its keys). Changing the PDF in one chapter changes it for the whole subject. Not tested by the AI: page jump in a real PDF viewer. v90 (the user asked): the info line Practised N times, Last score is removed from the chapter rows and from the subtitle of the chapter More window. The function qtInfoText stays in the code, unused. Nothing else changed. v89 (the user chose option C: delete the old library): (1) Home has ONE panel, My library (this is the old Quick test panel, subjects and chapters). (2) Quiz settings (#sdet) and Backup / restore moved into it, same ids, and the message line #lmsg moved too. (3) The old library panel #libPanel is hidden by CSS (#libPanel{display:none}); its code stays, unused, so no old function breaks. (4) New button #oldDel (row #oldRow, text #oldInfo) Delete old library sets: shown only while mcq_lib has sets without the QT mark; one confirm; then it removes the sets, their attempts (session map) and their pictures. Functions oldSets, oldUi (called from renderLib), oldDelete. The Import new document button is hidden with the old panel. Nothing else changed. v88 (approved by the user, because History already lets you continue): (1) the Resume button AND the In progress text are removed from the library set rows; a row has only Start quiz and More. (2) The Quick test chapter More window has no Resume option now (the Saved tests window still has Resume for each test). The functions qtResumeLabel and qtResumeChapter and the data-a=rz handler stay in the code, unused. Nothing else changed. v87 (the user said the chapter rows look unprofessional and cluttered; the AI showed before and after pictures): Quick test chapter rows are now small cards (class qch). Each row shows the name with the info line on the left, and only two buttons on the right: Practice and More (data-a=cm; the user asked for exactly this). More opens the window #qcModal (#qcTitle, #qcSub, #qcActs built by qcOpen, #qcClose) with: Saved tests (N), Retry all missed (N), Rename, Delete. These buttons carry data-a and call qtClick, so all confirms and deletes work as before. Functions qcOpen, qcClose. The old qtc classes stay for the add and rename edit rows and the Add chapter row. Nothing else changed. v86: the Practice window allows 1 to 100 questions (input #qpN max and the check in qpNum). Nothing else changed. v85 (approved): Retry all missed for a QUICK TEST chapter. Button data-a=ms, text Missed (N), on the chapter row (shown only when N is above 0). qtMissedFrom(rows) goes through all finished attempts of all saved tests of the chapter, oldest first, by question text (qKey); the newest answer wins (same rule as v84, including the Finish now rule). qtMissedStart makes a NEW saved test: name Missed - chapter - date, set fields mx:1 and mk:signature (the list of question keys), qs and qc as the chapter. qsToText writes the questions, so the numbers start again at 1. qmCopyPics copies the pictures (all five slots, keys sessKey of the new set, number, slot) to the new set before the quiz starts. If a saved missed test of the chapter has the same list (mk), it is started again and no new test is made. The questions are in reading order: the oldest saved test first, then the question order inside it. Missed tests do not count in the Practised and Last score line (the Sets window still shows their own numbers and the tag Missed questions). A right answer in a missed test removes the question from the list for the whole chapter.
 v84: library set button #lmMissed (Retry all missed (N)); functions qKey, missedState, missedFrom, missedCount, retryAllMissed. Finish now: Count the N I reached ignores the rest; Count all counts the rest as missed. Unfinished attempts are ignored. Edited question text counts as new. v83: AI list (#aiSel, #qpAi; AI_SITES, aiSiteKey, aiSitePick, aiSelFill, aiSelSync); Practice has #qpFrom and #qpTo (qpPages, qpPageLine). Tested by the user: works.
 v82: chapter info line, Resume and Sets buttons per chapter, Sets window #qsModal, Settings line stQt. Retry rounds are marked ir on finished attempts. Deleting a chapter or subject also deletes its saved tests, attempts and pictures. KNOWN GAP, not fixed: Restore into a browser that already has a subject of the same name but another id leaves restored tests unattached (hidden). Sets whose chapter was deleted in v80 or v81 stay hidden.
@@ -808,6 +812,97 @@ body.hubapp main{display:none}
 .dprev{flex:none;width:20px;height:20px;display:flex;align-items:center;justify-content:center}
 .dprev i{display:block;border-radius:50%}
 .dfab:focus-visible,.dbtn:focus-visible,.dsw:focus-visible,.dthick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* ===== v136: Mock test ===== */
+.mkcard .mk-lead{margin:0 0 14px;color:var(--mute);font-size:1rem;line-height:1.5}
+.mkcard .mk-stat{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card-2)}
+.mkcard .mk-stat b{font-size:1.375rem;letter-spacing:-.02em;font-weight:700}
+.mkcard .mk-stat span{color:var(--mute);font-size:.9375rem}
+.mkcard .mk-stat.empty{display:block;color:var(--mute);font-size:.9375rem}
+.mkcard .row{margin-top:14px}
+.mkcard .row .btn{flex:1 1 auto}
+#mkModal .mbox,#mkProgModal .mbox,#mkHistModal .mbox,#mkSubjModal .mbox,#mkFreshModal .mbox{max-width:640px}
+.mk-sec{margin:18px 0 8px;font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.mk-seg{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
+.mk-seg button{font:inherit;font-size:.9375rem;font-weight:600;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-2)}
+.mk-seg button:hover{background:var(--line-soft)}
+.mk-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#mkModal .qg-row select,#qsetModal .qg-row select{max-width:62%;font:inherit;font-size:.9375rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.mk-num{width:84px;font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:right}
+.mk-rule{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.mk-rule span{padding:6px 12px;border-radius:999px;font-size:.875rem;font-weight:600;border:1px solid var(--line-soft);background:var(--card-2);color:var(--ink-2)}
+.mk-rule .ok{color:var(--ok)}.mk-rule .bad{color:var(--bad)}
+.mk-sum{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:.9375rem;line-height:1.5}
+.mk-warn{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--bad-bg);color:var(--bad);font-size:.9375rem;line-height:1.5}
+.mk-warn:empty{display:none}
+.mk-plan{margin-top:6px;border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;background:var(--card-2)}
+.mk-pr{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr auto;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--line-soft);font-size:.9375rem}
+.mk-pr:first-child{border-top:0}
+.mk-pr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-pr .tr{position:relative;height:8px;border-radius:4px;background:var(--line-soft)}
+.mk-pr .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
+.mk-pr .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-2);opacity:.55;text-decoration:none}
+.mk-pr .ct{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mk-pr .ct small{display:block;color:var(--mute);font-size:.75rem;line-height:1.1}
+.mk-pr .ct small.up{color:var(--ok)}.mk-pr .ct small.dn{color:var(--bad)}
+.mk-grp{padding:8px 14px 6px;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--card);border-top:1px solid var(--line-soft)}
+.mk-grp:first-child{border-top:0}
+.mk-tabs{display:flex;gap:6px;margin:6px 0 14px;padding:4px;border-radius:14px;background:var(--card-2);border:1px solid var(--line-soft)}
+.mk-tabs button{flex:1;font:inherit;font-size:.9375rem;font-weight:600;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--mute)}
+.mk-tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--sh-1)}
+.mk-chart{position:relative;border:1px solid var(--line-soft);border-radius:16px;background:var(--card-2);padding:14px 12px 10px}
+.mk-scroll{overflow-x:auto;padding-top:22px}
+.mk-bars{position:relative;display:flex;align-items:flex-end;gap:8px;height:210px;min-width:100%;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--line-soft) calc(25% - 1px),var(--line-soft) 25%)}
+.mk-bar{position:relative;flex:1 0 44px;max-width:72px;height:100%;display:flex;align-items:flex-end;justify-content:center;border:0;background:transparent;padding:0}
+.mk-bar i{display:block;width:70%;min-height:3px;border-radius:8px 8px 3px 3px;background:var(--accent);opacity:.55;transition:opacity .12s,transform .12s}
+.mk-bar:hover i,.mk-bar[aria-pressed="true"] i{opacity:1}
+.mk-bar .v{position:absolute;left:0;right:0;text-align:center;font-size:.75rem;font-weight:700;color:var(--ink-2);margin-bottom:3px}
+.mk-bar:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.mk-avg{position:absolute;left:0;right:0;border-top:2px dashed var(--mute-2);pointer-events:none}
+.mk-avg span{position:absolute;right:0;top:-20px;font-size:.75rem;color:var(--mute);background:var(--card-2);padding:0 4px}
+.mk-dates{display:flex;gap:8px;min-width:100%;margin-top:6px}
+.mk-dates span{flex:1 0 44px;max-width:72px;text-align:center;font-size:.6875rem;color:var(--mute);line-height:1.2}
+.mk-detail{margin-top:14px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card)}
+.mk-detail b{font-size:1.125rem}
+.mk-detail .g3{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.mk-detail .g3 div{padding:8px 6px;border-radius:10px;background:var(--card-2);text-align:center}
+.mk-detail .g3 big{display:block;font-size:1.125rem;font-weight:700}
+.mk-detail .g3 small{color:var(--mute);font-size:.75rem}
+.mk-hb{display:grid;grid-template-columns:minmax(110px,1.4fr) 3fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line-soft);font-size:.9375rem}
+.mk-hb:first-child{border-top:0}
+.mk-hb .tr{position:relative;height:10px;border-radius:5px;background:var(--line-soft)}
+.mk-hb .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.mk-hb .tr u{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--ink);text-decoration:none}
+.mk-hb .ct{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mk-hb .ct small{display:block;color:var(--mute);font-size:.75rem;line-height:1.1}
+.mk-legend{margin:10px 0 0;font-size:.8125rem;color:var(--mute)}
+.mk-hr{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card);margin-bottom:8px}
+.mk-hr .t{flex:1;min-width:0;line-height:1.3}
+.mk-hr .t b{display:block}
+.mk-hr .t small{color:var(--mute);font-size:.8125rem}
+.mk-hr .sc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-hr button{font:inherit;font-size:.875rem;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2)}
+.mk-hr button.d:hover{border-color:var(--bad);color:var(--bad)}
+.mk-empty{padding:22px 12px;text-align:center;color:var(--mute)}
+.mk-sj{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line-soft)}
+.mk-sj:first-child{border-top:0}
+.mk-sj b{font-weight:600}
+.mk-sj small{color:var(--mute);font-size:.8125rem}
+.mk-sj select{font:inherit;font-size:.9375rem;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:240px}
+.mk-wg{display:grid;grid-template-columns:1fr 84px;gap:8px 12px;align-items:center;padding:7px 14px;border-top:1px solid var(--line-soft);font-size:.9375rem}
+.mk-wg:first-child{border-top:0}
+#mkDone{margin:18px 0;padding:18px 20px;border:1px solid var(--line-soft);border-radius:20px;background:var(--card)}
+#mkDone h3{margin:0 0 4px;font-size:1.125rem}
+#mkDone .cmp{margin:0 0 12px;font-size:.9375rem;color:var(--mute)}
+#mkDone .cmp .up{color:var(--ok);font-weight:600}#mkDone .cmp .dn{color:var(--bad);font-weight:600}
+.mk-fresh textarea{min-height:130px}
+.mk-fresh select,.mk-fresh input[type=number]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+@media (max-width:520px){.mk-pr{grid-template-columns:1fr auto}.mk-pr .tr{grid-column:1/-1;order:3}.mk-hb{grid-template-columns:1fr auto}.mk-hb .tr{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){.mk-bar i{transition:none}}
+#mkModal .qg-row,#qsetModal .qg-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-top:1px solid var(--line-soft);margin:0}
+#mkModal .qg-row.hidden,#qsetModal .qg-row.hidden{display:none}
+#mkModal .qg-card>.qg-row:first-child,#qsetModal .qg-card>.qg-row:first-child{border-top:0}
+#mkModal .mk-num:focus,#qsetModal .mk-num:focus,.mk-sj select:focus,.mk-wg input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+#mkModal .row .btn{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -846,6 +941,29 @@ body.hubapp main{display:none}
       <div id="lib"></div>
     </div>
   </div>
+  <div class="panel mkcard" id="mockPanel">
+    <div class="phead">
+      <div class="lhead">
+        <h2>Mock test</h2>
+        <button class="lmore" id="mkMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="mkMenu" aria-label="More mock test options" title="More">&middot;&middot;&middot;</button>
+        <div class="lmenu hidden" id="mkMenu" role="menu" aria-label="More mock test options">
+          <button type="button" role="menuitem" data-mk="prog">Progress (bar graph)</button>
+          <button type="button" role="menuitem" data-mk="hist">Past mock tests</button>
+          <button type="button" role="menuitem" data-mk="subj">Subjects and weights</button>
+          <button type="button" role="menuitem" data-mk="fresh">Add fresh questions</button>
+          <button type="button" role="menuitem" data-mk="qset">Practice quiz settings</button>
+        </div>
+      </div>
+    </div>
+    <div class="pbody">
+      <p class="mk-lead">A full exam to test yourself, for example on Saturdays. Up to 200 questions from all your subjects. Right answer +1, wrong answer &minus;0.25, left blank 0.</p>
+      <div class="mk-stat empty" id="mkStat">No mock test taken yet.</div>
+      <div class="row">
+        <button class="btn" id="mkStart" type="button">Start mock test</button>
+        <button class="btn ghost hidden" id="mkResume" type="button">Resume mock test</button>
+      </div>
+    </div>
+  </div>
   <div class="panel" id="qtPanel">
     <div class="phead">
       <div class="lhead">
@@ -866,33 +984,6 @@ body.hubapp main{display:none}
         <div id="qrBody"></div>
       </div>
       <div id="qtList"></div>
-      <details class="g" id="sdet">
-        <summary><span>Quiz settings</span><small id="sset"></small></summary>
-        <div class="gb">
-          <div class="row"><button class="btn ghost" id="meceePreset" type="button">MECEE-PG style: exam mode, 180 min, minus 1/4</button><small>One tap sets the three settings below. Check the negative marking in the official MEC notice for your year.</small></div>
-          <div class="row" style="display:none"><button class="btn ghost" id="shuf" aria-pressed="false">Shuffle: off</button></div>
-          <div class="row">
-            <label for="neg">Negative marking (exam mode default):</label>
-            <select id="neg">
-              <option value="0">Off</option>
-              <option value="0.25">Minus 1/4 of the marks per wrong answer</option>
-              <option value="0.3333333333">Minus 1/3 of the marks per wrong answer</option>
-              <option value="0.5">Minus 1/2 of the marks per wrong answer</option>
-            </select>
-          </div>
-          <div class="row">
-            <button class="btn ghost" id="exam" aria-pressed="false">Exam mode: off</button>
-            <label class="hidden" id="minsL" for="mins">Exam time (minutes): <input type="number" id="mins" value="30" min="1" step="any"></label>
-          </div>
-          <div class="rangeRow">
-            <label for="rangeFrom">Question range:</label>
-            <input type="number" id="rangeFrom" min="1" value="1" placeholder="1" aria-label="From question number">
-            <span>to</span>
-            <input type="number" id="rangeTo" min="1" placeholder="All" aria-label="To question number (blank = all)">
-            <small>(To empty = all)</small>
-          </div>
-        </div>
-      </details>
       <div class="row hidden" id="oldRow">
         <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
         <small id="oldInfo"></small>
@@ -1008,9 +1099,102 @@ body.hubapp main{display:none}
   </div>
   <p class="hint" id="resultDocxStatus" role="status" aria-live="polite"></p>
   <div id="review"></div>
+  <div id="mkDone" class="hidden"></div>
 </section>
 </main>
 <div class="hubapps hidden" id="hubApps"></div>
+
+<div class="modal hidden" id="mkModal" role="dialog" aria-modal="true" aria-label="Start mock test">
+  <div class="mbox">
+    <h3>Mock test</h3>
+    <p class="sub" style="margin:0" id="mkSub">Choose how long the test is. The questions are picked for you.</p>
+    <div class="qg-card">
+      <div class="qg-row"><span class="qg-l"><b>Questions</b><small>100 to 200</small></span><input class="mk-num" type="number" id="mkN" min="100" max="200" step="1" inputmode="numeric" value="200" aria-label="Number of questions"></div>
+      <div class="mk-seg" id="mkSeg"><button type="button" data-n="100" aria-pressed="false">100</button><button type="button" data-n="150" aria-pressed="false">150</button><button type="button" data-n="200" aria-pressed="true">200</button></div>
+      <div class="qg-row"><span class="qg-l"><b>Time</b><small>Minutes. Exam style: no answers shown</small></span><input class="mk-num" type="number" id="mkMins" min="1" step="1" inputmode="numeric" value="180" aria-label="Time in minutes"></div>
+      <div class="qg-row"><span class="qg-l"><b>Question types</b><small>Recall, understanding, clinical, higher</small></span><select id="mkMix" aria-label="Question types"><option value="exam">Exam pattern (50 / 30 / 20)</option><option value="think">More thinking (30 / 30 / 40)</option><option value="facts">More facts (70 / 20 / 10)</option></select></div>
+      <div class="qg-row"><span class="qg-l"><b>Fresh questions</b><small>Avoid questions you already practised</small></span><select id="mkPol" aria-label="Fresh questions"><option value="smart">Unseen first, then weak ones</option><option value="fresh">Only unseen questions</option><option value="any">Any question</option></select></div>
+    </div>
+    <div class="mk-rule"><span class="ok">Right +1</span><span class="bad">Wrong &minus;0.25</span><span>Blank 0</span></div>
+    <div class="mk-sum" id="mkSum"></div>
+    <div class="mk-warn" id="mkWarn" role="alert"></div>
+    <h4 class="mk-sec">Questions from each subject</h4>
+    <div class="mk-plan" id="mkPlan"></div>
+    <p class="hint" id="mkNote"></p>
+    <div class="row">
+      <button class="btn ghost" id="mkCancel" type="button">Cancel</button>
+      <button class="btn ghost" id="mkMore" type="button">Add fresh questions</button>
+      <button class="btn" id="mkGo" type="button">Start mock test</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="mkProgModal" role="dialog" aria-modal="true" aria-label="Mock test progress">
+  <div class="mbox">
+    <h3>Progress</h3>
+    <p class="sub" id="mkpSub" style="margin:0 0 6px"></p>
+    <div class="mk-tabs" role="tablist"><button type="button" data-t="score" aria-pressed="true">Scores</button><button type="button" data-t="subj" aria-pressed="false">Subjects</button><button type="button" data-t="lvl" aria-pressed="false">Question types</button></div>
+    <div id="mkpBody"></div>
+    <div class="row"><button class="btn" id="mkpClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="mkHistModal" role="dialog" aria-modal="true" aria-label="Past mock tests">
+  <div class="mbox">
+    <h3>Past mock tests</h3>
+    <p class="sub" id="mkhSub" style="margin:0 0 12px"></p>
+    <div id="mkhList"></div>
+    <div class="row"><button class="btn" id="mkhClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="mkSubjModal" role="dialog" aria-modal="true" aria-label="Subjects and weights">
+  <div class="mbox">
+    <h3>Subjects and weights</h3>
+    <p class="sub" style="margin:0 0 4px">Say which exam subject each of your library subjects belongs to. Then set how many marks each exam subject gets (the MECEE-PG blueprint is the default).</p>
+    <h4 class="mk-sec">Your library subjects</h4>
+    <div class="mk-plan" id="mksMap"></div>
+    <h4 class="mk-sec">Marks per exam subject <span id="mksTot" style="text-transform:none;letter-spacing:0"></span></h4>
+    <div class="mk-plan" id="mksW"></div>
+    <p class="hint">When a subject has too few questions, its share is given to the other subjects in the same proportion. In the first years, clinical marks are filled from your pre-clinical subjects.</p>
+    <div class="row"><button class="btn ghost" id="mksReset" type="button">Reset to MECEE-PG</button><button class="btn" id="mksClose" type="button">Done</button></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="mkFreshModal" role="dialog" aria-modal="true" aria-label="Add fresh questions">
+  <div class="mbox mk-fresh">
+    <h3>Add fresh questions</h3>
+    <p class="sub" style="margin:0 0 4px">A mock test is fair only when the questions are new to you. Ask your AI for new questions on a chapter. They are saved in that chapter and stay unseen until a mock test uses them.</p>
+    <label for="mkfSub">Subject</label><select id="mkfSub" aria-label="Subject"></select>
+    <label for="mkfCh">Chapter</label><select id="mkfCh" aria-label="Chapter"></select>
+    <label for="mkfN">How many questions</label><input type="number" id="mkfN" min="5" max="60" value="20">
+    <p class="hint">Attach the chapter PDF in the AI chat if you can. If you do not, the AI uses standard MBBS textbooks.</p>
+    <div class="row"><button class="btn ghost" id="mkfCopy" type="button">Copy message and open AI</button></div>
+    <label for="mkfSrc">Paste the AI answer</label>
+    <textarea id="mkfSrc" aria-label="Paste the AI answer here"></textarea>
+    <div class="err" id="mkfErr" role="alert"></div>
+    <div class="row"><button class="btn" id="mkfSave" type="button">Save as unseen questions</button><button class="btn ghost" id="mkfClose" type="button">Close</button></div>
+  </div>
+</div>
+<div class="modal hidden" id="qsetModal" role="dialog" aria-modal="true" aria-label="Practice quiz settings">
+  <div class="mbox">
+    <h3>Practice quiz settings</h3>
+    <p class="sub" style="margin:0" id="sset"></p>
+    <p class="hint" style="margin-top:6px">These settings are for normal chapter quizzes. A mock test sets its own timer and marking.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="meceePreset" type="button">MECEE-PG style: exam mode, 180 min, minus 1/4</button></div>
+    <p class="hint" style="margin-top:6px">One tap sets the three settings below. Check the negative marking in the official rules.</p>
+    <div class="qg-card">
+      <div class="qg-row" style="display:none"><button class="btn ghost" id="shuf" aria-pressed="false">Shuffle: off</button></div>
+      <div class="qg-row"><span class="qg-l"><b>Negative marking</b><small>Marks lost per wrong answer</small></span>
+        <select id="neg" aria-label="Negative marking"><option value="0">Off</option><option value="0.25">Minus 1/4 of the marks per wrong answer</option><option value="0.3333333333">Minus 1/3 of the marks per wrong answer</option><option value="0.5">Minus 1/2 of the marks per wrong answer</option></select></div>
+      <div class="qg-row"><span class="qg-l"><b>Exam mode</b><small>Timer, no answers shown until the end</small></span><button class="btn ghost sm" id="exam" aria-pressed="false" type="button">Exam mode: off</button></div>
+      <div class="qg-row hidden" id="minsL"><span class="qg-l"><b>Exam time</b><small>Minutes</small></span><input class="mk-num" type="number" id="mins" value="30" min="1" step="any" aria-label="Exam time in minutes"></div>
+      <div class="qg-row"><span class="qg-l"><b>Question range</b><small>From and to (to empty = all)</small></span>
+        <span style="display:flex;gap:6px;align-items:center"><input class="mk-num" style="width:64px" type="number" id="rangeFrom" min="1" value="1" placeholder="1" aria-label="From question number"><span>to</span><input class="mk-num" style="width:64px" type="number" id="rangeTo" min="1" placeholder="All" aria-label="To question number (blank = all)"></span></div>
+    </div>
+    <div class="row"><button class="btn" id="qsetClose" type="button">Done</button></div>
+  </div>
+</div>
 
 <div class="modal hidden" id="resultDocxModal" role="dialog" aria-modal="true" aria-label="Export questions to DOCX">
   <div class="mbox">
@@ -1182,6 +1366,46 @@ body.hubapp main{display:none}
   </div>
 </div>
 
+<div class="modal hidden" id="cmModal" role="dialog" aria-modal="true" aria-label="Chapter map">
+  <div class="mbox">
+    <h3 id="cmTitle">Chapter map</h3>
+    <p class="hint" id="cmSub"></p>
+    <div id="cmView" style="white-space:pre-wrap;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.45;background:var(--card-2);margin-bottom:8px"></div>
+    <div class="row"><button class="btn ghost" id="cmCopyMap" type="button">Copy map</button><button class="btn ghost" id="cmDel" type="button">Delete map</button></div>
+    <label for="cmAi">AI site</label>
+    <select id="cmAi" aria-label="AI site"></select>
+    <p class="hint">Step 1: press the button below. Your AI site opens with the message. Step 2: attach the PDF of this chapter in the AI chat by hand, then send. Step 3: paste the AI answer here and press Save map.</p>
+    <p class="hint" id="cmPgNote" style="margin-top:0"></p>
+    <div class="row"><button class="btn ghost" id="cmCopy" type="button">Copy message and open AI</button></div>
+    <label for="cmSrc">Paste the AI answer</label>
+    <textarea id="cmSrc" aria-label="Paste the AI answer here"></textarea>
+    <div class="err" id="cmErr" role="alert"></div>
+    <div class="row">
+      <button class="btn" id="cmSave" type="button">Save map</button>
+      <button class="btn ghost" id="cmClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="msModal" role="dialog" aria-modal="true" aria-label="Micro-syllabus and study order">
+  <div class="mbox">
+    <h3 id="msTitle">Micro-syllabus</h3>
+    <p class="hint" id="msSub"></p>
+    <div id="msView" style="white-space:pre-wrap;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.45;background:var(--card-2);margin-bottom:8px"></div>
+    <div class="row"><button class="btn ghost" id="msCopyMap" type="button">Copy micro-syllabus</button><button class="btn ghost" id="msDel" type="button">Delete micro-syllabus</button></div>
+    <label for="msAi">AI site</label>
+    <select id="msAi" aria-label="AI site"></select>
+    <p class="hint">Step 1: press the button below. Your AI site opens with the message. Step 2: attach the PDF of this chapter in the AI chat by hand, then send. Step 3: paste the AI answer here and press Save.</p>
+    <p class="hint" id="msPgNote" style="margin-top:0"></p>
+    <div class="row"><button class="btn ghost" id="msCopy" type="button">Copy message and open AI</button></div>
+    <label for="msSrc">Paste the AI answer</label>
+    <textarea id="msSrc" aria-label="Paste the AI answer here"></textarea>
+    <div class="err" id="msErr" role="alert"></div>
+    <div class="row">
+      <button class="btn" id="msSave" type="button">Save</button>
+      <button class="btn ghost" id="msClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
 <div class="modal hidden" id="qtDelModal" role="dialog" aria-modal="true" aria-label="Delete subject or chapters"><div class="mbox"><h3 id="qtDelTitle">Delete subject or chapters</h3><p class="sub" id="qtDelSub" style="margin:0 0 10px"></p><div class="row"><button class="btn danger" id="qtDelWhole" type="button">Delete entire subject</button></div><p class="sub" style="margin:12px 0 4px">Or select chapters to delete:</p><div id="qtDelChapters"></div><div class="row"><button class="btn danger" id="qtDelSelected" type="button">Delete selected chapters</button><button class="btn ghost" id="qtDelCancel" type="button">Cancel</button></div></div></div>
 <div class="modal hidden" id="qtQModal" role="dialog" aria-modal="true" aria-label="Subject questions"><div class="mbox"><h3 id="qtQTitle">Subject questions</h3><p class="sub" id="qtQSub" style="margin:0 0 10px"></p><div class="qt-qtabs"><button class="btn ghost sm" type="button" data-qtq="all" aria-pressed="true">All questions</button><button class="btn ghost sm" type="button" data-qtq="missed" aria-pressed="false">Mistaken</button><button class="btn ghost sm" type="button" data-qtq="flagged" aria-pressed="false">Flagged</button></div><div id="qtQList"></div><div class="row"><button class="btn" id="qtQPractice" type="button">Practice</button><button class="btn ghost" id="qtQClose" type="button">Close</button></div></div></div>
 <div class="modal hidden" id="aqModal" role="dialog" aria-modal="true" aria-label="Add question">
@@ -2138,6 +2362,7 @@ function parse(text){
     if(/^type\s*[=:]\s*short\b/i.test(l)){ if(cur){ cur.card=true; if(!cur.pts) cur.pts=[]; } last=null; cont=null; return; }
     if((m=l.match(/^(?:key\s*)?point(?:\s*\d+)?\s*[=:]\s*(.*)/i))){ if(cur){ if(!cur.pts) cur.pts=[]; cur.pts.push(m[1]); var pi=cur.pts.length-1; last=null; cont=function(s2){cur.pts[pi]+=' '+s2}; } return; }
     if((m=l.match(/^topic\s*[=:]\s*(.+)/i))){ if(cur) cur.topic=m[1].trim(); last=null; cont=null; return; }
+    if((m=l.match(/^level\s*[=:]\s*([A-Za-z]+)/i))){ if(cur){ var lv0=mkLvParse(m[1]); if(lv0) cur.lv=lv0; } last=null; cont=null; return; }
     if((m=l.match(/^marks?\s*[=:]\s*(\d+(?:\.\d+)?)/i))){ if(cur) cur.marks=parseFloat(m[1]); last=null; cont=null; return; }
     if(/^check\s*[=:]\s*yes/i.test(l)){ if(cur) cur.check=true; last=null; cont=null; return; }
     if((m=l.match(/^explanation\s*:\s*(.*)/i))){ if(cur){ cur.exp=m[1]; last=null; cont=function(s){cur.exp+=' '+s}; } return; }
@@ -2159,6 +2384,7 @@ function qsToText(arr){
     if(q.ans) lines.push('Ans='+q.ans);
     if(q.marks!==undefined && q.marks!==1) lines.push('Marks='+q.marks);
     if(q.topic && q.topic!=='General') lines.push('Topic='+q.topic);
+    if(q.lv&&MK_LVN[q.lv]) lines.push('Level='+MK_LVN[q.lv]);
     if(q.exp) lines.push('Explanation: '+q.exp);
     Object.keys(q.why).sort().forEach(function(L){ if(q.why[L]) lines.push('Why '+L+': '+q.why[L]); });
     if(q.check) lines.push('Check=yes');
@@ -3326,6 +3552,7 @@ function resultDocxText(arr){
     if(q.ans) lines.push('Ans='+q.ans);
     lines.push('Marks='+(q.marks===undefined?1:q.marks));
     lines.push('Topic='+(q.topic||'General'));
+    if(q.lv&&MK_LVN[q.lv]) lines.push('Level='+MK_LVN[q.lv]);
     if(q.exp) lines.push('Explanation: '+q.exp);
     Object.keys(q.why||{}).sort().forEach(function(L){ if(q.why[L]) lines.push('Why '+L+': '+q.why[L]); });
     if(q.check) lines.push('Check=yes');
@@ -3367,6 +3594,7 @@ function finish(early,all){
   }
   renderDone(data,false);
   show('done');
+  try{ mkAfterFinish(data,aid); }catch(e){}
 }
 
 var DCOL={ink:1,red:'#e5383b',blue:'#3a86ff'};
@@ -3699,6 +3927,7 @@ function printPaper(text,title){
   w.document.open(); w.document.write(h); w.document.close();
 }
 function show(id){
+  var _md=$('mkDone'); if(_md&&id!=='done') _md.classList.add('hidden');
   if(id!=='quiz'){ clearInterval(timer); clearInterval(cdTimer); reviewing=false; $('quiz').classList.remove('rev'); }
   if(id==='setup'){
     renderHist();
@@ -3710,6 +3939,7 @@ function show(id){
     renderLib();
     try{ qtEd=null; qtMsg('',''); qtRender(); }catch(e){}
     if(typeof setSum==='function') setSum();
+    try{ mkCardRender(); }catch(e){}
   }
   if(id!=='quiz') setPen(false);
   if(typeof hubSync==='function') hubSync(id);
@@ -4080,8 +4310,11 @@ function bakExtra(all,ob,tr,tm){
   if(!isNaN(fv)) st.fs=fv;
   if((me.a||'').trim()||(me.b||'').trim()||(me.c||'').trim()) st.me={a:String(me.a||''),b:String(me.b||''),c:String(me.c||'')};
   if(Object.keys(qw).length) st.qpwhole=qw;
+  try{ var cmx=cmMap(); if(Object.keys(cmx).length) st.cmaps=cmx; }catch(e){}
+  try{ var msx=msMap(); if(Object.keys(msx).length) st.msyl=msx; }catch(e){}
   var bfn=sget('mcq_bkfolder'); if(bfn) st.bkfolder=bfn;
   var ak=sget('mcq_askai'); if(ak) st.askai=ak;
+  try{ var mkb=mkBackup(); if(mkb) st.mock=mkb; }catch(e){}
   ob.settings=st; return ob;
 }
 function bakSay(all,t){ $('lmsg').textContent=t; if(all){ var m=$('bakAllMsg'); if(m) m.textContent=t; } }
@@ -4280,8 +4513,19 @@ function rsAllApply(tr,tm,st){
       Object.keys(st.qpwhole).forEach(function(k){ if(st.qpwhole[k] && !qm[k]){ qm[k]=1; chg=true; } });
       if(chg && sset('mcq_qpwhole',JSON.stringify(qm))) sn++;
     }
+    if(rsIsObj(st.cmaps)){
+      var cmm=cmMap(), cmc=false;
+      Object.keys(st.cmaps).forEach(function(k){ var v=st.cmaps[k]; if(rsIsObj(v) && typeof v.t==='string' && v.t && !cmm[k]){ cmm[k]={t:v.t.slice(0,CM_MAX),d:Number(v.d)||0}; cmc=true; } });
+      if(cmc && sset('mcq_cmaps',JSON.stringify(cmm))) sn++;
+    }
+    if(rsIsObj(st.msyl)){
+      var msm=msMap(), msc=false;
+      Object.keys(st.msyl).forEach(function(k){ var v=st.msyl[k]; if(rsIsObj(v) && typeof v.t==='string' && v.t && !msm[k]){ msm[k]={t:v.t.slice(0,MS_MAX),d:Number(v.d)||0}; msc=true; } });
+      if(msc && sset('mcq_msyl',JSON.stringify(msm))) sn++;
+    }
     if(typeof st.askai==='string' && st.askai && !sget('mcq_askai')){ if(sset('mcq_askai',st.askai.slice(0,20))) sn++; }
     if(typeof st.bkfolder==='string' && st.bkfolder && !sget('mcq_bkfolder')){ if(sset('mcq_bkfolder',st.bkfolder.slice(0,120))) sn++; }
+    if(rsIsObj(st.mock)){ try{ sn+=mkRestore(st.mock); }catch(x){} }
     if(sn) reload=true;
   }
   var msg=(q?q.replace(/^Restored /,'Quiz: restored '):'Quiz: done.')+(/[.]$/.test(q)||!q?'':'.');
@@ -4574,6 +4818,8 @@ function qtClick(e){
   if(act==='pr'){ qpOpen(sid,cid); return; }
   if(act==='st'){ qsOpen(sid,cid); return; }
   if(act==='aq'){ qaOpen(sid,cid); return; }
+  if(act==='cmap'){ cmOpen(sid,cid); return; }
+  if(act==='msyl'){ msOpen(sid,cid); return; }
   if(act==='cm'){ qcOpen(sid,cid); return; }
   if(act==='pf'){ qtPdf(sid,cid,false); return; }
   if(act==='pm'){ qcPdfPick(sid,cid); return; }
@@ -4944,7 +5190,7 @@ var QP_TYPES=[
   ['ne','NOT or EXCEPT: the question has the word NOT or EXCEPT in capital letters. Three options are true and one option is false (the false one is the answer).'],
   ['cc','Clinical case: the question starts with a short case (age, sex, symptoms, findings), then asks one question about the cause, the mechanism, or the next step. Write the case and the question in the same question text.'],
   ['cd','Definition or Explain card: a written-answer question with NO options (for example \"Define homologous organs.\" or \"Explain why ...\"). After the question text write the line Type=short. Then write 3 to 6 lines that start with Point: . Each Point is one short key point that a good exam answer must have, with the reason inside it, not only a name. Do not write option lines or an Ans line for this type. In the Explanation write the full model answer in 2 to 4 lines, in the exact words of the book as far as possible.'],
-  ['cu','Curiosity question: a question I can try BEFORE reading the chapter, using common sense and basic reasoning. Choose a surprising fact, a why puzzle, a real-life example or a clinical hook (for example what goes wrong in a disease). Do not test lists or numbers to memorise. It has 4 options, A to D, and Marks 1 or 2. Its Explanation explains only the correct option, in the exact words of the book, and does not say why the other options are wrong. At the end of its Explanation write: Read more: <the heading of the part of the chapter where I find this>.'],
+  ['cu','Curiosity question: a question I can try BEFORE reading the chapter, using common sense and basic reasoning. Write it like a real MBBS exam question (proper medical words, a cause-and-effect question, or a short simple clinical case) but keep it basic. Choose a surprising fact, a why puzzle, a contradiction, a what-if question or a clinical hook. Do not test lists, numbers or definitions to memorise. It has 4 options, A to D, and Marks 1 or 2. Its Explanation is ONE line with three parts: (1) Direct question: the same question in very simple English; (2) Simple answer: the correct answer in simple words, short sentences, blunt, a little funny if it fits, with NO analogies or metaphors and no wrong biology; (3) Read more: <the heading of the part of the chapter where I find this>. The Explanation covers only the correct option.'],
   ['mt','Match the following: the question has two short lists. The left list uses the letters P, Q, R, S. The right list uses i, ii, iii, iv. Put each list item on its own line. The 4 options are 4 different full matches, for example \"P-ii, Q-i, R-iv, S-iii\".']
 ];
 function qpText(sn,cn,n,pf,pt,o){
@@ -4962,7 +5208,7 @@ function qpText(sn,cn,n,pf,pt,o){
   else optLine=(has('tf')?'Each question has 4 options, A to D, except True or False questions (2 options, A and B).':'Each question has 4 options, A to D.')+(mixCd?' A Definition or Explain card has no options.':'')+' Work out the correct answer yourself and double-check it. Marks reflect difficulty, 1 to 5.';
   var quality=onlyCd?'Quality rules: Each key point is correct, short and clear. Together the points make a complete exam answer. Each point has its reason inside it.\n\n'
     :'Quality rules: Each question has exactly one correct option. The wrong options are believable (they use common mistakes), not silly. Do not use \"all of the above\" or \"none of the above\". Do not give the answer away in the question. In the Explanation, explain only the correct option. Do not say why the other options are wrong. Write the explanation in the exact words of the book (use its own terms and sentences, not your own paraphrase), so that I can remember it. If you are not sure of the exact words, give the closest wording and add the line Check=yes.'+(mixCd?' For a Definition or Explain card, each Point is correct, short and complete.':'')+'\n\n';
-  var mcqFmt='1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nExplanation: <only the correct option, in the exact words of the book>';
+  var mcqFmt='1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nExplanation: <only the correct option, in the exact words of the book>';
   var cardFmt='1. <question text>\nType=short\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nExplanation: <the model answer in 2 to 4 lines, in the exact words of the book>';
   var fmt=onlyCd?cardFmt:(mixCd?(mcqFmt+'\n\nA Definition or Explain card uses this format instead:\n\n'+cardFmt):mcqFmt);
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
@@ -4973,6 +5219,7 @@ function qpText(sn,cn,n,pf,pt,o){
   quality+
   'Output only the formatted text inside one code block, in exactly this format:\n\n'+
   fmt+'\n\n'+
+  (onlyCd?'':'Level line: Recall = a fact to remember; Understanding = needs a reason or mechanism; Clinical = a short patient case; Higher = a multi-step clinical or reasoning question. Choose the one that fits each question.\n')+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly \"'+cn+'\" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
 function qpTypePick(){
@@ -5007,18 +5254,24 @@ function qtSend(t,b,orig){
 /* --- v103: Generate curiosity (first time mode) message --- */
 function qpTextFm(sn,cn,n,pf,pt){
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
-  'I have NOT read this chapter yet. Make '+n+' multiple-choice questions that make me curious to read it. I will answer them BEFORE reading, so I will often be wrong. That is fine.\n'+
+  'I am a first-year MBBS student and I have NOT read this chapter yet. Make '+n+' multiple-choice questions that make me curious to read it. I will answer them BEFORE reading, so I will often be wrong. That is fine. The goal is: I think \"wait, why does that happen?\" and then I want to read the chapter.\n'+
   qpPageLine(pf,pt)+
   'Rules for the questions:\n'+
-  '- I must be able to try every question with common sense and basic reasoning, even without reading the chapter.\n'+
-  '- Choose surprising facts, \"why\" puzzles, real-life examples and clinical hooks (for example what goes wrong in a disease). Each question should make me think: I want to know why.\n'+
-  '- Do not test lists, numbers or definitions to memorise.\n'+
-  '- Write the questions in new words (do not copy sentences from the PDF). Follow the order of the chapter.\n'+
-  '- Each question has 4 options, A to D, and exactly one correct option. The wrong options are believable (they use common wrong ideas), not silly. Do not use \"all of the above\" or \"none of the above\". Do not give the answer away in the question.\n'+
+  '- Cover the most important ideas of the chapter first (the core mechanisms and the things later MBBS subjects depend on). Give most questions to those ideas, a few to lesser ideas, and none to rare details.\n'+
+  '- Each question must be answerable with common sense and basic reasoning, even without reading the chapter. It must not need prior knowledge of the chapter.\n'+
+  '- Write each question like a real MBBS exam question: proper medical words, formal wording. Use cause-and-effect, mechanism, what-if, comparison, contradiction, or a very short simple clinical case. Keep it basic, not an entrance-exam puzzle.\n'+
+  '- Make me curious: choose surprising facts, why puzzles (for example, why does X NOT happen?), and clinical hooks (what goes wrong if this fails?).\n'+
+  '- Do not ask for lists, numbers, normal values or bare definitions. Do not ask for pure memory.\n'+
+  '- Order the questions from easy to harder: first a few I can probably guess, then the main curiosity questions (I will probably not know them, but I will want to), then a few that need simple reasoning.\n'+
+  '- Write in new words (do not copy sentences from the PDF). Use only what the chapter supports. If something is not in the PDF, do not add it.\n'+
+  '- Each question has 4 options, A to D, and exactly one correct option. The wrong options are believable (common wrong ideas, reversed cause and effect, a related structure or step), not silly. All 4 options have about the same length and style. Do not use \"all of the above\" or \"none of the above\". Do not give the answer away in the question.\n'+
   '- Give every question Marks 1 or 2.\n'+
-  '- Write the Explanation as one paragraph on one line: only the correct option and its reason, in the exact words of the book (not your own paraphrase). Do not say why the other options are wrong. At the end: Read more: <the heading of the part of the chapter where I find this>.\n\n'+
+  '- The Explanation is ONE paragraph on ONE line with exactly three parts, in this order:\n'+
+  '  Direct question: <the same question rewritten in very simple English, same meaning>\n'+
+  '  Simple answer: <the correct answer in very simple words. Short sentences. Blunt and a little funny if it fits, mild swearing is allowed only if it makes the point clearer. NO analogies, NO metaphors, no stories. Say what ACTUALLY happens and why. Never make the biology wrong just to make it simple. Keep it short, 2 to 4 sentences, a hook and not a lecture. Explain only the correct option.>\n'+
+  '  Read more: <the heading of the part of the chapter where I find this>\n\n'+
   'Output only the formatted text inside one code block, in exactly this format:\n\n'+
-  '1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<1 or 2>\nTopic='+cn+'\nExplanation: <only the correct option and its reason, in the exact words of the book> Read more: <heading>\n\n'+
+  '1. <question text in exam style>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=<1 or 2>\nTopic='+cn+'\nExplanation: Direct question: <simple version> Simple answer: <simple answer> Read more: <heading>\n\n'+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly \"'+cn+'\" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
 function qpOpen(sid,cid){
@@ -5343,10 +5596,12 @@ function aiSelFill(sel,withOther){
   if(withOther){ var oo=document.createElement('option'); oo.value='other'; oo.textContent='Other (my own address)'; sel.appendChild(oo); }
 }
 function aiSelSync(){
-  var k=aiSiteKey(), a=$('aiSel'), b=$('qpAi'), c3=$('isAi');
+  var k=aiSiteKey(), a=$('aiSel'), b=$('qpAi'), c3=$('isAi'), c4=$('cmAi'), c5=$('msAi');
   if(a){ if(!a.options.length) aiSelFill(a,true); a.value=k; }
   if(b){ aiSelFill(b,k==='other'); b.value=k; }
   if(c3){ aiSelFill(c3,k==='other'); c3.value=k; }
+  if(c4){ aiSelFill(c4,k==='other'); c4.value=k; }
+  if(c5){ aiSelFill(c5,k==='other'); c5.value=k; }
 }
 $('aiSel').addEventListener('change',function(){
   if(this.value==='other'){ $('aiUrl').focus(); $('aiUrl').select(); return; }
@@ -5429,6 +5684,8 @@ function qcOpen(sid,cid){
   bt('st','History ('+d.rows.length+')');
   var qaN=0; try{ qaN=qaList(sid,cid).length; }catch(e){}
   bt('aq','All questions ('+qaN+')');
+  bt('cmap','Chapter map'+(cmGet(cid)?' (saved)':''));
+  bt('msyl','Micro-syllabus'+(msGet(cid)?' (saved)':''));
   bt('pm','PDF');
   if(qtSubs().length>1) bt('mv','Move to another subject');
   bt('rc','Rename');
@@ -5486,6 +5743,172 @@ function qtMoveChapter(sid,cid,tid){
   qtOpenId=tid; qtEd=null;
   qtMsg('Chapter moved to "'+dst.name+'".'+note,''); qtRender();
 }
+/* ===== v138: Chapter map (chapter More window). A prompt for the AI, and the answer is saved per chapter in localStorage key mcq_cmaps ({chapter id: {t:text, d:time}}). ===== */
+var CM_MAX=30000, cmCtx=null;
+function cmMap(){ try{ var o=JSON.parse(sget('mcq_cmaps')||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function cmGet(cid){ var e=cmMap()[cid]; return (e&&typeof e.t==='string'&&e.t)?e:null; }
+function cmPut(cid,t){ var m=cmMap(); if(t) m[cid]={t:t,d:Date.now()}; else delete m[cid]; return sset('mcq_cmaps',JSON.stringify(m)); }
+function cmDrop(cid){ var m=cmMap(); if(m[cid]){ delete m[cid]; sset('mcq_cmaps',JSON.stringify(m)); } }
+function cmText(sn,cn,pageLine){
+  return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
+  'I am a first-year MBBS student reading this chapter for the FIRST time. I have a weak rote memory, I do not want to memorise everything, and I want to pass my exams comfortably while really understanding the important ideas. Make a CHAPTER MAP for me: a filter that tells me what is worth my attention. It is a map, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
+  pageLine+
+  'Priority meaning:\n'+
+  '- A+ = a foundation that many later topics depend on.\n'+
+  '- A = core, must understand and keep long term (foundational, clinically important, or important for exams).\n'+
+  '- B = important, should know reasonably well, but do not memorise every detail.\n'+
+  '- C = low priority, read and recognise only.\n'+
+  'Difficulty is NOT the same as low priority. Never mark something C only because it is hard.\n\n'+
+  'Output only plain text inside one code block. No tables, no bold, no # headings. Use short lines, simple dashes, and -> for cause and effect or sequence. Use exactly these 7 parts, in this order:\n\n'+
+  'CHAPTER MAP: '+cn+'\n\n'+
+  '1. MIND MAP\n'+
+  'A text outline of the whole chapter: the chapter at the top, 3 to 7 main branches, and 2 to 5 short items under each. Indent with 2 spaces and start every item with \"- \". Show how the ideas connect with -> where it is genuinely true (for example: pressure falls -> valve opens -> blood moves). Do not invent links.\n\n'+
+  '2. STUDY ORDER\n'+
+  'A numbered list of the 6 to 15 learning units I should study, in the best order for a first-time learner (foundations first, not necessarily the book order). One line for each, in this format:\n'+
+  '<number>. <unit name> | <A+, A, B or C> | <UNDERSTAND, MEMORIZE, UNDERSTAND + MEMORIZE or RECOGNIZE> | <one short reason>\n'+
+  'Do not tell me to memorise something that I can work out by reasoning.\n\n'+
+  '3. MUST MEMORIZE\n'+
+  'Only the facts that are arbitrary and cannot be worked out: key values, classifications, names, sequences. Short lines. If there is almost nothing, say so.\n\n'+
+  '4. LOOKS LOW-YIELD BUT MATTERS\n'+
+  'Things that look minor but are important or easy to lose marks on. Write None if there are none.\n\n'+
+  '5. EXAM TRAPS AND MIX-UPS\n'+
+  'The pairs of things students confuse, and the common MCQ traps. Format: X vs Y: <the one difference that matters>. Use the word high-yield, not frequently asked (you cannot know how often it is asked).\n\n'+
+  '6. LATER IN MBBS\n'+
+  'For each A+ and A unit, one short line: where it comes back later (for example a later subject or disease). Add the tag [KP BRIDGE] only when the idea truly helps clinical reasoning later. Do not force it onto every line.\n\n'+
+  '7. SAFE TO SKIM\n'+
+  'The C-level parts, one short line each: what it is and why it is lower priority.\n\n'+
+  'Rules: The PDF is the main source. Do not add facts from outside the PDF unless you label them \"Outside the PDF:\". If the book looks outdated or doubtful, add a line starting with \"Check:\" and do not fix it silently. Never invent page numbers or values. Keep the whole map short enough to read in about 3 minutes.';
+}
+function cmPageInfo(sid,cid){
+  var whole=!!qpWholeMap()[cid], r=null; try{ r=chPgRange(sid,cid); }catch(e){}
+  if(whole) return {line:'The PDF I attached has only the pages of this chapter. Use the whole PDF.\n', note:'The message tells the AI to use the whole PDF (you ticked that for this chapter in Practice).'};
+  if(r&&r.from){
+    var line=(r.to&&r.to!==r.from)?('Use only pages '+r.from+' to '+r.to+' of the PDF'):(r.to?('Use only page '+r.from+' of the PDF'):('Use only the pages from page '+r.from+' to the end of the PDF'));
+    line+=' (the page numbers shown in the PDF viewer). Ignore all other pages.\n';
+    return {line:line, note:'Pages in the message: '+r.from+(r.to?(' to '+r.to):' to the end')+' (from your saved chapter pages). If the PDF you attach has only this chapter, ignore this line.'};
+  }
+  return {line:'', note:'No saved pages for this chapter, so the message does not name pages. Attach a PDF that has only this chapter.'};
+}
+function cmView(){
+  if(!cmCtx) return;
+  var e=cmGet(cmCtx.cid), v=$('cmView');
+  if(e){ v.textContent=e.t; v.style.display=''; }
+  else { v.textContent=''; v.style.display='none'; }
+  $('cmCopyMap').style.display=e?'':'none'; $('cmDel').style.display=e?'':'none';
+  $('cmTitle').textContent=e?'Chapter map (saved)':'Chapter map';
+}
+function cmOpen(sid,cid){
+  var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
+  cmCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name};
+  $('cmSub').textContent=f.ch.name+' (subject: '+f.sub.name+')';
+  $('cmSrc').value=''; $('cmErr').textContent='';
+  $('cmPgNote').textContent=cmPageInfo(sid,cid).note;
+  try{ aiSelSync(); }catch(e){}
+  cmView();
+  $('cmModal').classList.remove('hidden');
+}
+function cmClose(){ $('cmModal').classList.add('hidden'); cmCtx=null; }
+$('cmClose').addEventListener('click',cmClose);
+$('cmAi').addEventListener('change',function(){ if(this.value==='other') return; aiSitePick(this.value); aiSelSync(); });
+$('cmCopy').addEventListener('click',function(){
+  if(!cmCtx) return;
+  qtSend(cmText(cmCtx.sn,cmCtx.cn,cmPageInfo(cmCtx.sid,cmCtx.cid).line),this,'Copy message and open AI');
+});
+$('cmSave').addEventListener('click',function(){
+  if(!cmCtx) return;
+  var t=String($('cmSrc').value||'').replace(/\r/g,'').split('\n').filter(function(l){ return l.trim().indexOf('```')!==0; }).join('\n').trim();
+  if(!t){ $('cmErr').textContent='Paste the AI answer first.'; return; }
+  if(t.length>CM_MAX) t=t.slice(0,CM_MAX);
+  if(!cmPut(cmCtx.cid,t)){ $('cmErr').textContent='Could not save. The browser storage may be full.'; return; }
+  $('cmErr').textContent=''; $('cmSrc').value=''; cmView();
+  var v=$('cmView'); try{ v.scrollTop=0; }catch(e){}
+});
+$('cmDel').addEventListener('click',function(){
+  if(!cmCtx) return; var cid=cmCtx.cid;
+  appConfirm('Delete the saved chapter map?',function(){ cmDrop(cid); cmView(); },{yes:'Delete',danger:true});
+});
+$('cmCopyMap').addEventListener('click',function(){
+  if(!cmCtx) return; var e=cmGet(cmCtx.cid); if(!e) return; var b=this, done=false;
+  var a=document.createElement('textarea'); a.value=e.t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+  try{ done=document.execCommand('copy'); }catch(x){} document.body.removeChild(a);
+  if(!done&&navigator.clipboard&&navigator.clipboard.writeText){ try{ navigator.clipboard.writeText(e.t); done=true; }catch(x){} }
+  b.textContent=done?'Copied':'Copy failed'; setTimeout(function(){ b.textContent='Copy map'; },2000);
+});
+/* ===== v139: Micro-syllabus and study order (chapter More window). Same mechanism as the Chapter map; saved per chapter in localStorage key mcq_msyl ({chapter id: {t:text, d:time}}). ===== */
+var MS_MAX=30000, msCtx=null;
+function msMap(){ try{ var o=JSON.parse(sget('mcq_msyl')||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function msGet(cid){ var e=msMap()[cid]; return (e&&typeof e.t==='string'&&e.t)?e:null; }
+function msPut(cid,t){ var m=msMap(); if(t) m[cid]={t:t,d:Date.now()}; else delete m[cid]; return sset('mcq_msyl',JSON.stringify(m)); }
+function msDrop(cid){ var m=msMap(); if(m[cid]){ delete m[cid]; sset('mcq_msyl',JSON.stringify(m)); } }
+function msText(sn,cn,pageLine){
+  return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
+  'I am a first-year MBBS student reading this chapter for the FIRST time. I have a weak rote memory and I want to pass my exams comfortably while really understanding the important ideas. Cut this chapter into a MICRO-SYLLABUS (small topics I can finish one at a time) and give me a STUDY ORDER. It is a plan, not a summary and not a lesson. Do not reteach the chapter and do not copy the book.\n'+
+  pageLine+
+  'Priority meaning:\n'+
+  '- A+ = a foundation that many later topics depend on.\n'+
+  '- A = core, must understand and keep long term.\n'+
+  '- B = important, know reasonably well, do not memorise every detail.\n'+
+  '- C = low priority, read and recognise only.\n'+
+  'Difficulty is NOT the same as low priority. Never mark something C only because it is hard.\n\n'+
+  'Output only plain text inside one code block. No tables, no bold, no # headings. Use short lines. Use exactly these 3 parts, in this order:\n\n'+
+  'MICRO-SYLLABUS: '+cn+'\n\n'+
+  '1. MICRO-TOPICS\n'+
+  'Cut the whole chapter into 8 to 25 micro-topics in book order. Each micro-topic is ONE idea that I can study in 10 to 30 minutes and then be tested on. One line for each, in this format:\n'+
+  'M<number>. <micro-topic name> | pages <from>-<to> | <A+, A, B or C> | <UNDERSTAND, MEMORIZE, UNDERSTAND + MEMORIZE or RECOGNIZE> | <minutes> min | After this I can: <one short thing I should be able to say or do>\n'+
+  'Use the page numbers shown in the PDF viewer. If you cannot be sure of a page, write pages ? and never invent one. Do not split one idea into many tiny topics and do not merge unrelated ideas.\n\n'+
+  '2. STUDY ORDER\n'+
+  'Group the micro-topics into sessions of about 45 to 60 minutes, in the best order for a first-time learner (foundations first, not necessarily the book order). Format:\n'+
+  'Session <number> (<total minutes> min): M<a>, M<b>, M<c> | why this comes here\n'+
+  'After each session add one line: Quick check: <one question I should be able to answer>. After the last session add a Revision line: which micro-topics to revise first (A+ and A only), and when (same day, after 3 days, after 7 days). Put C topics last, as read-only.\n\n'+
+  '3. SKIP OR SKIM\n'+
+  'The micro-topics I can safely skim or leave for the last revision, one short line each with the reason. Write None if there are none.\n\n'+
+  'Rules: The PDF is the main source. Do not add facts from outside the PDF unless you label them \"Outside the PDF:\". If the book looks outdated or doubtful, add a line starting with \"Check:\" and do not fix it silently. Every micro-topic must appear in exactly one session. Keep the whole answer short enough to read in about 3 minutes.';
+}
+function msShow(){
+  if(!msCtx) return;
+  var e=msGet(msCtx.cid), v=$('msView');
+  if(e){ v.textContent=e.t; v.style.display=''; }
+  else { v.textContent=''; v.style.display='none'; }
+  $('msCopyMap').style.display=e?'':'none'; $('msDel').style.display=e?'':'none';
+  $('msTitle').textContent=e?'Micro-syllabus (saved)':'Micro-syllabus';
+}
+function msOpen(sid,cid){
+  var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
+  msCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name};
+  $('msSub').textContent=f.ch.name+' (subject: '+f.sub.name+')';
+  $('msSrc').value=''; $('msErr').textContent='';
+  $('msPgNote').textContent=cmPageInfo(sid,cid).note;
+  try{ aiSelSync(); }catch(e){}
+  msShow();
+  $('msModal').classList.remove('hidden');
+}
+function msClose(){ $('msModal').classList.add('hidden'); msCtx=null; }
+$('msClose').addEventListener('click',msClose);
+$('msAi').addEventListener('change',function(){ if(this.value==='other') return; aiSitePick(this.value); aiSelSync(); });
+$('msCopy').addEventListener('click',function(){
+  if(!msCtx) return;
+  qtSend(msText(msCtx.sn,msCtx.cn,cmPageInfo(msCtx.sid,msCtx.cid).line),this,'Copy message and open AI');
+});
+$('msSave').addEventListener('click',function(){
+  if(!msCtx) return;
+  var t=String($('msSrc').value||'').replace(/\r/g,'').split('\n').filter(function(l){ return l.trim().indexOf('```')!==0; }).join('\n').trim();
+  if(!t){ $('msErr').textContent='Paste the AI answer first.'; return; }
+  if(t.length>MS_MAX) t=t.slice(0,MS_MAX);
+  if(!msPut(msCtx.cid,t)){ $('msErr').textContent='Could not save. The browser storage may be full.'; return; }
+  $('msErr').textContent=''; $('msSrc').value=''; msShow();
+  var v=$('msView'); try{ v.scrollTop=0; }catch(e){}
+});
+$('msDel').addEventListener('click',function(){
+  if(!msCtx) return; var cid=msCtx.cid;
+  appConfirm('Delete the saved micro-syllabus?',function(){ msDrop(cid); msShow(); },{yes:'Delete',danger:true});
+});
+$('msCopyMap').addEventListener('click',function(){
+  if(!msCtx) return; var e=msGet(msCtx.cid); if(!e) return; var b=this, done=false;
+  var a=document.createElement('textarea'); a.value=e.t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+  try{ done=document.execCommand('copy'); }catch(x){} document.body.removeChild(a);
+  if(!done&&navigator.clipboard&&navigator.clipboard.writeText){ try{ navigator.clipboard.writeText(e.t); done=true; }catch(x){} }
+  b.textContent=done?'Copied':'Copy failed'; setTimeout(function(){ b.textContent='Copy micro-syllabus'; },2000);
+});
 function qcClose(){ $('qcModal').classList.add('hidden'); }
 $('qcClose').addEventListener('click',qcClose);
 $('qcActs').addEventListener('click',function(e){
@@ -6436,6 +6859,7 @@ function qtBkSave(openAfter){
   if(openAfter!==false) qtPdf(c.sid,c.cid,false);
 }
 function qtBkDrop(sid,cids){
+  try{ (cids||[]).forEach(function(id){ cmDrop(id); msDrop(id); }); }catch(e){}
   var t=bkTable(), ch=false;
   if(sid&&t['sub:'+sid]){ delete t['sub:'+sid]; ch=true; }
   (cids||[]).forEach(function(id){ if(t['ch:'+id]){ delete t['ch:'+id]; ch=true; } });
@@ -6884,10 +7308,452 @@ $('bkSave').addEventListener('click',function(){
   bkGo(bkTopicNow);
 });
 $('bkPage').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('bkSave').click(); } });
+/* ===== v136: MOCK TEST (full-length exam: 100 to 200 questions, +1 right, -0.25 wrong, 0 blank) ===== */
+var MK_SUBJ=[['med','Medicine','c',18],['surg','Surgery','c',18],['obg','Obstetrics & Gynaecology','c',12],['paed','Paediatrics','c',12],['orth','Orthopaedics','c',10],['ent','ENT','c',10],['opth','Ophthalmology','c',7],['anes','Anaesthesiology','c',7],['psy','Psychiatry','c',7],['radi','Radiology','c',7],['derm','Dermatology','c',7],['anat','Anatomy','p',12],['phys','Physiology','p',12],['path','Pathology','p',10],['phar','Pharmacology','p',10],['bioc','Biochemistry','p',8],['micr','Microbiology','p',8],['cmed','Community Medicine','p',10],['forn','Forensic Medicine','p',5],['cpd','CPD topics','p',10]];
+var MK_GUESS=[['cmed',/community|preventive|\bpsm\b|public health|biostat|epidemiolog|research method/],['forn',/forensic|\bfmt\b|toxicolog|jurisprud/],['cpd',/\bcpd\b|ethic|rational drug|infection control|\bbls\b|\bacls\b|communication|professionalism/],['anat',/anat|histolog|embryolog/],['phys',/physiolog/],['bioc',/biochem/],['path',/patholog/],['phar',/pharmac/],['micr',/microbio|immunolog|parasitolog|bacteriolog|virolog/],['obg',/obstet|gyn|\bobg\b/],['paed',/paed|pedia/],['orth',/ortho/],['ent',/\bent\b|otorhino|ear,? nose/],['opth',/ophth|\beye\b/],['anes',/anaes|anes/],['psy',/psych/],['radi',/radiolog|imaging/],['derm',/dermat|venere|\bskin\b/],['surg',/surg/],['med',/medicine|\bmed\b/]];
+var MK_LVN={R:'Recall',U:'Understanding',C:'Clinical',H:'Higher'};
+var MK_MIX={exam:{R:.5,U:.3,C:.14,H:.06},think:{R:.3,U:.3,C:.25,H:.15},facts:{R:.7,U:.2,C:.07,H:.03}};
+var MK_FOLD='Mock tests\u0004~mock';
+function mkLvParse(s){ s=String(s||'').toLowerCase(); if(/^rec|^fact|^r$/.test(s)) return 'R'; if(/^und|^u$/.test(s)) return 'U'; if(/^cli|^app|^c$/.test(s)) return 'C'; if(/^hig|^h$|^hots|^adv/.test(s)) return 'H'; return ''; }
+function mkGuess(name){ var n=String(name||'').toLowerCase(), r=''; MK_GUESS.some(function(g){ if(g[1].test(n)){ r=g[0]; return true; } return false; }); return r; }
+function mkLabel(k){ var r='Other subjects'; MK_SUBJ.forEach(function(s){ if(s[0]===k) r=s[1]; }); return r; }
+function mkLevel(q){
+  if(q.lv&&MK_LVN[q.lv]) return q.lv;
+  var t=String(q.q||''), L=t.length;
+  var clin=/\b\d{1,3}\s*-?\s*(year|yr|month|week|day)s?\s*-?\s*old\b|\bpresents? with\b|\bpresented with\b|\bcomplain(s|ed|ing)? of\b|\bbrought (to|in)\b|\ba (male|female) (patient|child|infant|neonate)\b|\bon examination\b|\bpatient (is|was|has|had|with)\b/i.test(t);
+  if(clin){
+    var step=/next (best )?step|most appropriate (management|treatment|investigation|next)|best (initial )?(management|treatment|investigation)|drug of choice|investigation of choice/i.test(t);
+    var labs=(t.match(/\d+(\.\d+)?\s*(mg|g|mmol|meq|mm ?hg|\/min|bpm|%|u\/l|iu|cells|kg)/gi)||[]).length;
+    if(L>=420||labs>=3||(step&&L>=260)) return 'H';
+    return 'C';
+  }
+  if(/^assertion|assertion \(a\)|\bwhy\b|\bbecause\b|mechanism|\bexplain|reason for|best explains|\brole of\b|most likely (cause|reason|explanation)|pathogenesis|pathophysiolog|\bresults? in\b|\bleads? to\b|consequence/i.test(t)) return 'U';
+  return 'R';
+}
+function mkHash(s){ var h=2166136261; for(var z=0;z<s.length;z++){ h^=s.charCodeAt(z); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
+function mkQH(q){ return mkHash(qKey(q)); }
+function mkJ(k,d){ try{ var o=JSON.parse(sget(k)||'null'); return (o&&typeof o==='object')?o:d; }catch(e){ return d; } }
+function mkCfg(){
+  var c=mkJ('mcq_mockcfg',{}); if(!c||Array.isArray(c)) c={};
+  if(!c.w||typeof c.w!=='object') c.w={};
+  if(!c.map||typeof c.map!=='object') c.map={};
+  if(!(c.n>=100&&c.n<=200)) c.n=200;
+  if(!MK_MIX[c.mix]) c.mix='exam';
+  if(['smart','fresh','any'].indexOf(c.pol)<0) c.pol='smart';
+  return c;
+}
+function mkCfgSave(c){ sset('mcq_mockcfg',JSON.stringify(c)); }
+function mkWeights(c){ var w={}; MK_SUBJ.forEach(function(s){ var v=parseFloat(c.w[s[0]]); w[s[0]]=(v>=0)?v:s[3]; }); return w; }
+function mkRecs(){ var a=mkJ('mcq_mocks',[]); return Array.isArray(a)?a:[]; }
+function mkRecsSave(a){ return sset('mcq_mocks',JSON.stringify(a)); }
+/* what you have already seen: a saved list plus a fresh scan of all attempts (practice and mock) */
+function mkSeenReg(){ var o=mkJ('mcq_seen',{}); return Array.isArray(o)?{}:o; }
+function mkSeenAdd(arr,res,isMock,ts){
+  var m=mkSeenReg();
+  arr.forEach(function(q,k){
+    if(!q||q.card||!q.opts) return;
+    var r=res&&res[k], s=r&&r.s;
+    if(!isMock&&s!=='right'&&s!=='wrong') return;
+    var h=mkQH(q), e=m[h]||[0,0,0];
+    e[0]++; e[1]=ts; e[2]=(s==='right')?0:1; m[h]=e;
+  });
+  sset('mcq_seen',JSON.stringify(m));
+}
+function mkSeenAll(){
+  var out={}, reg=mkSeenReg();
+  Object.keys(reg).forEach(function(h){ out[h]=reg[h].slice(); });
+  function put(q,s,ts){
+    if(!q||q.card||!q.opts||(s!=='right'&&s!=='wrong')) return;
+    var h=mkQH(q), e=out[h];
+    if(!e) out[h]=[1,ts,s==='wrong'?1:0];
+    else if(ts>=e[1]){ e[1]=ts; e[2]=s==='wrong'?1:0; if(e[0]<1) e[0]=1; }
+  }
+  var map=sessMap();
+  Object.keys(map).forEach(function(k){
+    if(k.indexOf('\u0004~mock')>-1) return;
+    var sg=normSess(map[k]);
+    sg.history.forEach(function(h){ (h.qs||[]).forEach(function(q,ix){ var r=(h.results||[])[ix]; put(q,r&&r.s,h.fi||h.st||0); }); });
+    sg.actives.forEach(function(a){ (a.qs||[]).forEach(function(q,ix){ var r=(a.rs||[])[ix]; put(q,r&&r.s,a.up||a.st||0); }); });
+  });
+  return out;
+}
+/* the pool: every question with an answer key in a library subject, once */
+function mkPool(cfg){
+  var subs=qtSubs(), by={}, seen={}, pool=[], sn=mkSeenAll();
+  subs.forEach(function(s){ by[s.id]=s; });
+  qtSets.forEach(function(st){
+    if(st.sm) return;
+    var sub=by[st.qs]; if(!sub) return;
+    var key=cfg.map[sub.id]; if(!key) key=mkGuess(sub.name)||'other';
+    getParsed(st).forEach(function(q,ix){
+      if(q.card||!q.opts||q.opts.length<2||!q.ans) return;
+      var h=mkQH(q); if(seen[h]) return; seen[h]=1;
+      var e=sn[h], t=!e?0:(e[2]?2:3);
+      pool.push({q:q,set:st,ix:ix,h:h,sk:key,sid:sub.id,cid:st.qc||'',lv:mkLevel(q),t:t,l:e?e[1]:0});
+    });
+  });
+  return pool;
+}
+function mkShuffle(a){ for(var j=a.length-1;j>0;j--){ var x=Math.floor(Math.random()*(j+1)), t=a[j]; a[j]=a[x]; a[x]=t; } return a; }
+/* how many questions from each exam subject: by marks, and when a subject is short its share goes to the others */
+function mkAlloc(N,w,cap){
+  var q={}, rem=N, act=Object.keys(cap).filter(function(k){ return k!=='other'&&w[k]>0&&cap[k]>0; });
+  while(rem>1e-9&&act.length){
+    var tw=0; act.forEach(function(k){ tw+=w[k]; });
+    var capped=act.filter(function(k){ return rem*w[k]/tw>=cap[k]-1e-9; });
+    if(!capped.length){ act.forEach(function(k){ q[k]=rem*w[k]/tw; }); rem=0; break; }
+    capped.forEach(function(k){ q[k]=cap[k]; rem-=cap[k]; });
+    act=act.filter(function(k){ return capped.indexOf(k)<0; });
+  }
+  if(rem>1e-9&&cap.other>0){ var o=Math.min(rem,cap.other); q.other=o; rem-=o; }
+  var ks=Object.keys(q), res={}, sum=0;
+  ks.forEach(function(k){ res[k]=Math.min(cap[k],Math.floor(q[k]+1e-9)); sum+=res[k]; });
+  var left=Math.min(N,ks.reduce(function(a,k){ return a+cap[k]; },0))-sum;
+  ks.slice().sort(function(a,b){ return (q[b]-Math.floor(q[b]))-(q[a]-Math.floor(q[a])); }).forEach(function(k){ if(left>0&&res[k]<cap[k]){ res[k]++; left--; } });
+  ks.forEach(function(k){ if(left>0&&res[k]<cap[k]){ var add=Math.min(left,cap[k]-res[k]); res[k]+=add; left-=add; } });
+  return res;
+}
+function mkSplit(n,mix){
+  var ks=['R','U','C','H'], r={}, s=0;
+  ks.forEach(function(k){ r[k]=Math.floor(n*mix[k]); s+=r[k]; });
+  ks.slice().sort(function(a,b){ return (n*mix[b]-r[b])-(n*mix[a]-r[a]); }).forEach(function(k){ if(s<n){ r[k]++; s++; } });
+  return r;
+}
+function mkChapterPick(c,k,size){
+  var qm={}, ids=[], out=[];
+  c.forEach(function(x){ var id=x.sid+'|'+x.cid; if(!qm[id]){ qm[id]=[]; ids.push(id); } qm[id].push(x); });
+  while(out.length<k&&ids.length){
+    var tot=0, ws=ids.map(function(id){ var w=Math.pow(size[id]||1,.7); tot+=w; return w; }), r=Math.random()*tot, ix=0;
+    while(ix<ws.length-1&&r>=ws[ix]){ r-=ws[ix]; ix++; }
+    var id2=ids[ix]; out.push(qm[id2].shift());
+    if(!qm[id2].length) ids.splice(ix,1);
+  }
+  return out;
+}
+function mkSelect(list,quota,mix,size){
+  var target=mkSplit(quota,mix), got=[], used={};
+  function take(f,k){
+    if(k<=0) return;
+    var c=list.filter(function(x){ return !used[x.h]&&f(x); });
+    mkChapterPick(c,k,size).forEach(function(x){ used[x.h]=1; got.push(x); });
+  }
+  [0,2,3].forEach(function(t){
+    ['H','C','U','R'].forEach(function(L){
+      var have=got.filter(function(x){ return x.lv===L; }).length;
+      take(function(x){ return x.t===t&&x.lv===L; },Math.min(target[L]-have,quota-got.length));
+    });
+  });
+  [0,2,3].forEach(function(t){ take(function(x){ return x.t===t; },quota-got.length); });
+  return got;
+}
+function mkPlan(N,cfg,pool){
+  pool=pool||mkPool(cfg);
+  var w=mkWeights(cfg), keys=MK_SUBJ.map(function(s){ return s[0]; }).concat(['other']);
+  var elig=pool.filter(function(x){ return cfg.pol==='any'||(cfg.pol==='fresh'?x.t===0:true); });
+  var cap={}, fresh={}, tot={};
+  keys.forEach(function(k){ cap[k]=0; fresh[k]=0; tot[k]=0; });
+  pool.forEach(function(x){ tot[x.sk]=(tot[x.sk]||0)+1; if(x.t===0) fresh[x.sk]=(fresh[x.sk]||0)+1; });
+  elig.forEach(function(x){ cap[x.sk]=(cap[x.sk]||0)+1; });
+  var sw=0; MK_SUBJ.forEach(function(s){ sw+=w[s[0]]; });
+  var ideal={}; keys.forEach(function(k){ ideal[k]=(k==='other'||!sw)?0:N*w[k]/sw; });
+  var res=mkAlloc(N,w,cap), got=0;
+  keys.forEach(function(k){ got+=res[k]||0; });
+  return {N:N,got:got,w:w,cap:cap,fresh:fresh,tot:tot,ideal:ideal,quota:res,keys:keys,elig:elig,pool:pool,poolFresh:pool.filter(function(x){ return x.t===0; }).length};
+}
+function mkBuild(N,cfg,pool){
+  var p=mkPlan(N,cfg,pool), mix=MK_MIX[cfg.mix], size={}, items=[];
+  p.pool.forEach(function(x){ var id=x.sid+'|'+x.cid; size[id]=(size[id]||0)+1; });
+  mkShuffle(p.elig);
+  p.elig.sort(function(a,b){ return (a.t-b.t)||(a.t>=2?(a.l-b.l):0); });
+  p.keys.forEach(function(k){
+    var q=p.quota[k]||0; if(!q) return;
+    var list=p.elig.filter(function(x){ return x.sk===k; });
+    items=items.concat(mkSelect(list,q,mix,size));
+  });
+  p.items=mkShuffle(items);
+  return p;
+}
+/* ---------- screens ---------- */
+function mkAgo(ts){ var d=Math.floor((Date.now()-ts)/864e5); return d<=0?'today':d===1?'yesterday':d+' days ago'; }
+function mkDate(ts){ var d=new Date(ts); return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
+function mkNum(x){ return String(Math.round(x*100)/100); }
+function mkPct(r){ return r.max>0?Math.round(r.marks/r.max*1000)/10:0; }
+function mkActive(){
+  var best=null, map=sessMap();
+  Object.keys(map).forEach(function(k){
+    if(k.indexOf('\u0004~mock')<0) return;
+    normSess(map[k]).actives.forEach(function(a){ if(a&&a.qs&&a.qs.length&&(!best||(a.up||0)>(best.up||0))) best=a; });
+  });
+  return best;
+}
+function mkCardRender(){
+  var rs=mkRecs(), st=$('mkStat'), rb=$('mkResume');
+  if(!rs.length){ st.className='mk-stat empty'; st.textContent='No mock test taken yet. Your first one will start your progress graph.'; }
+  else {
+    var l=rs[rs.length-1];
+    st.className='mk-stat';
+    st.innerHTML='<b>'+esc(mkNum(l.marks))+' / '+esc(mkNum(l.max))+'</b><span>'+esc(String(mkPct(l)))+'% in your last mock test, '+esc(mkAgo(l.at))+(rs.length>1?' \u00b7 '+rs.length+' taken':'')+'</span>';
+  }
+  var a=mkActive();
+  rb.classList.toggle('hidden',!a);
+  if(a) rb.textContent='Resume mock test ('+(a.an||0)+' of '+a.qs.length+' answered)';
+}
+function mkMenuShow(on){ $('mkMenu').classList.toggle('hidden',!on); $('mkMenuBtn').setAttribute('aria-expanded',on?'true':'false'); }
+var mkMinsTouched=false, mkPoolCache=null;
+function mkOpenSetup(){
+  mkMenuShow(false);
+  var c=mkCfg(); $('mkN').value=c.n; $('mkMix').value=c.mix; $('mkPol').value=c.pol;
+  mkMinsTouched=false; $('mkMins').value=Math.round(c.n*0.9);
+  mkPoolCache=null; mkSetupRender();
+  $('mkModal').classList.remove('hidden');
+}
+function mkNow(){ var n=parseInt($('mkN').value,10); if(!(n>=100)) n=100; if(n>200) n=200; return n; }
+function mkSetupRender(){
+  var c=mkCfg(), n=mkNow();
+  c.n=n; c.mix=$('mkMix').value; c.pol=$('mkPol').value; mkCfgSave(c);
+  [].slice.call($('mkSeg').querySelectorAll('button')).forEach(function(b){ b.setAttribute('aria-pressed',parseInt(b.getAttribute('data-n'),10)===parseInt($('mkN').value,10)?'true':'false'); });
+  if(!mkPoolCache) mkPoolCache=mkPool(c);
+  var p=mkPlan(n,c,mkPoolCache), h='', lastG='';
+  var anyShown=false;
+  MK_SUBJ.concat([['other','Other subjects','x',0]]).forEach(function(s){
+    var k=s[0], q=p.quota[k]||0, id=p.ideal[k]||0;
+    if(!q&&!id&&!(p.tot[k]>0&&k!=='other')) { if(!(k!=='other'&&id>0)) return; }
+    if(!q&&!id) return;
+    var g=s[2]==='c'?'Clinical':s[2]==='p'?'Pre-clinical and allied':'Fillers';
+    if(g!==lastG){ h+='<div class="mk-grp">'+g+'</div>'; lastG=g; }
+    var mx=Math.max(1,n*0.18), diff=q-Math.round(id), note='';
+    if(k==='other') note='<small class="up">filler</small>';
+    else if(diff>=2) note='<small class="up">+'+diff+' extra</small>';
+    else if(diff<=-2) note='<small class="dn">'+diff+' short</small>';
+    h+='<div class="mk-pr"><span class="nm" title="'+esc(s[1])+'">'+esc(s[1])+'</span><span class="tr"><i style="width:'+Math.min(100,q/mx*100)+'%"></i>'+(id>0?'<u style="left:'+Math.min(100,id/mx*100)+'%" title="Exam share"></u>':'')+'</span><span class="ct">'+q+note+'</span></div>';
+    anyShown=true;
+  });
+  $('mkPlan').innerHTML=anyShown?h:'<div class="mk-empty">No questions yet. Practise a chapter or add fresh questions first.</div>';
+  var nSub=0; p.keys.forEach(function(k){ if(p.quota[k]>0) nSub++; });
+  $('mkSum').textContent=p.got?('This test: '+p.got+' questions from '+nSub+(nSub===1?' subject':' subjects')+'. '+p.poolFresh+' of your '+p.pool.length+' questions are unseen.'):'There are no questions to build a test from yet.';
+  var wr='';
+  if(p.pool.length&&p.got<n) wr='Only '+p.got+' questions fit these settings, so the test will be shorter. '+(c.pol==='fresh'?'Choose "Unseen first, then weak ones" to use more questions, or add fresh questions.':'Add fresh questions to make it longer.');
+  else if(p.got&&c.pol==='smart'&&p.poolFresh<p.got) wr=(p.got-Math.min(p.poolFresh,p.got))+' of the '+p.got+' questions will be ones you have seen before. Add fresh questions to make the test fairer.';
+  else if(p.got&&c.pol==='fresh'&&p.poolFresh<n) wr='Only '+p.poolFresh+' unseen questions exist. Add fresh questions for a full-length test.';
+  $('mkWarn').textContent=wr;
+  $('mkNote').textContent='Bigger chapters get more questions. Subjects with too few questions give their share to the others. Every question counts +1, so a 200-question test is out of 200.';
+  $('mkGo').disabled=!p.got;
+  return p;
+}
+$('mkN').addEventListener('input',function(){ if(!mkMinsTouched) $('mkMins').value=Math.round(mkNow()*0.9); mkSetupRender(); });
+$('mkSeg').addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('button[data-n]'):null; if(!b) return; $('mkN').value=b.getAttribute('data-n'); if(!mkMinsTouched) $('mkMins').value=Math.round(mkNow()*0.9); mkSetupRender(); });
+$('mkMins').addEventListener('input',function(){ mkMinsTouched=true; });
+$('mkMix').addEventListener('change',mkSetupRender);
+$('mkPol').addEventListener('change',mkSetupRender);
+$('mkCancel').addEventListener('click',function(){ $('mkModal').classList.add('hidden'); });
+$('mkMore').addEventListener('click',function(){ $('mkModal').classList.add('hidden'); mkOpenFresh(); });
+function mkNextName(){
+  var mx=0; function look(nm){ var m=/^mock test (\d+)$/i.exec(nm||''); if(m&&+m[1]>mx) mx=+m[1]; }
+  qtSets.forEach(function(s){ if(s.sm==='mock') look(s.name); }); mkRecs().forEach(function(r){ look(r.name); });
+  return 'Mock test '+(mx+1);
+}
+function mkGo(){
+  var c=mkCfg(), n=mkNow(), mins=parseFloat($('mkMins').value);
+  if(!(mins>0)){ appAlert('Type the time in minutes.'); return; }
+  c.n=n; c.mix=$('mkMix').value; c.pol=$('mkPol').value; mkCfgSave(c);
+  var b=mkBuild(n,c,mkPoolCache||mkPool(c)), items=b.items;
+  if(items.length<10){ appAlert('There are not enough questions yet. Add more questions or fresh questions first.'); return; }
+  var recs=items.map(function(it){
+    var q=it.q, o={q:q.q,num:q.num,topic:mkLabel(it.sk),opts:q.opts,ans:q.ans,marks:1,check:!!q.check,exp:q.exp||'',why:q.why||{},lv:it.lv};
+    return o;
+  });
+  var src=qsToText(recs), nm=mkNextName();
+  var saved=qtSetSave({name:nm,src:src,n:recs.length,d:Date.now(),f:MK_FOLD,qs:'~mock',qc:'',mx:1,sm:'mock'});
+  var pics=items.map(function(it){ return {q:it.q,set:it.set,num:it.q.num?String(it.q.num):String(it.ix+1)}; });
+  var pre=sessKey(saved.name,saved.f||'')+'\u0002';
+  $('mkModal').classList.add('hidden'); $('mkGo').disabled=true;
+  picMovePrefix(pre,null,'','',function(){ qtCopyPics(pics,saved,function(){ $('mkGo').disabled=false; mkLaunch(saved,recs.length,mins); }); });
+}
+function mkLaunch(saved,N,mins){
+  var pv={ex:examOn,mins:$('mins').value,rf:$('rangeFrom').value,rt:$('rangeTo').value};
+  examOn=true; $('mins').value=String(mins); $('rangeFrom').value='1'; $('rangeTo').value='';
+  try{ startFromLibrary(saved,{count:N,shuffle:false,neg:0.25,negTxt:QG_NEG['0.25']}); }
+  finally{ examOn=pv.ex; $('mins').value=pv.mins; $('rangeFrom').value=pv.rf; $('rangeTo').value=pv.rt; }
+}
+$('mkGo').addEventListener('click',mkGo);
+$('mkStart').addEventListener('click',mkOpenSetup);
+$('mkResume').addEventListener('click',function(){ var a=mkActive(); if(a) resumeActive(a); });
+$('mkMenuBtn').addEventListener('click',function(e){ e.stopPropagation(); mkMenuShow($('mkMenu').classList.contains('hidden')); });
+document.addEventListener('click',function(e){ if(!$('mkMenu').classList.contains('hidden')&&!(e.target.closest&&e.target.closest('#mkMenu'))) mkMenuShow(false); });
+$('mkMenu').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-mk]'):null; if(!b) return;
+  mkMenuShow(false); var a=b.getAttribute('data-mk');
+  if(a==='prog') mkOpenProg(); else if(a==='hist') mkOpenHist(); else if(a==='subj') mkOpenSubj(); else if(a==='fresh') mkOpenFresh(); else if(a==='qset') $('qsetModal').classList.remove('hidden');
+});
+$('qsetClose').addEventListener('click',function(){ $('qsetModal').classList.add('hidden'); });
+/* ---------- result record (called when a test finishes) ---------- */
+function mkAfterFinish(data,aid){
+  var src=qsSource; if(!src) return;
+  var ts=Date.now(), isMock=(src.folder||'').indexOf('\u0004~mock')>-1;
+  var md=$('mkDone');
+  if(!isMock){ mkSeenAdd(qs,results,false,ts); return; }
+  if(isRetry) return;
+  var n=data.n, subj={}, lvl={}, k;
+  for(k=0;k<n;k++){
+    var q=qs[k], r=results[k], s=(r&&r.s)||'skipped', sj=q.topic||'General', L=q.lv||mkLevel(q);
+    var a=subj[sj]||(subj[sj]=[0,0,0]), b=lvl[L]||(lvl[L]=[0,0,0]);
+    a[0]++; b[0]++; if(s==='right'){ a[1]++; b[1]++; } else if(s==='wrong'){ a[2]++; b[2]++; }
+  }
+  var rec={id:ts+'',aid:aid||0,at:ts,name:src.name,folder:src.folder||'',n:n,total:qs.length,right:data.rq,wrong:data.wr,skip:data.sk,marks:data.m,max:data.mtR,ms:Math.round(spentMs||0),limit:examMs||0,subj:subj,lvl:lvl,early:!!data.early,tu:!!data.timeIsUp};
+  var all=mkRecs(), prev=null; all=all.filter(function(r){ return !(aid&&r.aid===aid); });
+  if(all.length) prev=all[all.length-1];
+  all.push(rec); if(!mkRecsSave(all)) appAlert('Could not save the mock test result. Browser storage may be full.');
+  mkSeenAdd(qs,results,true,ts);
+  var h='<h3>'+esc(src.name)+'</h3><p class="cmp">'+esc(mkNum(rec.marks))+' of '+esc(mkNum(rec.max))+' marks ('+mkPct(rec)+'%)';
+  if(prev){ var d=Math.round((mkPct(rec)-mkPct(prev))*10)/10; h+=' \u00b7 <span class="'+(d>=0?'up':'dn')+'">'+(d>=0?'+':'')+d+' points</span> compared with your last mock test'; }
+  h+='</p><div>';
+  ['R','U','C','H'].forEach(function(L){ var v=lvl[L]; if(!v) return; var p=Math.round(v[1]/v[0]*100); h+='<div class="mk-hb"><span>'+MK_LVN[L]+'</span><span class="tr"><i style="width:'+p+'%"></i></span><span class="ct">'+p+'%<small>'+v[1]+' of '+v[0]+'</small></span></div>'; });
+  h+='</div><p class="mk-legend">Your progress graph is in Mock test, More, Progress.</p>';
+  md.innerHTML=h; md.classList.remove('hidden');
+}
+/* ---------- progress (bar graph) ---------- */
+var mkpTab='score', mkpSel=-1;
+function mkOpenProg(){ mkpTab='score'; mkpSel=-1; mkProgRender(); $('mkProgModal').classList.remove('hidden'); }
+function mkProgRender(){
+  var rs=mkRecs(), b=$('mkpBody');
+  [].slice.call($('mkProgModal').querySelectorAll('.mk-tabs button')).forEach(function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-t')===mkpTab?'true':'false'); });
+  $('mkpSub').textContent=rs.length?(rs.length+(rs.length===1?' mock test':' mock tests')+' taken. Higher is better.'):'';
+  if(!rs.length){ b.innerHTML='<div class="mk-empty">Your graph appears after your first mock test.</div>'; return; }
+  var h='';
+  if(mkpTab==='score'){
+    var show=rs.slice(-30), off=rs.length-show.length, avg=0;
+    rs.forEach(function(r){ avg+=mkPct(r); }); avg=avg/rs.length;
+    if(mkpSel<0||mkpSel>=rs.length) mkpSel=rs.length-1;
+    h+='<div class="mk-chart"><div class="mk-scroll"><div class="mk-bars" role="group" aria-label="Score of each mock test">';
+    show.forEach(function(r,ix){
+      var p=Math.max(0,Math.min(100,mkPct(r))), idx=ix+off;
+      h+='<button type="button" class="mk-bar" data-i="'+idx+'" aria-pressed="'+(idx===mkpSel)+'" aria-label="'+esc(r.name)+': '+mkPct(r)+' percent"><span class="v" style="bottom:'+p+'%">'+Math.round(mkPct(r))+'</span><i style="height:'+p+'%"></i></button>';
+    });
+    h+='<div class="mk-avg" style="bottom:'+Math.max(0,Math.min(100,avg))+'%"><span>average '+Math.round(avg)+'%</span></div></div>';
+    h+='<div class="mk-dates">'+show.map(function(r){ return '<span>'+esc(mkDate(r.at))+'</span>'; }).join('')+'</div></div></div>';
+    var r=rs[mkpSel], tm=r.ms?Math.round(r.ms/60000):0;
+    h+='<div class="mk-detail"><b>'+esc(r.name)+'</b> <span class="sub">'+esc(mkDate(r.at))+' \u00b7 '+esc(mkNum(r.marks))+' of '+esc(mkNum(r.max))+' marks ('+mkPct(r)+'%)</span><div class="g3"><div><big>'+r.right+'</big><small>Right</small></div><div><big>'+r.wrong+'</big><small>Wrong</small></div><div><big>'+r.skip+'</big><small>Blank</small></div><div><big>'+(tm?tm+'m':'-')+'</big><small>Time</small></div></div></div>';
+    if(rs.length>=2){ var f=mkPct(rs[0]), l=mkPct(rs[rs.length-1]), d=Math.round((l-f)*10)/10; h+='<p class="mk-legend">First mock '+f+'%, latest '+l+'% ('+(d>=0?'+':'')+d+' points). The dashed line is your average.</p>'; }
+  } else {
+    var agg={}, last=rs[rs.length-1], key=mkpTab==='subj'?'subj':'lvl';
+    rs.forEach(function(r){ var o=r[key]||{}; Object.keys(o).forEach(function(k){ var a=agg[k]||(agg[k]=[0,0,0]); a[0]+=o[k][0]; a[1]+=o[k][1]; a[2]+=o[k][2]; }); });
+    var names=Object.keys(agg).filter(function(k){ return agg[k][0]>0; });
+    names.sort(function(x,y){ return agg[x][1]/agg[x][0]-agg[y][1]/agg[y][0]; });
+    if(!names.length){ h='<div class="mk-empty">No data yet.</div>'; }
+    else {
+      names.forEach(function(k){
+        var a=agg[k], p=Math.round(a[1]/a[0]*100), lv=(last[key]||{})[k], lp=lv?Math.round(lv[1]/lv[0]*100):null, lab=mkpTab==='lvl'?(MK_LVN[k]||k):k;
+        h+='<div class="mk-hb"><span>'+esc(lab)+'</span><span class="tr"><i style="width:'+p+'%"></i>'+(lp!=null?'<u style="left:calc('+lp+'% - 1px)" title="Latest mock"></u>':'')+'</span><span class="ct">'+p+'%<small>'+a[1]+' of '+a[0]+'</small></span></div>';
+      });
+      h+='<p class="mk-legend">Bar: right answers across all mock tests'+(rs.length>1?'. Black mark: your latest mock test':'')+'. Weakest first.</p>';
+    }
+  }
+  b.innerHTML=h;
+}
+$('mkProgModal').addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('.mk-tabs button'):null; if(t){ mkpTab=t.getAttribute('data-t'); mkProgRender(); return; }
+  var b=e.target.closest?e.target.closest('.mk-bar'):null; if(b){ mkpSel=parseInt(b.getAttribute('data-i'),10); mkProgRender(); }
+});
+$('mkpClose').addEventListener('click',function(){ $('mkProgModal').classList.add('hidden'); });
+/* ---------- past mock tests ---------- */
+function mkOpenHist(){ mkHistRender(); $('mkHistModal').classList.remove('hidden'); }
+function mkHistRender(){
+  var rs=mkRecs(), box=$('mkhList'); box.innerHTML='';
+  $('mkhSub').textContent=rs.length?'Newest first.':'';
+  if(!rs.length){ box.innerHTML='<div class="mk-empty">No mock tests yet.</div>'; return; }
+  rs.slice().reverse().forEach(function(r){
+    var d=document.createElement('div'); d.className='mk-hr';
+    d.innerHTML='<span class="t"><b>'+esc(r.name)+'</b><small>'+esc(mkDate(r.at))+' \u00b7 '+r.right+' right, '+r.wrong+' wrong, '+r.skip+' blank</small></span><span class="sc">'+esc(mkNum(r.marks))+' / '+esc(mkNum(r.max))+'</span><button type="button" data-a="see" data-id="'+esc(r.id)+'">Result</button><button type="button" class="d" data-a="del" data-id="'+esc(r.id)+'">Delete</button>';
+    box.appendChild(d);
+  });
+}
+$('mkhList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-a]'):null; if(!b) return;
+  var id=b.getAttribute('data-id'), rec=null; mkRecs().forEach(function(r){ if(r.id===id) rec=r; }); if(!rec) return;
+  if(b.getAttribute('data-a')==='see'){
+    var ent=null; getSess(rec.name,rec.folder).history.forEach(function(h){ if(String(h.id)===String(rec.aid)) ent=h; });
+    if(!ent){ appAlert('The saved answers for this test are no longer in the app, but the score is kept.'); return; }
+    $('mkHistModal').classList.add('hidden'); showHistoryResult(ent,{name:rec.name,folder:rec.folder});
+  } else {
+    appConfirm('Delete "'+rec.name+'" and its saved questions and answers? Its score leaves your progress graph.',function(){
+      var all=mkRecs().filter(function(r){ return r.id!==id; }); mkRecsSave(all);
+      var pre=sessKey(rec.name,rec.folder||'')+'\u0002';
+      qtSetDelete(rec.name,rec.folder||''); picMovePrefix(pre,null,'','',function(){}); _parseCache={};
+      mkHistRender(); mkCardRender();
+    },{yes:'Delete',danger:true});
+  }
+});
+$('mkhClose').addEventListener('click',function(){ $('mkHistModal').classList.add('hidden'); });
+/* ---------- subjects and weights ---------- */
+function mkOpenSubj(){ mkSubjRender(); $('mkSubjModal').classList.remove('hidden'); }
+function mkSubjRender(){
+  var c=mkCfg(), subs=qtSubs(), pool=mkPool(c), cnt={};
+  pool.forEach(function(x){ var a=cnt[x.sid]||(cnt[x.sid]=[0,0]); a[0]++; if(x.t===0) a[1]++; });
+  var opts=function(sel){ var h=''; MK_SUBJ.forEach(function(s){ h+='<option value="'+s[0]+'"'+(s[0]===sel?' selected':'')+'>'+esc(s[1])+'</option>'; }); h+='<option value="other"'+(sel==='other'?' selected':'')+'>Not in the exam list (filler only)</option>'; return h; };
+  var h='';
+  subs.forEach(function(s){ var cur=c.map[s.id]||mkGuess(s.name)||'other', a=cnt[s.id]||[0,0]; h+='<div class="mk-sj"><span><b>'+esc(s.name)+'</b><br><small>'+a[0]+' questions, '+a[1]+' unseen</small></span><select data-sid="'+esc(s.id)+'" aria-label="Exam subject for '+esc(s.name)+'">'+opts(cur)+'</select></div>'; });
+  $('mksMap').innerHTML=h||'<div class="mk-empty">Add subjects to your library first.</div>';
+  var w=mkWeights(c), g='', tot=0;
+  MK_SUBJ.forEach(function(s){ tot+=w[s[0]]; g+='<div class="mk-wg"><span>'+esc(s[1])+'</span><input type="number" min="0" step="1" value="'+w[s[0]]+'" data-k="'+s[0]+'" class="mk-num" aria-label="Marks for '+esc(s[1])+'"></div>'; });
+  $('mksW').innerHTML=g; $('mksTot').textContent='(total '+tot+')';
+}
+$('mksMap').addEventListener('change',function(e){ var s=e.target.getAttribute&&e.target.getAttribute('data-sid'); if(!s) return; var c=mkCfg(); c.map[s]=e.target.value; mkCfgSave(c); mkPoolCache=null; });
+$('mksW').addEventListener('input',function(e){ var k=e.target.getAttribute&&e.target.getAttribute('data-k'); if(!k) return; var c=mkCfg(), v=parseFloat(e.target.value); c.w[k]=(v>=0)?v:0; mkCfgSave(c); var t=0,w=mkWeights(c); MK_SUBJ.forEach(function(s){ t+=w[s[0]]; }); $('mksTot').textContent='(total '+t+')'; });
+$('mksReset').addEventListener('click',function(){ var c=mkCfg(); c.w={}; mkCfgSave(c); mkSubjRender(); });
+$('mksClose').addEventListener('click',function(){ $('mkSubjModal').classList.add('hidden'); mkPoolCache=null; if(!$('mkModal').classList.contains('hidden')) mkSetupRender(); });
+/* ---------- add fresh questions (reserve for mock tests) ---------- */
+function mkOpenFresh(){
+  var subs=qtSubs(); if(!subs.length){ appAlert('Add a subject and a chapter to your library first.'); return; }
+  $('mkfSub').innerHTML=subs.map(function(s){ return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'; }).join('');
+  mkfChapters(); $('mkfSrc').value=''; $('mkfErr').textContent=''; $('mkFreshModal').classList.remove('hidden');
+}
+function mkfChapters(){
+  var sid=$('mkfSub').value, sub=null; qtSubs().forEach(function(s){ if(s.id===sid) sub=s; });
+  $('mkfCh').innerHTML=sub&&sub.ch.length?sub.ch.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'; }).join(''):'<option value="">(no chapters yet)</option>';
+}
+$('mkfSub').addEventListener('change',mkfChapters);
+function mkfMsg(sn,cn,n){
+  return 'I may have attached the book or PDF for the chapter "'+cn+'" (subject: '+sn+'). If I did not attach anything, use standard MBBS textbooks.\n'+
+  'Make '+n+' NEW multiple-choice questions for a full-length mock exam in the style of MECEE-PG. Use fresh angles and new wording, so they are different from questions I may already have practised.\n'+
+  'Question types (use about this mix): 50% Recall (a fact to remember), 30% Understanding (needs a reason or mechanism), 14% Clinical (a short patient case: age, sex, symptoms, findings, then one question), 6% Higher (a multi-step clinical or reasoning question).\n'+
+  'Each question has 4 options, A to D, and exactly one correct option. Work out the answer yourself and double-check it. The wrong options are believable. Do not use "all of the above" or "none of the above". Do not give the answer away in the question. Explain only the correct option.\n\n'+
+  'Output only the formatted text inside one code block, in exactly this format:\n\n'+
+  '1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=1\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nExplanation: <only the correct option and its reason>\n\n'+
+  'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly "'+cn+'" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
+}
+$('mkfCopy').addEventListener('click',function(){
+  var sid=$('mkfSub').value, cid=$('mkfCh').value, sub=null, ch=null; qtSubs().forEach(function(s){ if(s.id===sid){ sub=s; s.ch.forEach(function(c){ if(c.id===cid) ch=c; }); } });
+  if(!sub||!ch){ $('mkfErr').textContent='Choose a subject and a chapter.'; return; }
+  var n=parseInt($('mkfN').value,10); if(!(n>=5)) n=20; if(n>60) n=60;
+  $('mkfErr').textContent=''; qtSend(mkfMsg(sub.name,ch.name,n),this,'Copy message and open AI');
+});
+$('mkfSave').addEventListener('click',function(){
+  var sid=$('mkfSub').value, cid=$('mkfCh').value, sub=null, ch=null; qtSubs().forEach(function(s){ if(s.id===sid){ sub=s; s.ch.forEach(function(c){ if(c.id===cid) ch=c; }); } });
+  if(!sub||!ch){ $('mkfErr').textContent='Choose a subject and a chapter.'; return; }
+  var src=$('mkfSrc').value, r=parse(src);
+  if(!r.list.length){ $('mkfErr').textContent='No questions found. Paste the AI answer here. Check the format.'; return; }
+  var k=1; while(qtSets.some(function(y){ return y.qs===sid&&y.qc===cid&&y.name.toLowerCase()==='mock reserve '+k; })) k++;
+  qtSetSave({name:'Mock reserve '+k,src:src,n:r.list.length,d:Date.now(),f:sub.name.slice(0,40)+'\u0004'+cid,qs:sid,qc:cid});
+  _parseCache={}; qtRefresh(); mkPoolCache=null;
+  $('mkFreshModal').classList.add('hidden');
+  appAlert('Saved '+r.list.length+' questions in '+ch.name+'. They stay unseen until a mock test uses them.');
+  if(!$('mkModal').classList.contains('hidden')) mkSetupRender();
+});
+$('mkfClose').addEventListener('click',function(){ $('mkFreshModal').classList.add('hidden'); });
+/* ---------- backup and restore of the small mock data ---------- */
+function mkBackup(){ var o={}, a=mkRecs(), c=sget('mcq_mockcfg'), s=sget('mcq_seen'); if(a.length) o.m=a; if(c) o.c=c; if(s) o.s=s; return Object.keys(o).length?o:null; }
+function mkRestore(o){
+  if(!o||typeof o!=='object') return 0; var n=0;
+  if(Array.isArray(o.m)){ var have=mkRecs(), ids={}; have.forEach(function(r){ ids[r.id]=1; }); var add=o.m.filter(function(r){ return r&&typeof r.id==='string'&&!ids[r.id]; }); if(add.length){ if(mkRecsSave(have.concat(add).sort(function(a,b){ return a.at-b.at; }))) n++; } }
+  if(typeof o.c==='string'&&o.c&&sget('mcq_mockcfg')===null){ if(sset('mcq_mockcfg',o.c)) n++; }
+  if(typeof o.s==='string'&&o.s){ try{ var inc=JSON.parse(o.s), cur=mkSeenReg(), ch=false; Object.keys(inc).forEach(function(h){ if(!cur[h]){ cur[h]=inc[h]; ch=true; } }); if(ch&&sset('mcq_seen',JSON.stringify(cur))) n++; }catch(e){} }
+  return n;
+}
+try{ mkCardRender(); }catch(e){}
 /* v129: BACK BUTTON. The phone Back button (or browser Back) now goes ONE step back: closes the top window, then the screen, and only when you are on the Library home it asks "Do you want to exit the app?". */
 (function(){
 var HB={seq:0,cur:0,leaving:false,first:false,tt:null};
-var MODAL_BTN={resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',qcModal:'qcClose',qtDelModal:'qtDelCancel',qtQModal:'qtQClose',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',bookModal:'bkCancel',libMoreModal:'lmClose',setModal:'setClose',qgModal:'qgCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexClose'};
+var MODAL_BTN={resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',qcModal:'qcClose',cmModal:'cmClose',msModal:'msClose',qtDelModal:'qtDelCancel',qtQModal:'qtQClose',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',bookModal:'bkCancel',libMoreModal:'lmClose',setModal:'setClose',qgModal:'qgCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexClose',mkModal:'mkCancel',mkProgModal:'mkpClose',mkHistModal:'mkhClose',mkSubjModal:'mksClose',mkFreshModal:'mkfClose',qsetModal:'qsetClose'};
 function vis(el){ return !!el && !el.classList.contains('hidden'); }
 function hbToast(msg){
   var t=$('hbToast');
@@ -6942,6 +7808,7 @@ function hbCloseTop(){
     return true;
   }
   if(vis($('askAiList'))){ askMenuShow(false); return true; }
+  if(vis($('mkMenu'))){ mkMenuShow(false); return true; }
   if(vis($('qtMenu'))){ qtMenuShow(false); return true; }
   if($('qmore') && $('qmore').open){ $('qmore').open=false; return true; }
   if(pen){ setPen(false); return true; }
