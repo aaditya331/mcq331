@@ -1,3 +1,6 @@
+<!-- v317: NEW (PDF reader redesign, build 3 of 3). Underline tool (data-t=ul) added to the Annotate tab. Highlight and Underline snap to text lines: paraBuild now keeps per-line boxes (para.ln), snapFlat/lineAt/snapBegin/snapItems turn a drag into one highlight or underline per line (start line from the touch x, middle lines whole, end line to the finger x; reading order from the PDF text order). Results are ordinary 'hl' (wide stroke) and 'pen' (thin stroke) items, so Eraser, undo, save, merge and export work unchanged. A drag that starts away from any text still draws a freehand highlight; Underline does nothing there; a tap does nothing. S.snap is the live preview. Annotate colour row #rdAR (arUi, palettes AP; pen also has 4 thicknesses). Old option/format panels stay in the code, hidden in Edit mode. Not snapped to single words (line level only). NOT tested on a real phone. -->
+<!-- v316: NEW (PDF reader redesign, build 2 of 3). Edit mode only (.rd.ed): old top bar .rdbar, #rdOpt and #rdFmt hidden, #rdSel shown only while typing (.ing). Floating #rdPop Edit/Copy/Delete above the tapped paragraph (popUi, uses S.pbox; actions paraEdit/paraCopy/paraDel). A selected text, picture or cover gets a solid blue frame (drawFrame) with handles: red X delete, copy (text, picture), resize (text size z, picture w/h) via S.h in onDown/onMove/onUp (handleAt, hlist); drag the item to move it; tap a selected text to edit it (tapItem selects, then second tap edits); the Add text tool selects an existing item instead of stacking a new text on it. While an item is selected the page cannot be scrolled by dragging (tap blank to deselect). One compact format row #rdFR (B, strike, size -/+, 6 colours; frUi) works on the selected text or the text being typed, replaces #rdOpt/#rdSel/#rdFmt in Edit mode (old code kept). NEXT v317: Highlight and Underline snapped to text lines, palette, cleanup. NOT tested on a real phone. -->
+<!-- v315: NEW (PDF reader redesign, build 1 of 3; user wants the reference premium app look: top bar X/Undo/Redo/Done, bottom tool row + Edit|Annotate tabs, only Edit text, Add text, Picture, Highlight, Underline, Pen, Eraser). THIS BUILD: #rdEdTop and #rdEdBot (CSS #rdEdCss) show only in Edit mode (.rd.ed); the old #rdTools row, #rdBB and .rdnav are hidden there (code kept). Tools: Edit text=para, Add text=text, Picture=click on #rdImg, Highlight=hl, Pen=pen, Eraser=erase; tap the active tool again to return to Hand. edTabSet switches tabs. NEXT v316: floating Edit/Copy/Delete popup, text box frame with X/copy/resize handles, one compact format row replacing #rdOpt/#rdSel/#rdFmt. v317: Highlight and Underline snapped to text lines, palette, cleanup. -->
 <!-- v314: NEW (PDF reader, asked by the user). Tap the page (Hand tool, not while scrolling or pinching) and every bar hides: class imm on #rd hides all children but #rdScroll (CSS #rdImmCss); tap again and they return. The click listener is in pinchInit (a click never fires after a scroll or drag; a click within 600 ms of a two-finger touch is ignored). barReset clears imm. Other tools keep their taps for drawing. -->
 <!-- v313: NEW (PDF reader, build 4 of 4, FINAL). Format panel #rdFmt (shows when a text item is selected, in any tool; after Edit > Done the paragraph is selected): size -/+, B, I, U, S (fields b,i,u,st), font f (sans|serif|mono), colour c (swatches + picker), alignment al (l|c|r) inside the box width bw. fmtApply = modItem plus re-wrap of mw items. Drawn by drawItem, saved by buildMarked (standard fonts, drawLine for underline and strike) and by textPngBuf. Done: pinch zoom (v310), Edit text tool (v311), look matching (v312), Format panel (v313). -->
 <!-- v312: NEW (PDF reader, build 3 of 4). Edit text now keeps the look of the paragraph: text items may carry f (serif|sans|mono), b, i, lh (line height factor), mw (wrap width) and raw (unwrapped text). Helpers fnt, famOf, lhOf, wrapText, stdFont (export uses the matching pdf-lib standard font: Helvetica, Times, Courier with bold/italic). paraStyle reads the pdf.js font (commonObjs) for bold/italic/serif; paraInk samples the ink colour from the page bitmap; lh comes from the original line pitch. Multi-line paragraphs reflow to the original width (finishEdit wraps s and stores raw). NEXT v313: Format panel (size, B/I/S/U, font, colour, align). -->
@@ -11717,6 +11720,45 @@ window.hubSync=function(id){
 })();
 </script>
 <div id="rd" class="rd hidden" role="dialog" aria-label="Book reader">
+  <style id="rdEdCss">#rdEdTop,#rdEdBot{display:none}
+.rd.ed #rdEdTop{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.rd.ed #rdEdBot{display:block;background:var(--card);border-top:1px solid var(--line)}
+.rd.ed #rdTools,.rd.ed #rdBB,.rd.ed .rdnav{display:none!important}
+#rdEdTop .sp{flex:1}
+#rdEdTop button{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+#rdEdTop button:disabled{opacity:.35}
+#rdEdTop svg,#rdEdBot svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rdEdTop .done{background:#1565c0;color:#fff;padding:0 20px;font-weight:600;font-size:16px}
+.edg{display:none;justify-content:space-around;padding:6px 4px}
+#rdEdBot .g-ed{display:flex}
+#rdEdBot.an .g-ed{display:none}
+#rdEdBot.an .g-an{display:flex}
+.edg button{flex:1;min-height:58px;border:0;background:none;color:var(--ink-2,var(--ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;border-radius:14px}
+.edg button.on{background:rgba(21,101,192,.16);color:#1565c0}
+.edtabs{display:flex;border-top:1px solid var(--line)}
+.edtabs button{flex:1;min-height:48px;border:0;background:none;color:var(--ink-2,var(--ink));font-size:16px;font-weight:600;position:relative}
+.edtabs button[aria-selected=true]{color:var(--ink)}
+.edtabs button[aria-selected=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:3px;border-radius:2px;background:#1565c0}
+.rd.ed .rdbar,.rd.ed #rdOpt,.rd.ed #rdFmt{display:none!important}
+.rd.ed:not(.ing) #rdSel{display:none!important}
+#rdPop{display:none;position:absolute;z-index:6;transform:translate(-50%,-100%);background:#2b2f36;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:2px}
+#rdPop.on{display:flex}#rdPop.dn{transform:translate(-50%,0)}
+#rdPop button{min-height:44px;min-width:64px;border:0;background:none;color:#fff;font-size:15px;font-weight:600;border-radius:12px;padding:0 12px}
+#rdPop button.d{color:#ff8a80}
+#rdFR{display:none}
+.rd.ed #rdFR.on{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
+#rdFR button{min-width:40px;min-height:40px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;font-size:17px}
+#rdFR button.on{background:#1565c0;color:#fff;border-color:#1565c0}
+#rdFR #rdFRz{min-width:30px;text-align:center;font-weight:600}
+#rdFR i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa0a6}
+#rdFR i.on{box-shadow:0 0 0 3px #1565c0}
+#rdAR{display:none}
+.rd.ed #rdAR.on{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto}
+#rdAR i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa0a6}
+#rdAR i.on{box-shadow:0 0 0 3px #1565c0}
+#rdAR b{flex:none;border-radius:50%;background:var(--ink);opacity:.45;margin-left:4px}
+#rdAR b.on{opacity:1;box-shadow:0 0 0 3px #1565c0}</style>
+  <div id="rdEdTop"><button type="button" id="edX" aria-label="Close editing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="edUndo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button type="button" id="edRedo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button><span class="sp"></span><button type="button" class="done" id="edDone">Done</button></div>
   <style id="rdLookCss">.rdic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}.rdic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdBadgeW{position:sticky;top:0;height:0;z-index:5;pointer-events:none}#rdBadge{position:absolute;left:10px;top:10px;background:rgba(40,46,56,.85);color:#fff;border-radius:12px;padding:5px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}#rdStage{isolation:isolate}#rd[data-bg="p"] #rdStage{background:#f3e7bf}#rd[data-bg="e"] #rdStage{background:#d9ecc4}#rd[data-bg="n"] #rdStage{background:#000}#rd[data-bg="p"] #rdPg,#rd[data-bg="e"] #rdPg{mix-blend-mode:multiply}#rd[data-bg="n"] #rdPg{filter:invert(1) hue-rotate(180deg)}#rd[data-bg="n"] #rdScroll{background:#14171c}.rdsheet{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}.rdsheet.hidden{display:none}#rdDet{align-items:center;padding:16px}.rdsbox{width:100%;max-width:560px;box-sizing:border-box;background:var(--card);color:var(--ink);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:14px}#rdDet .rdsbox{border-radius:22px}.rdsbox h4{margin:0;font-size:16px}#rdBgs{display:flex;gap:10px;justify-content:space-between}#rdBgs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--ink-2);font-size:13px;padding:0;cursor:pointer}#rdBgs button i{font-style:normal;font-weight:700;font-size:18px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}#rdBgs button[aria-pressed="true"]{color:var(--accent);font-weight:600}#rdBgs button[aria-pressed="true"] i{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}#rdBgs [data-bg="o"] i{background:#fff;color:#111}#rdBgs [data-bg="p"] i{background:#f3e7bf;color:#222}#rdBgs [data-bg="e"] i{background:#d9ecc4;color:#123}#rdBgs [data-bg="n"] i{background:#000;color:#fff}.rdwk{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;min-height:44px}.rdwk input{width:22px;height:22px}.rdrow{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line-soft)}.rdrow b{flex:none}.rdrow span{text-align:right;word-break:break-word;color:var(--ink-2)}#rdCont{position:relative;margin:8px auto}#rdCont.hidden{display:none}.rdcp{position:relative;margin:0 auto 8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);isolation:isolate}.rdcp canvas{position:absolute;left:0;top:0;display:block}#rd[data-bg="p"] .rdcp{background:#f3e7bf}#rd[data-bg="e"] .rdcp{background:#d9ecc4}#rd[data-bg="n"] .rdcp{background:#000}#rd[data-bg="p"] .rdcp canvas:first-child,#rd[data-bg="e"] .rdcp canvas:first-child{mix-blend-mode:multiply}#rd[data-bg="n"] .rdcp canvas:first-child{filter:invert(1) hue-rotate(180deg)}#rd #rdView,#rd #rdMenuBtn{display:none}#rd:not(.ed) #rdTools,#rd:not(.ed) #rdOpt,#rd:not(.ed) #rdSel{display:none}#rd:not(.pg) .rdnav{display:none}#rd .rdmenu{top:auto;bottom:72px;right:10px}.rdbb{display:flex;border-top:1px solid var(--line);background:var(--card);padding:4px}.rdbb button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;min-height:54px;cursor:pointer}.rdbb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rdbb button.on{color:var(--accent);font-weight:600}#rdDirs{display:flex;gap:10px}#rdDirs button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#rdDirs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}#rdCont.h{display:flex;flex-direction:row;align-items:flex-start;margin:8px 0;padding-left:8px}#rdCont.h .rdcp{flex:none;margin:0 8px 0 0;scroll-snap-align:center}#rdScroll.snap{scroll-snap-type:x mandatory}</style><div class="rdbar"><button class="rdb rdic" id="rdClose" type="button" aria-label="Close reader" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div class="rdt" id="rdTitle"></div><button class="rdb rdic" id="rdInfo" type="button" aria-label="Details" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button><button class="rdb rdic" id="rdView" type="button" aria-label="View mode" title="View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="rdb rdic" id="rdMenuBtn" type="button" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>
   <div class="rdtools" id="rdTools">
     <button class="rdb" type="button" data-t="hand">Hand</button>
@@ -11736,8 +11778,11 @@ window.hubSync=function(id){
   <div class="rdsel rdfmt hidden" id="rdFmt"><button class="rdb" type="button" data-f="zm" aria-label="Smaller">-</button><span id="rdFz">12</span><button class="rdb" type="button" data-f="zp" aria-label="Bigger">+</button><button class="rdb" type="button" data-f="b"><b>B</b></button><button class="rdb" type="button" data-f="i"><i>I</i></button><button class="rdb" type="button" data-f="u"><u>U</u></button><button class="rdb" type="button" data-f="st"><s>S</s></button><select id="rdFf" aria-label="Font"><option value="sans">Sans</option><option value="serif">Serif</option><option value="mono">Mono</option></select><button class="rdb" type="button" data-f="al-l">Left</button><button class="rdb" type="button" data-f="al-c">Center</button><button class="rdb" type="button" data-f="al-r">Right</button><button class="rdb sw" type="button" data-f="c" data-c="#111111" style="background:#111111" aria-label="Colour #111111"></button><button class="rdb sw" type="button" data-f="c" data-c="#d32f2f" style="background:#d32f2f" aria-label="Colour #d32f2f"></button><button class="rdb sw" type="button" data-f="c" data-c="#1565c0" style="background:#1565c0" aria-label="Colour #1565c0"></button><button class="rdb sw" type="button" data-f="c" data-c="#2e7d32" style="background:#2e7d32" aria-label="Colour #2e7d32"></button><button class="rdb sw" type="button" data-f="c" data-c="#fdd835" style="background:#fdd835" aria-label="Colour #fdd835"></button><button class="rdb sw" type="button" data-f="c" data-c="#f57c00" style="background:#f57c00" aria-label="Colour #f57c00"></button><input type="color" id="rdFcp" aria-label="Pick a colour"></div>
   <style id="rdFmtCss">.rdfmt{flex-wrap:wrap;gap:6px}.rdfmt .rdb.on{background:#1565c0;color:#fff}.rdfmt select{min-height:36px}.rdfmt .sw{width:28px;height:28px;min-width:0;padding:0;border-radius:50%}.rdfmt .sw.on{outline:3px solid #1565c0}#rdFz{min-width:30px;text-align:center}#rdFcp{width:36px;height:30px;padding:0;border:none;background:none}</style>
   <style id="rdImmCss">.rd.imm>*:not(#rdScroll):not(#rdBusy):not(style){display:none!important}.rd.imm #rdBadgeW{display:none}</style>
-  <div id="rdScroll"><div id="rdBadgeW"><div id="rdBadge"></div></div><div id="rdStage"><canvas id="rdOv"></canvas><textarea id="rdTxt" class="hidden" spellcheck="false" aria-label="Text"></textarea></div><div id="rdCont" class="hidden"></div><div id="rdLoad" class="hidden"></div></div>
+  <div id="rdScroll"><div id="rdBadgeW"><div id="rdBadge"></div></div><div id="rdStage"><div id="rdPop"><button type="button" data-a="pedit">Edit</button><button type="button" data-a="pcopy">Copy</button><button type="button" data-a="pdel" class="d">Delete</button></div><canvas id="rdOv"></canvas><textarea id="rdTxt" class="hidden" spellcheck="false" aria-label="Text"></textarea></div><div id="rdCont" class="hidden"></div><div id="rdLoad" class="hidden"></div></div>
   <div class="rdnav"><button class="rdb" type="button" id="rdPrev">Prev</button><input id="rdPage" type="number" min="1" inputmode="numeric" aria-label="Page"><span class="rdof" id="rdOf"></span><button class="rdb" type="button" id="rdNext">Next</button><button class="rdb" type="button" id="rdZo" aria-label="Zoom out">-</button><span id="rdZ">100%</span><button class="rdb" type="button" id="rdZi" aria-label="Zoom in">+</button></div>
+  <div id="rdAR"></div>
+  <div id="rdFR"><button type="button" data-f="b" aria-label="Bold"><b>B</b></button><button type="button" data-f="st" aria-label="Strikethrough"><s>S</s></button><button type="button" data-f="zm" aria-label="Smaller">&minus;</button><span id="rdFRz">12</span><button type="button" data-f="zp" aria-label="Bigger">+</button><i data-c="#111111" style="background:#111111"></i><i data-c="#e53935" style="background:#e53935"></i><i data-c="#1e88e5" style="background:#1e88e5"></i><i data-c="#43a047" style="background:#43a047"></i><i data-c="#fb8c00" style="background:#fb8c00"></i><i data-c="#8e24aa" style="background:#8e24aa"></i></div>
+  <div id="rdEdBot"><div class="edg g-ed"><button type="button" data-t="para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Edit text</span></button><button type="button" data-t="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7 16h6"/><path d="M18 14v6M15 17h6"/></svg><span>Add text</span></button><button type="button" id="edImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button></div><div class="edg g-an"><button type="button" data-t="hl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Highlight</span></button><button type="button" data-t="ul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg><span>Underline</span></button><button type="button" data-t="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Pen</span></button><button type="button" data-t="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M5 14l8-8 6 6-6 6H8z"/></svg><span>Eraser</span></button></div><div class="edtabs" role="tablist"><button type="button" role="tab" data-tab="ed" aria-selected="true">Edit</button><button type="button" role="tab" data-tab="an" aria-selected="false">Annotate</button></div></div>
   <div class="rdbb" id="rdBB"><button type="button" id="bbView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View mode</span></button><button type="button" id="bbEdit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Edit</span></button><button type="button" id="bbPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Page</span></button><button type="button" id="bbShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></button><button type="button" id="bbMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button></div>
   <div class="rdmenu hidden" id="rdMenu">
     <button class="rdb" type="button" id="rdMMerge">Write my marks into the book now</button>
@@ -11889,8 +11934,9 @@ function draw(){
   (S.marks.pages[S.page]||[]).forEach(function(it){ drawItem(ctx,it,k); });
   if(S.editBox) drawItem(ctx,S.editBox,k);
   if(S.cur) drawItem(ctx,S.cur,k);
+  if(S.snap) S.snap.forEach(function(it){ drawItem(ctx,it,k); });
   if(S.rect){ ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(S.rect.x*k,S.rect.y*k,S.rect.w*k,S.rect.h*k); ctx.restore(); }
-  if(S.sel&&!S.editing){ var b=bounds(S.sel); ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(b.x*k-3,b.y*k-3,b.w*k+6,b.h*k+6); ctx.restore(); }
+  if(S.sel&&!S.editing) drawFrame(ctx,S.sel,k);
   if(S.pbox&&S.tool==='para'&&!S.editing){ var q=S.pbox; ctx.save(); ctx.fillStyle='rgba(21,101,192,.12)'; ctx.fillRect(q.x*k-2,q.y*k-2,q.w*k+4,q.h*k+4); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(q.x*k-2,q.y*k-2,q.w*k+4,q.h*k+4); ctx.restore(); }
 }
 function drawSoon(){ if(!S||S.raf) return; S.raf=requestAnimationFrame(function(){ if(S){ S.raf=0; draw(); } }); }
@@ -11943,6 +11989,7 @@ function setTool(t){
   S.tool=t; if(t!=='select'&&t!=='para') S.sel=null; S.pbox=null; $('rdOv').style.touchAction=(t==='para')?'pan-x pan-y':'';
   $('rdOv').style.pointerEvents=(t==='hand')?'none':'auto';
   draw(); ui(); modeSync();
+  if((t==='hl'||t==='ul')&&S.doc){ try{ paraLoad(function(){}); }catch(x){} }
 }
 function onDown(e){
   if(!S||S.pid!=null||PZ) return;
@@ -11952,7 +11999,12 @@ function onDown(e){
   var p=ptr(e), t=S.tool; S.pid=e.pointerId; S.moved=false; S.start=p;
   try{ $('rdOv').setPointerCapture(e.pointerId); }catch(x){}
   e.preventDefault();
-  if(t==='pen'||t==='hl'){ S.cur={id:newId(),k:t,c:S.col[t==='hl'?'hl':'pen'],w:S.size[t],p:[rnd(p.x),rnd(p.y)]}; }
+  S.preSel=S.sel;
+  var edm=$('rd').classList.contains('ed')&&S.sel&&!S.editing&&(t==='para'||t==='text'), hd=edm?handleAt(S.sel,p):'';
+  if(hd){ S.h={a:hd,it:S.sel,z:S.sel.z,w:S.sel.w,h:S.sel.h}; drawSoon(); return; }
+  if(edm&&hit(S.sel,p,6/S.css)){ S.drag={it:S.sel,x:S.sel.x,y:S.sel.y}; drawSoon(); return; }
+  if((t==='hl'||t==='ul')&&snapBegin(p)){ S.snap=snapItems(p); }
+  else if(t==='pen'||t==='hl'){ S.cur={id:newId(),k:t,c:S.col[t==='hl'?'hl':'pen'],w:S.size[t],p:[rnd(p.x),rnd(p.y)]}; }
   else if(t==='erase'){ eraseAt(p); }
   else if(t==='retype'){ S.rect={x:p.x,y:p.y,w:0,h:0}; }
   else if(t==='select'){
@@ -11966,7 +12018,9 @@ function onMove(e){
   if(!S||e.pointerId!==S.pid) return;
   var p=ptr(e), t=S.tool;
   if(Math.hypot(p.x-S.start.x,p.y-S.start.y)*S.css>4) S.moved=true;
-  if(S.cur){ var q=S.cur.p, lx=q[q.length-2], ly=q[q.length-1]; if(Math.hypot(p.x-lx,p.y-ly)>0.6){ q.push(rnd(p.x),rnd(p.y)); } }
+  if(S.h){ if(S.h.a==='rs'){ var o=S.h.it, f=Math.hypot(p.x-o.x,p.y-o.y)/Math.max(1,Math.hypot(S.start.x-o.x,S.start.y-o.y)); f=Math.max(.2,Math.min(8,f)); if(o.k==='text') o.z=Math.max(5,Math.min(120,S.h.z*f)); else{ o.w=S.h.w*f; o.h=S.h.h*f; } } }
+  else if(S.sn){ S.snap=snapItems(p); }
+  else if(S.cur){ var q=S.cur.p, lx=q[q.length-2], ly=q[q.length-1]; if(Math.hypot(p.x-lx,p.y-ly)>0.6){ q.push(rnd(p.x),rnd(p.y)); } }
   else if(t==='erase'){ eraseAt(p); }
   else if(S.rect){ S.rect.x=Math.min(S.start.x,p.x); S.rect.y=Math.min(S.start.y,p.y); S.rect.w=Math.abs(p.x-S.start.x); S.rect.h=Math.abs(p.y-S.start.y); }
   else if(S.drag){ S.drag.it.x=S.drag.x+(p.x-S.start.x); S.drag.it.y=S.drag.y+(p.y-S.start.y); }
@@ -11975,14 +12029,20 @@ function onMove(e){
 function onUp(e){
   if(!S||e.pointerId!==S.pid) return;
   var p=ptr(e), t=S.tool; S.pid=null;
-  if(S.cur){ var it=S.cur; S.cur=null; if(e.type!=='pointercancel') addItems(S.page,[it]); }
+  if(S.h){ var hh=S.h, o2=hh.it, go=S.moved&&e.type!=='pointercancel'; S.h=null;
+    if(hh.a==='rs'){ var nz=o2.z, nw=o2.w, nh=o2.h; if(o2.k==='text') o2.z=hh.z; else{ o2.w=hh.w; o2.h=hh.h; } if(go){ if(o2.k==='text') fmtApply(o2,{z:rnd(nz)}); else modItem(o2,{w:rnd(nw),h:rnd(nh)}); } }
+    else if(!S.moved&&e.type!=='pointercancel'){ if(hh.a==='x'){ delItem(S.page,o2); S.sel=null; } else if(hh.a==='cp'){ var cp=Object.assign({},o2,{id:newId(),x:o2.x+12,y:o2.y+12}); addItems(S.page,[cp]); S.sel=cp; } }
+  }
+  else if(S.sn){ var sn=S.snap; S.sn=null; S.snap=null; if(e.type!=='pointercancel'&&sn&&sn.length) addItems(S.page,sn); }
+  else if(S.cur){ var it=S.cur; S.cur=null; if(e.type!=='pointercancel') addItems(S.page,[it]); }
   else if(S.rect){ var r=S.rect; S.rect=null; if(e.type!=='pointercancel'&&r.w>5&&r.h>5) startRetype(r); }
   else if(S.drag){
     var d=S.drag; S.drag=null;
+    if(!S.moved&&d.it.k==='text'&&S.preSel===d.it&&(t==='para'||t==='text')&&e.type!=='pointercancel'){ S.editing=d.it; S.editNew=false; S.editBox=null; S.sel=null; openEditor(); }
     if(S.moved&&(d.it.x!==d.x||d.it.y!==d.y)){ var nx=d.it.x, ny=d.it.y; d.it.x=d.x; d.it.y=d.y; modItem(d.it,{x:nx,y:ny}); }
   }
-  else if(t==='para'&&!S.moved&&!S.wasEd&&e.type!=='pointercancel'){ paraTap(p); }
-  else if(t==='text'&&!S.moved&&!S.wasEd){ startText(p); }
+  else if(t==='para'&&!S.moved&&!S.wasEd&&e.type!=='pointercancel'){ if(!tapItem(p)) paraTap(p); }
+  else if(t==='text'&&!S.moved&&!S.wasEd){ if(!tapItem(p)) startText(p); }
   if(t==='erase'&&S.erased){ var gone=S.erased; S.erased=null; gone.forEach(function(g){ var arr=pageItems(g.n), i=arr.indexOf(g.it); if(i>=0) arr.splice(i,1); }); var list=gone.slice(); act(function(){ list.forEach(function(g){ var a=pageItems(g.n), i=a.indexOf(g.it); if(i>=0) a.splice(i,1); }); },function(){ list.forEach(function(g){ var a=pageItems(g.n); if(a.indexOf(g.it)<0) a.push(g.it); }); }); }
   draw(); ui();
 }
@@ -12098,11 +12158,11 @@ function paraBuild(vp,items){
     l.s=l.s.replace(/\s+$/,'');
     var join=false;
     if(P){ var gap=l.by-prev.by, z=P.z; join=Math.abs(l.z-z)<0.2*z&&gap>0.6*z&&gap<1.9*z&&l.x0>=P.x0-0.5*z&&l.x0<=P.x0+4*z&&l.x0<P.x1&&!(P.n>=2&&prev.x1<P.x1-8*z); }
-    if(join){ P.lines.push(l.s); P.n++; P.x0=Math.min(P.x0,l.x0); P.x1=Math.max(P.x1,l.x1); P.lastBy=l.by; }
-    else{ P={lines:[l.s],n:1,x0:l.x0,x1:l.x1,z:l.z,fn:l.fn,by:l.by,lastBy:l.by}; paras.push(P); }
+    if(join){ P.lines.push(l.s); P.ln.push(l); P.n++; P.x0=Math.min(P.x0,l.x0); P.x1=Math.max(P.x1,l.x1); P.lastBy=l.by; }
+    else{ P={lines:[l.s],ln:[l],n:1,x0:l.x0,x1:l.x1,z:l.z,fn:l.fn,by:l.by,lastBy:l.by}; paras.push(P); }
     prev=l;
   });
-  return paras.map(function(q){ var z=q.z; return {s:q.lines.join('\n'),z:Math.round(z*10)/10,fn:q.fn,n:q.n,lh:(q.n>1?Math.max(1,Math.min(2,Math.round((q.lastBy-q.by)/(q.n-1)/z*100)/100)):LH),by:q.by,x:q.x0,y:q.by-0.88*z,w:q.x1-q.x0,h:(q.lastBy-q.by)+1.12*z}; });
+  return paras.map(function(q){ var z=q.z; return {ln:q.ln,s:q.lines.join('\n'),z:Math.round(z*10)/10,fn:q.fn,n:q.n,lh:(q.n>1?Math.max(1,Math.min(2,Math.round((q.lastBy-q.by)/(q.n-1)/z*100)/100)):LH),by:q.by,x:q.x0,y:q.by-0.88*z,w:q.x1-q.x0,h:(q.lastBy-q.by)+1.12*z}; });
 }
 function paraTap(p){
   var arr=pageItems(S.page), pad=6/S.css, i, it, pn=S.page;
@@ -12164,6 +12224,8 @@ function ui(){
   var t=S.tool, tools=$('rdTools').querySelectorAll('[data-t]');
   Array.prototype.forEach.call(tools,function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
   $('rdUndo').disabled=!S.undo.length; $('rdRedo').disabled=!S.redo.length;
+  $('edUndo').disabled=!S.undo.length; $('edRedo').disabled=!S.redo.length;
+  Array.prototype.forEach.call($('rdEdBot').querySelectorAll('[data-t]'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
   $('rdPage').value=S.page; $('rdOf').textContent='of '+S.numPages; $('rdBadge').textContent=S.page+' / '+S.numPages;
   $('rdPrev').disabled=S.page<=1; $('rdNext').disabled=S.page>=S.numPages;
   $('rdZ').textContent=Math.round(S.zoom*100)+'%';
@@ -12193,6 +12255,65 @@ function ui(){
     Array.prototype.forEach.call(fm.querySelectorAll('[data-f]'),function(b){ var a=b.getAttribute('data-f'), on=(a==='b'&&ft.b)||(a==='i'&&ft.i)||(a==='u'&&ft.u)||(a==='st'&&ft.st)||(a==='al-l'&&(!ft.al||ft.al==='l'))||(a==='al-c'&&ft.al==='c')||(a==='al-r'&&ft.al==='r')||(a==='c'&&b.getAttribute('data-c')===ft.c); b.classList.toggle('on',!!on); });
     $('rdFz').textContent=String(Math.round(ft.z*10)/10); $('rdFf').value=ft.f||'sans'; if(/^#[0-9a-f]{6}$/i.test(ft.c)) $('rdFcp').value=ft.c;
   }
+  frUi(); popUi(); arUi();
+}
+function snapFlat(){ var Q=S.paras; if(!Q||Q.n!==S.page||Q.d!==S.doc) return null; if(!Q.flat){ Q.flat=[]; Q.list.forEach(function(q){ (q.ln||[]).forEach(function(l){ Q.flat.push(l); }); }); } return Q.flat; }
+function lineAt(p){ var fl=snapFlat(); if(!fl) return -1; var best=-1, bd=1e9, ty=Math.max(4,12/S.css), tx=72/S.css;
+  fl.forEach(function(l,i){ var top=l.by-0.9*l.z, bot=l.by+0.3*l.z, dy=p.y<top?top-p.y:(p.y>bot?p.y-bot:0), dx=p.x<l.x0?l.x0-p.x:(p.x>l.x1?p.x-l.x1:0); if(dy<=ty&&dx<=tx&&dy+dx*0.01<bd){ bd=dy+dx*0.01; best=i; } }); return best; }
+function snapBegin(p){ if(!snapFlat()){ try{ paraLoad(function(){}); }catch(x){} return false; } var i=lineAt(p); if(i<0) return false; S.sn={i:i,p0:p,last:i}; return true; }
+function snapItem(t,l,x0,x1){
+  if(t==='hl'){ var w=1.15*l.z, y=l.by-0.88*l.z+w/2, h=w/2; return {id:newId(),k:'hl',c:S.col.hl,w:rnd(w),p:(x1-h>x0+h)?[rnd(x0+h),rnd(y),rnd(x1-h),rnd(y)]:[rnd((x0+x1)/2),rnd(y)]}; }
+  var u=Math.max(0.8,l.z*0.07), yy=l.by+0.14*l.z, hu=u/2; return {id:newId(),k:'pen',c:S.col.ul||'#d32f2f',w:rnd(u),p:[rnd(x0+hu),rnd(yy),rnd(Math.max(x0+hu,x1-hu)),rnd(yy)]};
+}
+function snapItems(p){
+  var sn=S.sn, fl=snapFlat(), out=[], a=sn.i, b=lineAt(p); if(!fl) return out; if(b<0) b=sn.last; sn.last=b;
+  var lo=Math.min(a,b), hi=Math.max(a,b), xa=sn.p0.x, xb=p.x, sx, ex;
+  if(a===b){ sx=Math.min(xa,xb); ex=Math.max(xa,xb); } else if(a<b){ sx=xa; ex=xb; } else{ sx=xb; ex=xa; }
+  for(var i=lo;i<=hi;i++){ var l=fl[i], x0=(i===lo)?Math.max(l.x0,Math.min(l.x1,sx)):l.x0, x1=(i===hi)?Math.max(l.x0,Math.min(l.x1,ex)):l.x1; if(x1-x0>=2) out.push(snapItem(S.tool,l,x0,x1)); }
+  return out;
+}
+var AP={hl:['#fdd835','#81c784','#f48fb1','#64b5f6','#ffb74d'],ul:['#d32f2f','#111111','#1e88e5','#43a047','#fb8c00'],pen:['#111111','#d32f2f','#1e88e5','#43a047','#fb8c00','#8e24aa']}, APS=[1,2,4,8];
+function arUi(){
+  var r=$('rdAR'), t=S.tool, on=!!AP[t]&&$('rd').classList.contains('ed'); r.classList.toggle('on',on); if(!on) return;
+  if(!S.col.ul) S.col.ul='#d32f2f';
+  if(r.getAttribute('data-k')!==t){ r.setAttribute('data-k',t); r.innerHTML=AP[t].map(function(c){ return '<i data-c="'+c+'" style="background:'+c+'"></i>'; }).join('')+(t==='pen'?APS.map(function(s){ var d=6+s*1.5; return '<b data-s="'+s+'" style="width:'+d+'px;height:'+d+'px"></b>'; }).join(''):''); }
+  Array.prototype.forEach.call(r.querySelectorAll('[data-c]'),function(b){ b.classList.toggle('on',b.getAttribute('data-c')===S.col[t]); });
+  Array.prototype.forEach.call(r.querySelectorAll('[data-s]'),function(b){ b.classList.toggle('on',+b.getAttribute('data-s')===S.size.pen); });
+}
+function hlist(it,b){ var d=3/S.css, a=[{a:'x',x:b.x-d,y:b.y-d}]; if(it.k!=='box'){ a.push({a:'cp',x:b.x+b.w+d,y:b.y-d},{a:'rs',x:b.x+b.w+d,y:b.y+b.h+d}); } return a; }
+function handleAt(it,p){ var l=hlist(it,bounds(it)), i; for(i=0;i<l.length;i++){ if(Math.hypot(p.x-l[i].x,p.y-l[i].y)<=20/S.css) return l[i].a; } return ''; }
+function tapItem(p){ var arr=pageItems(S.page), pad=6/S.css, i, it=null; for(i=arr.length-1;i>=0;i--){ var a=arr[i]; if((a.k==='text'||a.k==='box'||a.k==='img')&&hit(a,p,pad)){ it=a; break; } } if(it){ S.sel=it; S.pbox=null; return true; } if(S.sel){ S.sel=null; return true; } return false; }
+function drawFrame(ctx,it,k){
+  var b=bounds(it), q=k/S.css;
+  ctx.save();
+  if(!$('rd').classList.contains('ed')){ ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(b.x*k-3,b.y*k-3,b.w*k+6,b.h*k+6); ctx.restore(); return; }
+  var d=3/S.css; ctx.strokeStyle='#1565c0'; ctx.lineWidth=2*q; ctx.strokeRect((b.x-d)*k,(b.y-d)*k,(b.w+2*d)*k,(b.h+2*d)*k);
+  hlist(it,b).forEach(function(h){
+    var cx=h.x*k, cy=h.y*k, u=q;
+    ctx.beginPath(); ctx.arc(cx,cy,13*u,0,6.2832); ctx.fillStyle=h.a==='x'?'#e53935':'#1565c0'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2*u; ctx.stroke();
+    ctx.beginPath();
+    if(h.a==='x'){ ctx.moveTo(cx-5*u,cy-5*u); ctx.lineTo(cx+5*u,cy+5*u); ctx.moveTo(cx+5*u,cy-5*u); ctx.lineTo(cx-5*u,cy+5*u); }
+    else if(h.a==='cp'){ ctx.rect(cx-5*u,cy-3*u,7*u,8*u); ctx.rect(cx-2*u,cy-6*u,7*u,8*u); }
+    else{ ctx.moveTo(cx-4*u,cy-4*u); ctx.lineTo(cx+4*u,cy+4*u); ctx.moveTo(cx+4*u,cy+4*u); ctx.lineTo(cx+4*u,cy-1*u); ctx.moveTo(cx+4*u,cy+4*u); ctx.lineTo(cx-1*u,cy+4*u); }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+function popUi(){
+  var p=$('rdPop'), r=S.pbox, on=!!(r&&S.tool==='para'&&!S.editing&&$('rd').classList.contains('ed')&&!contOn());
+  p.classList.toggle('on',on); if(!on) return;
+  var W=$('rdStage').offsetWidth, x=Math.max(110,Math.min(W-110,(r.x+r.w/2)*S.css)), y=r.y*S.css-10, dn=y<56;
+  if(dn) y=(r.y+r.h)*S.css+10; p.classList.toggle('dn',dn); p.style.left=x+'px'; p.style.top=y+'px';
+  p.children[1].textContent=(S.pmsg==='Copied.')?'Copied':'Copy';
+}
+function frUi(){
+  var fr=$('rdFR'), it=S.editing||(S.sel&&S.sel.k==='text'?S.sel:null);
+  $('rd').classList.toggle('ing',!!S.editing); fr.classList.toggle('on',!!it);
+  if(S.tool==='para') $('rdOv').style.touchAction=S.sel?'':'pan-x pan-y';
+  if(!it) return;
+  Array.prototype.forEach.call(fr.querySelectorAll('[data-f]'),function(b){ var a=b.getAttribute('data-f'); b.classList.toggle('on',(a==='b'&&!!it.b)||(a==='st'&&!!it.st)); });
+  $('rdFRz').textContent=String(Math.round(it.z*10)/10);
+  Array.prototype.forEach.call(fr.querySelectorAll('[data-c]'),function(b){ b.classList.toggle('on',b.getAttribute('data-c')===it.c); });
 }
 function goPage(n){
   if(!S) return; n=Math.max(1,Math.min(S.numPages,parseInt(n,10)||S.page));
@@ -12552,8 +12673,14 @@ function modeSync(){
   }
 }
 function dirUi(){ Array.prototype.forEach.call($('rdDirs').children,function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-d')===S.dir)); }); }
+var edTab='ed';
+function edTabSet(t){
+  edTab=t; var b=$('rdEdBot'); b.classList.toggle('an',t==='an');
+  Array.prototype.forEach.call(b.querySelectorAll('[data-tab]'),function(x){ x.setAttribute('aria-selected',String(x.getAttribute('data-tab')===t)); });
+  if(S&&((t==='an'&&/^(para|text)$/.test(S.tool))||(t==='ed'&&/^(hl|ul|pen|erase)$/.test(S.tool)))) setTool('hand');
+}
 function setEdit(on){
-  if(!S) return; if(!on&&S.tool!=='hand') setTool('hand');
+  if(!S) return; if(!on&&S.tool!=='hand') setTool('hand'); if(on) edTabSet('ed');
   $('rd').classList.toggle('ed',on); $('bbEdit').classList.toggle('on',on); $('bbEdit').setAttribute('aria-pressed',String(on));
 }
 function barReset(){ var r=$('rd'); r.classList.remove('ed','pg','imm'); $('bbEdit').classList.remove('on'); $('bbPage').classList.remove('on'); $('bbEdit').setAttribute('aria-pressed','false'); }
@@ -12615,6 +12742,16 @@ function init(){
     if(S.tool==='select'&&S.sel&&S.sel.k==='text'){ modItem(S.sel,{c:c}); S.col.text=c; ui(); return; }
     S.col[GROUP[S.tool]||'pen']=c; ui();
   });
+  $('rdEdTop').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!S) return;
+    if(b.id==='edX'||b.id==='edDone') setEdit(false); else if(b.id==='edUndo') doUndo(); else if(b.id==='edRedo') doRedo(); });
+  $('rdEdBot').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!S) return; var tab=b.getAttribute('data-tab'), t=b.getAttribute('data-t');
+    if(tab) edTabSet(tab); else if(b.id==='edImg') $('rdImg').click(); else if(t) setTool(S.tool===t?'hand':t); });
+  $('rdPop').addEventListener('click',function(e){ var b=e.target.closest('[data-a]'); if(!b||!S) return; var a=b.getAttribute('data-a'); if(a==='pedit') paraEdit(); else if(a==='pcopy') paraCopy(); else if(a==='pdel') paraDel(); });
+  $('rdAR').addEventListener('click',function(e){ if(!S) return; var c=e.target.closest('[data-c]'), s=e.target.closest('[data-s]'); if(c) S.col[S.tool]=c.getAttribute('data-c'); else if(s) S.size.pen=+s.getAttribute('data-s'); arUi(); });
+  $('rdFR').addEventListener('pointerdown',function(e){ e.preventDefault(); });
+  $('rdFR').addEventListener('click',function(e){ var b=e.target.closest('[data-f],[data-c]'); if(!b||!S) return; var it=S.editing||(S.sel&&S.sel.k==='text'?S.sel:null); if(!it) return; var a=b.getAttribute('data-f'), p={};
+    if(a==='b') p.b=!it.b; else if(a==='st') p.st=!it.st; else if(a==='zm'||a==='zp') p.z=Math.max(5,Math.min(120,Math.round((it.z+(a==='zp'?1:-1))*10)/10)); else if(b.hasAttribute('data-c')) p.c=b.getAttribute('data-c');
+    if(S.editing){ Object.assign(it,p); if(p.c) $('rdTxt').style.color=p.c; placeEditor(); draw(); ui(); } else fmtApply(it,p); });
   $('rdTools').addEventListener('click',function(e){ var b=e.target.closest('[data-t]'); if(b&&S) setTool(b.getAttribute('data-t')); });
   $('rdImg').addEventListener('click',function(){ if(S){ if(S.editing) finishEdit(true); $('rdFile').click(); } });
   $('rdFile').addEventListener('change',function(e){ var f=e.target.files[0]; e.target.value=''; if(f&&S) addImage(f); });
