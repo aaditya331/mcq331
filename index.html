@@ -1,3 +1,18 @@
+<!-- v416: CHANGE (wording only, no behaviour change; v415 finished the Home customising feature, then the user said do whatever is best, in small builds). DONE (v416): the first hint in Settings > Home screen now also says what the Memebook, Flashcards and Mock test switches do in Laptop mode on a wide window (900px or more): they remove that item from the left sidebar #lapNav (rule from v387, CSS :has on .hs-off), because the menu button #hsMenuBtn is not used there. FOUND while testing a possible change: in that mode the Memebook and Flashcards Home tiles are not shown at all (html.lap #qTiles is display:none), so for those two the switch only controls the sidebar entry. Listing switched-off items in the Laptop sidebar instead was built and tested, then NOT shipped: it would turn those two switches into no-ops and remove the only way to declutter that sidebar, and the user has not asked for it. If the user asks for it later: delete the three html.lap:has(.hs-off) selectors (mf, ak, mock) that sit in front of the Full screen one in the #lapNav display:none rule; no JS needs to change (the entries press #mfOpen, #akOpen, #mkStart, which work while the card is display:none). TESTED (headless browser: 6 new checks, plus the 88 checks of v415 re-run on this file; all passed, 0 script errors; all 22 scripts pass a node syntax check): the hint shows the new sentence once and keeps the earlier ones; in Laptop mode at 1280px nothing off lists Home, Memebook, Flashcards, Mock test, Tracker, Timer, Settings; with the cards off the sidebar lists Home, Tracker, Timer, Settings (so the hint is true); the Mock test switch removes and restores its entry. NOT changed: the Home settings (key mcq_home) are still not in the backup file; NOT tested on a real phone or a real laptop. NEXT: none planned; ask the user to try v415 and v416 on a real phone first and report anything odd. -->
+<!-- v415: FINAL (Home screen customising, BUILD 3 of 3; continues v414). DONE (v415): the Settings gear can now be hidden. (1) New switch 'Settings gear' (data-hs=gear) in Settings > Home screen (#hsBox), under Intro line. The hsGet allow-list now accepts 'gear'; hsApply puts the existing class .hs-off on #setBtn (display:none, so it is only hidden: everything that presses it still works, such as the sidebar, Search everything and Laptop mode). (2) hsSideMap has a last entry ['gear','set'], so hsSideSync turns the menu button #hsMenuBtn on whenever the gear is hidden (it always shows then, even with nothing else hidden) and hsSideOpen lists Settings after Tracker and Timer (name and icon copied from '#lapNav [data-ln=set]'; a tap presses that button, which presses #setBtn). The icon copy drops the id of #lapSetIc so the id is not duplicated in the sidebar. (3) Reset Home layout needed no new code: it empties hide[], so the gear returns and the menu button hides if nothing else is off. (4) Wording in Settings > Home screen: group subtitle 'What shows on Home, its order and width'; the hint under the switches now says that on phones switched-off things move to the menu button, that Settings is in that menu when the gear is off, and that the top tabs hide on Home only; a new hint under Reset says it shows everything again in the original order and width. Laptop mode on a wide window already hid #setBtn (v387) and has Settings in #lapNav, and there the menu button is hidden (v414), so nothing changes there. TESTED (headless browser, phone widths 320, 360, 390, 412 plus a 1280px window with and without Laptop mode; 88 checks, 0 script errors; all 22 scripts pass a node syntax check): gear shown and menu button hidden by default; with the gear off the gear is hidden, the menu button shows, the search icon stays at the right edge, no sideways scroll, title on one line; the menu lists only Settings (or Memebook, Tracker, Timer, Settings in that order) and Settings opens from it; the switch and Reset work and are saved; Escape, X, scrim and Customise Home still work; unknown keys in storage are dropped on save; a Laptop-mode wide window shows Settings in #lapNav. NOT changed: Laptop mode still hides the #lapNav entries of Home cards that are switched off (rule from v387); the Home settings (key mcq_home) are still not in the backup file. NOT tested on a real phone. NEXT: none planned, the Home customising feature is complete (v413 switches, v414 sidebar, v415 gear). Ask the user what to build next. -->
+<!-- v414: NEW (Home screen customising, BUILD 2 of 3; continues v413). DONE (v414): the sidebar for phones. (1) A menu button #hsMenuBtn (three lines) is the first item of the Home header '#setup .hrow'. It is hidden until at least one of Memebook, Flashcards, Mock test or the top tabs is switched off in Settings > Home screen (hsSideSync, called from hsApply, so a switch or Reset Home layout shows or hides it at once). Hiding only the intro line does not show it (nothing goes to the sidebar). (2) It opens a slide-in sidebar from the left: #hsSide (body level, next to #lapNav) = scrim #hsScrim + panel #hsPanel. The list #hsList is built when it opens and holds only the hidden things, in this order: Memebook, Flashcards, Mock test, Tracker, Timer (the last two when the top tabs are hidden), then Customise Home #hsCust. Names and icons are copied from the '#lapNav [data-ln]' buttons, and a tap closes the sidebar and PRESSES that button (hsSideMap = [hide key, data-ln]), so no app logic is new. Customise Home closes it, presses #setBtn and opens #hsBox. It closes with the scrim, the X (#hsSideX), Escape and the phone Back button (first line of hbCloseTop; Back then gives no exit question, a second Back does). (3) The Settings hint under the switches now says the menu button opens the hidden things. CSS sits next to .hs-off: own display rules by id (the later .iconbtn rule beats .hidden, so .hidden is not used), z-index 56 (under modals at 60), hover only on devices with a mouse, no menu in Laptop mode on wide windows (html.lap and 900px+, where #lapNav is the sidebar). While the menu button shows, the Home header row does not wrap and the title gets a smaller size on phones under 380px (1.5rem) and 340px (1.25rem); found in testing: at 360px the title wrapped to two lines. TESTED (headless browser, phone sizes 320, 360, 390, 412 and a wide window, 38 checks): the button is hidden by default and the header is identical to v413; it opens, lists the right entries, closes by scrim, X, Escape and Back; Memebook, Mock test, Tracker and Timer entries work; Customise Home opens Settings > Home screen; Reset hides the button again; no menu in Laptop mode. NOT changed: Laptop mode still hides the #lapNav entries of Home cards that are switched off (rule from v387; ask the user if they want them listed there instead); the gear cannot be hidden yet. NOT tested on a real phone. NEXT: v415 FINAL: switch data-hs=gear hides #setBtn (the menu button then always shows and the sidebar also lists Settings, forwarding to '#lapNav [data-ln=set]'), Reset covers all, Settings wording tidied. -->
+<!-- v413: NEW (Home screen customising, BUILD 1 of 3; user: Home has distracting elements, let me hide them in a sidebar, all controlled in Settings). VISION: Home shows only what the user chooses; everything hidden lives in a slide-in sidebar on phones; Settings > Home screen (#hsBox) controls it all. FOUND: Settings already had Home screen (switches data-hs mf/ak/mock, order, width, reset; script v245, key mcq_home {w,hide,ord}, hsGet/hsSave/hsApply/hsUi, class .hs-off); Laptop mode has a sidebar #lapNav (wide screens only, buttons data-ln home/mf/ak/mock/tracker/timer/fs/set, one delegated click handler); Documents and Past results panels are already display:none. PLAN: v413 more switches (this build) | v414 phone sidebar: menu button in '#setup .hrow' shown only when something is hidden, slide-in list of hidden items forwarding clicks to the matching '#lapNav [data-ln]' button, plus Customise Home (opens Settings > Home screen) | v415 FINAL: switch data-hs=gear hides #setBtn (menu button then always shows), Reset covers all, Settings wording tidied. DONE (v413): two new switches in #hsBox, data-hs=tabs (#hubBar gets its own class .hs-tabs; CSS body:not(.hubapp) #hubBar.hs-tabs{display:none!important} hides it on Home only, so it stays inside Tracker and Timer, and in Laptop mode the existing html.lap #hubBar rule still keeps it hidden there; a first try with display:flex!important wrongly showed it in Laptop mode, found in testing and replaced; also found in testing: with the bar hidden the round Full screen button sat on top of the Home search and gear icons, so '#setup' gets 32px extra top room only while the bar is hidden and that button is shown, see the CSS next to .hs-off) and data-hs=sub (the intro line '#setup .pagehead .sub'); hsGet allows the keys, hsApply toggles the class. Both ON by default, so nothing changes until switched off. NOT changed: no sidebar yet (v414), so hidden tabs are reached again only through the switch. NOT tested on a real phone. -->
+<!-- v412: NEW (FINAL, BUILD 4 of 4; the Highlight and underline work is finished). DONE (v412): PDF export (buildMarked) now collects the highlights of each page by colour and width and draws each group as ONE drawSvgPath (strokePath strings joined, borderOpacity .35), so overlapping same-colour highlights are painted once and do not get more vivid in the exported PDF; highlights are drawn first, under pens, boxes and text, like the reader since v409; pens, boxes, text and the rest are unchanged. NOT changed: highlights of different colours that cross still mix at .35 in the PDF (the reader shows the newer one on top); highlights with different widths are not merged. NOT tested in a real PDF viewer. -->
+<!-- v411: NEW (Highlight and underline, BUILD 3 of 4; the last build was split so each stays small). DONE (v411): (1) a "remove" circle (slash, last circle) in the colour picker: selUnmark(t) deletes the highlights (picker opened from Highlight) or underlines (opened from Underline) that touch the selected text, one undo step, old order restored; it matches marks made by selection or by the snapped tools (same line y and width as snapItem), freehand strokes are left alone; (2) right-click on Highlight or Underline opens the picker (contextmenu handler in pkWire; skipped when the picker is already open, so Android long-press does not open it twice); picker circles are 36px so six fit in a row. NEXT (v412 FINAL): PDF export (drawSvgPath, borderOpacity .35) merges overlapping same-colour highlights so they do not get more vivid in the exported PDF; nothing else. NOT tested in a real browser. -->
+<!-- v410: NEW (Highlight and underline, BUILD 2 of 3; continues v409). DONE (v410): long-press (0.4 s) on Highlight or Underline in #rdSelPop opens a small colour bubble (pkOpen, circles from AP.hl / AP.ul); a tap on a circle sets S.col.hl or S.col.ul, saves it (localStorage rd_pk_hl / rd_pk_ul, restored in the S.col setup through pkGet), marks the selection with it via selMark, and closes the bubble. The Highlight and Underline buttons show the current colour as a small bar under the icon (pkDots, CSS var --mk). A normal tap still marks at once; the click after a long-press is swallowed (PK.skip). The popup also blocks the phone's own long-press menu. NEXT (v411 FINAL): remove-mark circle in the picker, PDF export (drawSvgPath, borderOpacity .35) merges overlapping same-colour highlights, right-click opens the picker (the contextmenu handler in pkWire currently only blocks the menu). NOT tested in a real browser. -->
+<!-- v409: NEW (Highlight and underline, BUILD 1 of 3; user: highlighting or underlining the same word again makes the colour more vivid, it makes no sense; and long-press on the Highlight/Underline buttons of the selection popup must open a small colour picker). VISION: marks never get more vivid when overlapped; long-press (~0.4s) on Highlight or Underline in #rdSelPop (selPopMk, click handler calls selMark(t); marks come from snapItem(), colours S.col.hl and S.col.ul) opens a small colour picker, a tap applies the colour to the selection and keeps it as the new default. PLAN: v409 stop stacking (this build) | v410 long-press colour picker + current colour shown on the two popup buttons | v411 FINAL: remove-mark circle in the picker, PDF export (drawSvgPath, borderOpacity .35) merges overlapping same-colour highlights, right-click opens the picker. DONE (v409): new drawMarks(ctx,items,k,extra) draws all k==='hl' items into one offscreen layer (HLC, opaque, later wins) and composites it at 0.35, used by draw() and by the continuous overlay (the only two drawItem loops); highlights now sit below pens and text of the page; with fewer than 2 highlights it draws exactly as before. New dropDup(n,items) used by selMark and by the snapped Marker/Underline commit: skips a highlight or underline already inside an existing one of the same colour on the same line. NOT changed: the PDF export still draws each highlight at .35 (v411), old duplicate marks stay in the file but now look single. NOT tested in a real browser. -->
+<!-- v408: NEW (FINAL, BUILD 3 of 3; continues v406 and v407; More menu, Customise reader, View mode and Details match one premium sheet look). DONE (v408): (1) phone Back now closes Customise reader one step (the Back handler had no #rdCust line, so Back closed the whole reader); (2) 'rdCust' added to the swipe-down list; (3) Esc closes the top sheet (keydown in initLook: rdMenu, rdCust, rdSheet, rdDet; skipped when another handler already used the key); (4) #bbMore gets class on and aria-pressed while the More sheet is open (MutationObserver on #rdMenu); (5) new style rdSheetCss2 (after rdMenuCss2): View mode captions sentence case instead of uppercase, same title size and row height as the new sheets, focus rings, hover feedback for mouse (Laptop mode, only where hover exists); (6) card tint of .rcg is now .13 like .rdgrp. Laptop mode: no html.lap rules touch these sheets, so they keep the bottom-sheet layout. ALL 3 PLANNED BUILDS ARE DONE. If the user reports a problem, fix one thing per build. Optional later cleanup: the older stacked rules in rdCustCss and rdMenu (v331) are overridden by rdCustCss2 and rdMenuCss2 and could be merged. NOT tested in a real browser. -->
+<!-- v407: NEW (More menu as a bottom sheet, BUILD 2 of 3; continues v406). DONE (v407): #rdMenu is now a sheet like #rdCust (classes rdmenu rdsheet, inner .rdsbox with grabber, title More and close button #rdMenuClose; options grouped in .rcg cards: Reader, Marks (Save hidden, Merge, Export), Danger (Clear, Restore); same button ids and handlers). New style rdMenuCss2 (after rdCustCss2): backdrop, slide-up, empty groups and the grey #rdMNote hide themselves when there are no marks (:has), dividers between visible rows only (the old !important border-top on #rdMMerge is neutralised), icon added for #rdMCust (it had none). JS: menuUi bottom offset no longer +8; the two ['rdSheet','rdDet'] forEach lists (backdrop-tap close and swipe-down close) now include 'rdMenu'; rdMenuClose click. NEXT = v408 FINAL: add 'rdCust' to those same two lists (it has no swipe-down yet), match View mode #rdSheet and Details #rdDet to the card look (.rcg/.rcr), Esc closes the top sheet, aria-expanded on #bbMore, check html.lap (laptop mode) for #rdMenu and #rdCust. NOT tested in a real browser. -->
+<!-- v406: NEW (Customise reader look, BUILD 1 of 3; user: the More menu and its windows look unprofessional, make them like premium PDF apps). VISION: the reader More menu (#rdMenu) and Customise reader (#rdCust) look and behave like Acrobat/Xodo/Drive; same ids, handlers, options and saved keys. PLAN: v406 Customise sheet (this build) | v407 More menu as a bottom sheet (scrim, grabber, slide-up, swipe-down close, groups Reader/Marks/Danger, short note; menuUi stops setting style.bottom; keep vis(#rdMenu) and the phone Back working) | v408 FINAL: match View mode #rdSheet and Details #rdDet, Esc and aria-expanded, html.lap check. DONE (v406): rdCust markup rebuilt (the h4 + .rdgrp pairs became two .rcg cards of .rcr rows with a .rcl label; same .rdseg ids rcSel rcBadge rcDim rcDz rcGap, same data-v) and new style rdCustCss2 (placed after rdPolishCss so it wins over the older stacked rdCustCss): compact tonal pill controls, colour circles for selection colour, text-style Reset. No JS changed. NOT tested in a real browser. -->
+<!-- v405: NEW (Customise reader, BUILD 2 of 2, FINAL; v404 = menu + selection colour + badge). CHANGE: three more settings in the Customise reader sheet, all saved with lsSet and applied by custUi(): (1) Dim pages Off/Soft/Medium/Dark (key mcq_rcdim; black layer #rdDim, z-index 4, placed exactly over #rdScroll by dimPlace() + a ResizeObserver, so the bars are not dimmed). (2) Double-tap or double-click zoom 2x/2.5x/3x (key mcq_rcdz; dtZoom() replaces the 2.5 in the #rdScroll click handler and in lpDbl). (3) Gap between pages Tight 2px/Normal 8px/Wide 20px (key mcq_rcgap; CSS variable --rcgap on #rd, used by #rd .rdcp margin-bottom and by #rd #rdCont.h .rdcp margin-right). Plus a Reset to default button (removes the 5 keys). NOT changed: contGo still uses 8px when it scrolls to a page in horizontal mode; NOT tested in a real browser. -->
+<!-- v404: NEW (user: Save to original file opens the file manager and is unnecessary; the More menu should have reader customising instead). BUILD 1 of 2 (v405 = FINAL: Dim pages Off/Soft/Medium/Dark; double-tap and double-click zoom 2x/2.5x/3x (the 2.5 in the #rdScroll click handler and in lpDbl); gap between pages Tight/Normal/Wide (.rdcp margin-bottom, now 8px); Reset to default button). CHANGE (v404): (1) Save to original file is hidden for good in the More menu (menuUi, markup); saveToOriginal and its code are kept; the big-book note now says Write marks into the book (slow). (2) New first menu item Customise reader opens a new sheet #rdCust (look copied from the View mode sheet: the CSS of #rdSheet is copied in style rdCustCss, #rdDirs becomes .rdseg). (3) Settings: text selection colour (selColor, key mcq_rcsel b/y/g/p) and page number badge (key mcq_rcbadge 1/0, class nobadge on #rd). custUi() marks the buttons and applies them once at start. NOT changed: the close-time question Also save them into the original file? (v330). -->
+<!-- v403: NEW (laptop mouse text selection, BUILD 2 of 2, FINAL; v402 = mouse drag selects). CHANGE: (1) mouse double-click on page text selects that word (lpDbl, then the v323 path); on empty page space a double-click still zooms like the double-tap; finger double-tap zoom is unchanged. (2) Ctrl/Cmd+C copies the selection, Esc clears it (keydown, capture phase, so Esc closes other things only when nothing is selected). (3) text cursor over the pages with a mouse (style rdSel2Css, Hand tool only). (4) while a mouse drag-selection is held within 56 px of the top or bottom edge, the page scrolls (lpAuto, requestAnimationFrame). LPM = last press was a mouse. NOT changed: no selection across two pages, none in Page by page; NOT tested in a real browser. -->
+<!-- v402: FIX (user: the mouse could not select text on a laptop, only a finger could). BUILD 1 of 2 (v403 = FINAL: laptop polish). CAUSE: text selection (v323) is a finger style long-press (hold 450 ms, move less than 10 px) in lpDown/lpFire/lpMove/lpUp on #rdCont, and native selection is off (user-select:none), so a normal mouse click-and-drag moved more than 10 px and cancelled it. CHANGE (v402, only lpMove, lpUp, lpFire and a new lpWinUp): with a mouse, pressing and dragging more than 4 px starts the selection at the press point and the drag extends it over words and lines; letting go shows the Copy / Highlight / Underline / Web search popup. Finger, pen, the 450 ms hold and a plain click are unchanged. Works in stacked pages with the Hand tool, like v323 (Page by page has no selection, as before). PLAN v403: double-click selects a word, Ctrl/Cmd+C copies the selection, Esc clears it, text cursor over the page text, drag near the top or bottom edge scrolls. -->
 <!-- v401: BUG FIX (Laptop mode, BUILD 16 of the Laptop plan; continues v386 to v400). CSS ONLY. PROBLEM: in laptop mode, in a window about 1100px to 1210px wide, the quiz page (two columns, 1120px wide) and the result page (1040px) reached the window corners, so the round Home button (top left) covered question number 1 and the Full screen button (top right) covered the arrow of the question strip or the right/wrong message; in a window under about 1130px the result title was covered too. FIX: the new style #lapFixCss (placed LAST, under html.lap, inside @media (min-width:1100px)) gives main.qwide and the result main max-width:min(1120px or 1040px, window width minus 2 x (66px minus the side padding)), so the content stays about 66px from each window edge. Windows wider than about 1210px, narrow windows and the phone layout are unchanged. Reproduced and tested in headless Chromium by the AI, NOT by the user. NOT changed: Esc does not close a few windows (older than laptop mode). -->
 <!-- v400: NEW (Laptop mode, BUILD 15 of the Laptop plan; continues v386 to v399). CHANGE (v400): Settings > Laptop mode now has three choices: Sidebar side (Left or Right), Sidebar size (Icons and names, or Icons only) and Home width (Narrow 1000px, Standard 1240px, Full). Saved on this device only in localStorage mcq_lapopt as {side,size,hw}, not in the backup. A second tiny head script adds the classes lap-r, lap-i, lap-hn, lap-hf on html before the page is drawn. The defaults (Left, Icons and names, Standard) add no class, so nothing changes until the user picks something. All rules are in the new style #lapOptCss, placed LAST, under html.lap inside @media (min-width:900px). Icons only gives each sidebar button a hover title. Density is NOT repeated here (Look and feel > Density already works in laptop mode). No ids or storage keys renamed. Tested in headless Chromium by the AI, NOT by the user. -->
 <!-- v399: NEW (Laptop mode, BUILD 14 of the Laptop plan; continues v386 to v398). TRACKER (the base64 APPS.tracker, decoded, edited, encoded again): CSS in a new style #lapTrkCss and one small JS change in the v255 sync code (it also copies the lap class of this page into the Tracker and watches class changes, so the switch in Settings works at once). With html.lap and a Tracker area of 1000px or more (the area is the window minus the 232px sidebar, so about a 1232px window): the Routine tab shows Weekly goal and Monthly goal side by side, page up to 1120px; the tab bar is 560px and centered on all tabs. Chapters tab, Notes tab, dialogs: unchanged. Phone, Laptop mode OFF and narrower windows unchanged. TIMER: checked, no change needed (it already fills any screen). Draw tool, Backup: not changed. -->
@@ -1710,7 +1725,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
 <main>
 <section id="setup">
   <header class="pagehead">
-    <div class="hrow"><h1>MCQ practice</h1><button class="btn ghost sm iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="hrow"><button class="btn ghost sm iconbtn" id="hsMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>MCQ practice</h1><button class="btn ghost sm iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <p class="sub">Pick a chapter and press <b>Practice</b> to start a quiz.</p>
     <p class="instrow hidden" id="instRow"><button class="btn ghost sm" id="instBtn" type="button" aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg>Install app</button></p>
   </header>
@@ -1944,6 +1959,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
   <button type="button" data-ln="fs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
   <button type="button" data-ln="set"><svg viewBox="0 0 24 24" aria-hidden="true" id="lapSetIc"></svg><span>Settings</span></button>
 </nav>
+<div id="hsSide"><div id="hsScrim"></div><div id="hsPanel" role="dialog" aria-modal="true" aria-label="Menu"><div class="hsph"><b>Menu</b><button type="button" id="hsSideX" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="hsList"></div><div class="hsdv" role="separator"></div><button type="button" id="hsCust"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg><span>Customise Home</span></button></div></div>
 <div class="hubapps hidden" id="hubApps"></div>
 
 <div class="modal hidden" id="mkModal" role="dialog" aria-modal="true" aria-label="Start mock test">
@@ -2550,7 +2566,7 @@ Why A: Why A is wrong.</pre>
       </div>
     </details>
     <details class="sgrp" id="hsBox">
-      <summary><span class="sgi" style="background:#84cc16" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg></span><span class="sgt"><b>Home screen</b><small>Show or hide cards, order, width</small></span></summary>
+      <summary><span class="sgi" style="background:#84cc16" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg></span><span class="sgt"><b>Home screen</b><small>What shows on Home, its order and width</small></span></summary>
       <div class="sgb">
     <h4 class="sh">Page width on Home</h4>
     <div class="lkrow"><button class="qg-chip" type="button" data-hw="narrow" aria-pressed="false">Narrow</button><button class="qg-chip" type="button" data-hw="medium" aria-pressed="false">Medium</button><button class="qg-chip" type="button" data-hw="wide" aria-pressed="false">Wide</button></div>
@@ -2558,10 +2574,14 @@ Why A: Why A is wrong.</pre>
     <div class="lkline"><span><b>Memebook</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show Memebook on Home" data-hs="mf"><i></i></button></div>
     <div class="lkline"><span><b>Flashcards</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show Flashcards on Home" data-hs="ak"><i></i></button></div>
     <div class="lkline"><span><b>Mock test card</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show Mock test card on Home" data-hs="mock"><i></i></button></div>
-    <p class="hint">Subjects &amp; chapters is always shown. Hidden things are still in the app; switch them back on here.</p>
+    <div class="lkline"><span><b>Top tabs (Quiz, Tracker, Timer)</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show top tabs on Home" data-hs="tabs"><i></i></button></div>
+      <div class="lkline"><span><b>Intro line</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show intro line on Home" data-hs="sub"><i></i></button></div>
+      <div class="lkline"><span><b>Settings gear</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show Settings gear on Home" data-hs="gear"><i></i></button></div>
+      <p class="hint">Subjects &amp; chapters always stay on Home. On phones, anything you switch off moves to the menu button (three lines) next to the title. If you switch off the Settings gear, Settings is in that menu too. The top tabs are hidden on Home only; they still show inside Tracker and Timer. In Laptop mode on a wide window, switching off Memebook, Flashcards or Mock test also removes it from the left side bar.</p>
     <h4 class="sh">Order on Home</h4>
     <div id="hsOrd"></div>
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="hsReset" type="button">Reset Home layout</button></div>
+    <p class="hint">Reset shows everything again, in the original order and width.</p>
     <p class="hint">Saved on this device only. Not part of the backup file.</p>
       </div>
     </details>
@@ -6056,7 +6076,7 @@ function hsGet(){
   try{ r=JSON.parse(localStorage.getItem(hsKey)||'null'); }catch(e){}
   if(r&&typeof r==='object'){
     if(hsW[r.w]) o.w=r.w;
-    if(Array.isArray(r.hide)) o.hide=r.hide.filter(function(x){ return x==='mf'||x==='ak'||x==='mock'; });
+    if(Array.isArray(r.hide)) o.hide=r.hide.filter(function(x){ return x==='mf'||x==='ak'||x==='mock'||x==='tabs'||x==='sub'||x==='gear'; }); /* v413: tabs, sub; v415: gear */
     if(Array.isArray(r.ord)){
       var seen={}, ord=[];
       r.ord.forEach(function(x){ if(hsBlk[x]&&!seen[x]){ seen[x]=1; ord.push(x); } });
@@ -6073,6 +6093,10 @@ function hsApply(o){
   mf.classList.toggle('hs-off',o.hide.indexOf('mf')>=0);
   ak.classList.toggle('hs-off',o.hide.indexOf('ak')>=0);
   mk.classList.toggle('hs-off',o.hide.indexOf('mock')>=0);
+  $('hubBar').classList.toggle('hs-tabs',o.hide.indexOf('tabs')>=0); /* v413: own class, see its CSS next to .hs-off */
+  var sb=document.querySelector('#setup .pagehead .sub'); if(sb) sb.classList.toggle('hs-off',o.hide.indexOf('sub')>=0); /* v413 */
+  $('setBtn').classList.toggle('hs-off',o.hide.indexOf('gear')>=0); /* v415: gear switch (Settings then lives in the menu) */
+  hsSideSync(o); /* v414: menu button on Home */
   var nTiles=(o.hide.indexOf('mf')>=0?0:1)+(o.hide.indexOf('ak')>=0?0:1);
   tl.classList.toggle('hs-off',nTiles===0);
   tl.classList.toggle('one',nTiles===1);
@@ -6108,6 +6132,35 @@ $('hsBox').addEventListener('click',function(e){
   else return;
   hsSave(o); hsApply(o); hsUi();
 });
+/* v414: Home sidebar (for screens where #lapNav is not shown). The menu button #hsMenuBtn in the Home header shows only while something is switched off above. It opens #hsSide with the hidden things; a tap closes it and PRESSES the matching '#lapNav [data-ln]' button (so no app logic is new), and Customise Home opens Settings > Home screen. */
+var hsSideMap=[['mf','mf'],['ak','ak'],['mock','mock'],['tabs','tracker'],['tabs','timer'],['gear','set']]; /* [key in hide[], data-ln of the #lapNav button] */
+function hsSideSync(o){ var b=$('hsMenuBtn'); if(b) b.classList.toggle('on',hsSideMap.some(function(m){ return o.hide.indexOf(m[0])>=0; })); }
+function hsSideOpen(){
+  var o=hsGet(), h='';
+  hsSideMap.forEach(function(m){
+    if(o.hide.indexOf(m[0])<0) return;
+    var n=document.querySelector('#lapNav [data-ln="'+m[1]+'"]'), s=n&&n.querySelector('span'), g=n&&n.querySelector('svg');
+    if(s) h+='<button type="button" data-go="'+m[1]+'">'+(g?g.outerHTML.replace(/^(<svg[^>]*?) id="[^"]*"/,'$1'):'')+'<span>'+s.textContent+'</span></button>';
+  });
+  $('hsList').innerHTML=h;
+  $('hsSide').classList.add('on'); $('hsMenuBtn').setAttribute('aria-expanded','true');
+  var f=$('hsList').querySelector('button')||$('hsCust'); if(f) f.focus();
+}
+function hsSideClose(back){
+  $('hsSide').classList.remove('on'); $('hsMenuBtn').setAttribute('aria-expanded','false');
+  if(back){ try{ $('hsMenuBtn').focus(); }catch(e){} }
+}
+$('hsMenuBtn').addEventListener('click',hsSideOpen);
+$('hsScrim').addEventListener('click',function(){ hsSideClose(true); });
+$('hsPanel').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+  if(b.id==='hsSideX'){ hsSideClose(true); return; }
+  var k=b.getAttribute('data-go');
+  hsSideClose();
+  if(k){ var t=document.querySelector('#lapNav [data-ln="'+k+'"]'); if(t) t.click(); }
+  else if(b.id==='hsCust'){ $('setBtn').click(); var g=$('hsBox'); if(g){ g.open=true; try{ g.scrollIntoView({block:'start'}); }catch(x){} } }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('hsSide').classList.contains('on')) hsSideClose(true); });
 hsApply(hsGet()); hsUi();
 /* v386: Laptop mode switch. Key mcq_laptop ('1' on, '0' off). */
 function lapUi(){ $('lapSw').setAttribute('aria-checked',document.documentElement.classList.contains('lap')?'true':'false'); }
@@ -10783,6 +10836,7 @@ function hbHub(){
 }
 /* closes exactly one thing; returns false when there is nothing left to close */
 function hbCloseTop(){
+  var hsd=$('hsSide'); if(hsd&&hsd.classList.contains('on')){ $('hsScrim').click(); return true; } /* v414: Back closes the Home sidebar first */
   var qls=$('qlBox'); if(qls&&!qls.classList.contains('hidden')){ $('qlClose').click(); return true; } /* v283 */
   var sqb=$('sqBox'); if(sqb&&!sqb.classList.contains('hidden')){ $('sqClose').click(); return true; } /* v370 */
   var dtb=$('dtBox'); if(dtb&&!dtb.classList.contains('hidden')){ $('dtClose').click(); return true; } /* v373 */
@@ -10794,7 +10848,7 @@ function hbCloseTop(){
     try{ if(window.mcqBadgeCancel&&window.mcqBadgeCancel()) return true; }catch(e){} /* v348 */
     if(vis($('rdBusy'))) return true;
     if(vis($('rdSheet'))){ $('rdSheetClose').click(); return true; }
-    if(vis($('rdDet'))){ $('rdDetClose').click(); return true; }
+    if(vis($('rdDet'))){ $('rdDetClose').click(); return true; } if(vis($('rdCust'))){ $('rdCustClose').click(); return true; } /* v408 */
     if(vis($('rdMenu'))){ $('rdMenuBtn').click(); return true; }
     $('rdClose').click(); return true;
   }
@@ -12215,16 +12269,11 @@ window.hubSync=function(id){
   <div id="rdFR"><button type="button" data-f="b" aria-label="Bold"><b>B</b></button><button type="button" data-f="st" aria-label="Strikethrough"><s>S</s></button><button type="button" data-f="zm" aria-label="Smaller">&minus;</button><span id="rdFRz">12</span><button type="button" data-f="zp" aria-label="Bigger">+</button><i data-c="#111111" style="background:#111111"></i><i data-c="#e53935" style="background:#e53935"></i><i data-c="#1e88e5" style="background:#1e88e5"></i><i data-c="#43a047" style="background:#43a047"></i><i data-c="#fb8c00" style="background:#fb8c00"></i><i data-c="#8e24aa" style="background:#8e24aa"></i></div>
   <div id="rdEdBot"><div class="edg g-ed"><button type="button" data-t="para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Edit text</span></button><button type="button" data-t="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7 16h6"/><path d="M18 14v6M15 17h6"/></svg><span>Add text</span></button><button type="button" id="edImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button></div><div class="edg g-an"><button type="button" data-t="hl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Highlight</span></button><button type="button" data-t="ul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg><span>Underline</span></button><button type="button" data-t="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Pen</span></button><button type="button" data-t="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M5 14l8-8 6 6-6 6H8z"/></svg><span>Eraser</span></button></div><div class="edtabs" role="tablist"><button type="button" role="tab" data-tab="ed" aria-selected="true">Edit</button><button type="button" role="tab" data-tab="an" aria-selected="false">Annotate</button></div></div>
   <div class="rdbb" id="rdBB"><button type="button" id="bbView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View mode</span></button><button type="button" id="bbEdit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Edit</span></button><button type="button" id="bbPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Annotate</span></button><button type="button" id="bbShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></button><button type="button" id="bbMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button></div>
-  <div class="rdmenu hidden" id="rdMenu">
-    <button class="rdb" type="button" id="rdMSave">Save to original file</button>
-    <button class="rdb" type="button" id="rdMMerge">Write marks into the book</button>
-    <button class="rdb" type="button" id="rdMExport">Download PDF with marks</button>
-    <button class="rdb dng" type="button" id="rdMClear">Remove my marks</button>
-    <button class="rdb dng hidden" type="button" id="rdMRestore">Restore the original book</button>
-    <p id="rdMNote"></p>
-  </div>
+  <div class="rdmenu rdsheet hidden" id="rdMenu" role="dialog" aria-label="More"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">More</div><button class="rdx" id="rdMenuClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><button class="rdb" type="button" id="rdMCust">Customise reader</button></div><div class="rcg"><button class="rdb hidden" type="button" id="rdMSave">Save to original file</button><button class="rdb" type="button" id="rdMMerge">Write marks into the book</button><button class="rdb" type="button" id="rdMExport">Download PDF with marks</button></div><div class="rcg"><button class="rdb dng" type="button" id="rdMClear">Remove my marks</button><button class="rdb dng hidden" type="button" id="rdMRestore">Restore the original book</button></div><p id="rdMNote"></p></div></div>
   <div class="rdsheet hidden" id="rdSheet" role="dialog" aria-label="View mode"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">View mode</div><button class="rdx" id="rdSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h4>Layout</h4><div class="rdgrp"><div id="rdDirs"><button type="button" data-d="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>Vertical</button><button type="button" data-d="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Horizontal</button></div><label class="rdwk"><span>Page by page<small>One page at a time instead of scrolling</small></span><input type="checkbox" id="rdPbp"></label></div><h4>Theme</h4><div class="rdgrp"><div id="rdBgs"><button type="button" data-bg="o"><i>Aa</i>Original</button><button type="button" data-bg="p"><i>Aa</i>Paper</button><button type="button" data-bg="e"><i>Aa</i>Eye comfort</button><button type="button" data-bg="n"><i>Aa</i>Night</button></div></div><h4>Options</h4><div class="rdgrp"><label class="rdwk"><span>Keep screen on<small>The screen will not dim while you read</small></span><input type="checkbox" id="rdWake"></label><label class="rdwk"><span>Crisp text<small>For scanned pages: darkens faint letters</small></span><input type="checkbox" id="rdCrisp"></label><label class="rdwk" style="display:none"><span>Full screen<small>Hides the browser address bar</small></span><input type="checkbox" id="rdFs"></label></div></div></div>
   <div class="rdsheet hidden" id="rdDet" role="dialog" aria-label="Details"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Details</div><button class="rdx" id="rdDetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp" id="rdDetList"></div></div></div>
+  <div id="rdDim"></div>
+  <div class="rdsheet hidden" id="rdCust" role="dialog" aria-label="Customise reader"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Customise reader</div><button class="rdx" id="rdCustClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><div class="rcr"><span class="rcl">Text selection colour</span><div class="rdseg sw" id="rcSel"><button type="button" data-v="b" aria-label="Blue">Blue</button><button type="button" data-v="y" aria-label="Yellow">Yellow</button><button type="button" data-v="g" aria-label="Green">Green</button><button type="button" data-v="p" aria-label="Pink">Pink</button></div></div><div class="rcr"><span class="rcl">Page number badge</span><div class="rdseg" id="rcBadge"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></div></div></div><div class="rcg"><div class="rcr st"><span class="rcl">Dim pages</span><div class="rdseg" id="rcDim"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Medium</button><button type="button" data-v="3">Dark</button></div></div><div class="rcr"><span class="rcl">Double-tap or double-click zoom</span><div class="rdseg" id="rcDz"><button type="button" data-v="2">2×</button><button type="button" data-v="2.5">2.5×</button><button type="button" data-v="3">3×</button></div></div><div class="rcr"><span class="rcl">Gap between pages</span><div class="rdseg" id="rcGap"><button type="button" data-v="t">Tight</button><button type="button" data-v="n">Normal</button><button type="button" data-v="w">Wide</button></div></div></div><button type="button" class="rdb" id="rcReset">Reset to default</button></div></div>
   <div class="rdbusy hidden" id="rdBusy"><div id="rdBusyMsg"></div></div>
   <input type="file" id="rdFile" accept="image/*" hidden>
 </div>
@@ -12232,11 +12281,14 @@ window.hubSync=function(id){
 <style id="rdPbpCss">.rd.rdh #rdOv{touch-action:pan-x pan-y}</style>
 <style id="rdBadgeEdCss">#rdBadge{pointer-events:auto;cursor:pointer;padding:8px 14px}#rdBadge.ed{padding:5px 12px}#rdBadge input{width:4.4ch;min-width:44px;background:transparent;color:inherit;border:0;border-bottom:2px solid #fff;border-radius:0;outline:none;font:inherit;text-align:center;padding:0;margin:0;-moz-appearance:textfield;appearance:textfield}#rdBadge input::-webkit-outer-spin-button,#rdBadge input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}</style>
 <style id="rdEgCss">.rdeg{position:absolute;width:26px;height:26px;border-radius:50%;background:#1565c0;border:2px solid #fff;box-sizing:border-box;touch-action:none;z-index:4;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.rdeg::after{content:"";position:absolute;inset:-9px}.rdeg svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>
-<style id="rdSelCss">#rdCont{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop{position:absolute;z-index:6;width:max-content;transform:translate(-50%,-100%);background:#2b2f36;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:2px;display:flex;animation:rdFade .16s ease-out}#rdSelPop.dn{transform:translate(-50%,0)}#rdSelPop button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;border-radius:12px;padding:0;display:inline-flex;align-items:center;justify-content:center}#rdSelPop svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}</style>
+<style id="rdSel2Css">@media (hover:hover) and (pointer:fine){.rd:not(.cdraw) #rdCont{cursor:text}}</style><style id="rdSelCss">#rdCont{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop{position:absolute;z-index:6;width:max-content;transform:translate(-50%,-100%);background:#2b2f36;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:2px;display:flex;animation:rdFade .16s ease-out}#rdSelPop.dn{transform:translate(-50%,0)}#rdSelPop button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;border-radius:12px;padding:0;display:inline-flex;align-items:center;justify-content:center}#rdSelPop svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#rdSelPop{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop [data-a=hl],#rdSelPop [data-a=ul]{position:relative}#rdSelPop [data-a=hl]::after,#rdSelPop [data-a=ul]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:3px;border-radius:2px;background:var(--mk,transparent);box-shadow:0 0 0 1px rgba(255,255,255,.5)}#rdSelPop .rdpk{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;background:#2b2f36;border-radius:24px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#rdSelPop.dn .rdpk,#rdSelPop .rdpk.bl{bottom:auto;top:calc(100% + 8px)}#rdSelPop .rdpk button{min-width:36px;min-height:36px;border-radius:50%}#rdSelPop .rdpk .no{background:linear-gradient(to top right,transparent 45%,#fff 45%,#fff 55%,transparent 55%)}#rdSelPop .rdpk i{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}#rdSelPop .rdpk .on i{border:3px solid #fff}</style>
 <style id="rdDrawCss">.rd.cdraw .rdcp>canvas{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}.rd.cdraw.cpara .rdcp>canvas{touch-action:pan-x pan-y}.rd.cdraw.cpara.csel .rdcp>canvas{touch-action:none}</style>
-<style id="rdMenuCss">@keyframes rdMenuIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}#rdMenu{top:auto;left:auto;right:10px;bottom:84px;width:min(290px,calc(100vw - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:6px 0;gap:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);transform-origin:100% 100%;animation:rdMenuIn .14s ease-out}#rdMenu .rdb{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:50px;padding:6px 18px;border:0;border-radius:0;background:none;font-size:15px;font-weight:500;line-height:1.25;text-align:left;white-space:normal;color:var(--ink)}#rdMenu .rdb:active{background:rgba(127,127,127,.2)}#rdMenu .rdb.dng{color:#e5534b}#rdMenu .rdb.hidden{display:none}#rdMenu .rdb::before{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.85;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#rdMMerge{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M9 15l2 2 4-4'/%3E%3C/svg%3E")}#rdMExport{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11 M7 11l5 5 5-5 M5 20h14'/%3E%3C/svg%3E")}#rdMSave{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v5h7V3 M8 21v-7h8v7'/%3E%3C/svg%3E")}#rdMClear{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6'/%3E%3C/svg%3E")}#rdMRestore{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E")}#rdMSave:not(.hidden)~#rdMClear,#rdMSave:not(.hidden)~#rdMRestore,#rdMMerge:not(.hidden)~#rdMClear,#rdMMerge:not(.hidden)~#rdMRestore,#rdMSave:not(.hidden)~#rdMMerge{border-top:1px solid var(--line)!important}#rdMClear:not(.hidden)+#rdMRestore{border-top:0!important}#rdMenu p{margin:4px 0 0;padding:10px 18px 6px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink-2)}</style>
+<style id="rdCustCss">#rdCust .rdseg{display:flex;gap:10px}#rdCust .rdseg button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#rdCust .rdseg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}#rd #rdCust{bottom:var(--rdbb,0px)}#rdCust .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}#rdCust .rdsbox>*{flex:none}#rdCust .rdsbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#rdCust:not(.hidden){animation:rdScrimIn .18s ease-out}#rdCust .rdsbox{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px));gap:4px;border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;box-shadow:0 -6px 24px rgba(0,0,0,.35)}#rdCust:not(.hidden) .rdsbox{animation:rdSheetUp .22s ease-out}#rdCust h4{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 8px}#rdCust .rdseg{gap:0;padding:3px;border-radius:12px;background:rgba(127,127,127,.2)}#rdCust .rdseg button{border:0;border-radius:10px;min-height:42px;background:none;color:var(--ink-2);font-size:15px;font-weight:500}#rdCust .rdseg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}#rdCust .rdwk{min-height:54px;font-size:15px;border-top:1px solid var(--line-soft)}#rdCust .rdwk input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:14px;background:rgba(127,127,127,.4);transition:background .15s;cursor:pointer}#rdCust .rdwk input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}#rdCust .rdwk input:checked{background:var(--accent)}#rdCust .rdwk input:checked::after{transform:translateX(18px)}#rdCustClose{min-height:48px;border-radius:24px;margin-top:10px;font-size:15px}#rdCust .rdsbox{padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;gap:0}#rdCust .rdsbox{padding-bottom:14px}#rdCust .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}#rdCust .rdstitle{font-size:21px;font-weight:700;margin:0}#rdCustClose{min-height:36px;margin:0;border-radius:50%;font-size:inherit}#rdCust h4{margin:18px 6px 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}#rdCust .rdgrp .rdseg{margin:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.22)}#rdCust .rdseg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15px}#rdCust .rdseg svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdCust .rdgrp .rdwk{padding:8px 16px;min-height:62px;font-size:16px;border-top:1px solid var(--line-soft);margin:0}#rdCust .rdgrp>.rdwk:first-child{border-top:0}#rdCust .rdgrp .rdseg+.rdwk{border-top:1px solid var(--line-soft)}#rdCust .rdwk span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}#rdCust .rdwk small{font-size:13px;line-height:1.3;font-weight:400;color:var(--ink-2)}#rdCust #rdBgs{padding:16px 10px 14px}#rdCust #rdBgs button{gap:8px;font-size:13px}#rdCust #rdBgs button i{position:relative;width:56px;height:56px}#rdCust #rdBgs button[aria-pressed="true"] i::after{content:"";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}.rd.nobadge #rdBadgeW{display:none}#rdDim{position:absolute;z-index:4;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}#rd .rdcp{margin-bottom:var(--rcgap,8px)}#rd #rdCont.h .rdcp{margin:0 var(--rcgap,8px) 0 0}#rdCust #rcReset{width:100%;min-height:46px;margin:16px 0 4px}</style><style id="rdMenuCss">@keyframes rdMenuIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}#rdMenu{top:auto;left:auto;right:10px;bottom:84px;width:min(290px,calc(100vw - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:6px 0;gap:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);transform-origin:100% 100%;animation:rdMenuIn .14s ease-out}#rdMenu .rdb{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:50px;padding:6px 18px;border:0;border-radius:0;background:none;font-size:15px;font-weight:500;line-height:1.25;text-align:left;white-space:normal;color:var(--ink)}#rdMenu .rdb:active{background:rgba(127,127,127,.2)}#rdMenu .rdb.dng{color:#e5534b}#rdMenu .rdb.hidden{display:none}#rdMenu .rdb::before{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.85;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#rdMMerge{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M9 15l2 2 4-4'/%3E%3C/svg%3E")}#rdMExport{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11 M7 11l5 5 5-5 M5 20h14'/%3E%3C/svg%3E")}#rdMSave{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v5h7V3 M8 21v-7h8v7'/%3E%3C/svg%3E")}#rdMClear{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6'/%3E%3C/svg%3E")}#rdMRestore{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E")}#rdMSave:not(.hidden)~#rdMClear,#rdMSave:not(.hidden)~#rdMRestore,#rdMMerge:not(.hidden)~#rdMClear,#rdMMerge:not(.hidden)~#rdMRestore,#rdMSave:not(.hidden)~#rdMMerge{border-top:1px solid var(--line)!important}#rdMClear:not(.hidden)+#rdMRestore{border-top:0!important}#rdMenu p{margin:4px 0 0;padding:10px 18px 6px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink-2)}</style>
 <style id="rdSheetFixCss">html:has(#rd:not(.hidden)),html:has(#rd:not(.hidden)) body{overscroll-behavior-y:none}#rd,#rdScroll{overscroll-behavior:contain}.rdsheet{touch-action:none;overscroll-behavior:contain}.rdsbox{touch-action:pan-y;overscroll-behavior:contain}#rd #rdSheet,#rd #rdDet{bottom:var(--rdbb,0px)}#rdSheet .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}.rdgrab{height:36px}.rdgrab::before{top:14px}</style><style id="rdSheetFix356">#rdSheet .rdsbox>*,#rdDet .rdsbox>*{flex:none}#rdSheet .rdsbox,#rdDet .rdsbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><style id="rdSheetCss">@keyframes rdSheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes rdScrimIn{from{opacity:0}to{opacity:1}}#rdSheet:not(.hidden),#rdDet:not(.hidden){animation:rdScrimIn .18s ease-out}#rdSheet .rdsbox,#rdDet .rdsbox{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px));gap:4px;border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;box-shadow:0 -6px 24px rgba(0,0,0,.35)}#rdSheet:not(.hidden) .rdsbox,#rdDet:not(.hidden) .rdsbox{animation:rdSheetUp .22s ease-out}.rdgrab{display:block;flex:none;width:100%;height:30px;position:relative;touch-action:none}.rdgrab::before{content:"";position:absolute;left:50%;top:11px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(127,127,127,.55)}.rdstitle,#rdDet h4{font-size:19px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 6px}#rdSheet h4{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 8px}#rdDirs{gap:0;padding:3px;border-radius:12px;background:rgba(127,127,127,.2)}#rdDirs button{border:0;border-radius:10px;min-height:42px;background:none;color:var(--ink-2);font-size:15px;font-weight:500}#rdDirs button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}#rdBgs{padding:2px 0 6px}#rdSheet .rdwk{min-height:54px;font-size:15px;border-top:1px solid var(--line-soft)}#rdSheet .rdwk input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:14px;background:rgba(127,127,127,.4);transition:background .15s;cursor:pointer}#rdSheet .rdwk input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}#rdSheet .rdwk input:checked{background:var(--accent)}#rdSheet .rdwk input:checked::after{transform:translateX(18px)}#rdSheetClose,#rdDetClose{min-height:48px;border-radius:24px;margin-top:10px;font-size:15px}#rdDetList .rdrow{padding:13px 0;font-size:15px}#rdDetList .rdrow:last-child{border-bottom:0}#rdDetList .rdrow b{font-weight:500;color:var(--ink-2)}#rdDetList .rdrow span{color:var(--ink);font-weight:500}</style><style id="rdSheetV345Css">#rdDet{align-items:flex-end;padding:0}#rdSheet .rdsbox,#rdDet .rdsbox{padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;gap:0}#rdSheet .rdsbox{padding-bottom:14px}#rdSheet .rdhd,#rdDet .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}#rdSheet .rdstitle,#rdDet .rdstitle{font-size:21px;font-weight:700;margin:0}#rdSheetClose,#rdDetClose{min-height:36px;margin:0;border-radius:50%;font-size:inherit}.rdx{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:rgba(127,127,127,.2);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.rdx:active{background:rgba(127,127,127,.38)}.rdx svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}#rdSheet h4{margin:18px 6px 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}.rdgrp{background:rgba(127,127,127,.13);border-radius:16px;overflow:hidden}#rdSheet .rdgrp #rdDirs{margin:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.22)}#rdSheet #rdDirs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15px}#rdSheet #rdDirs svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdSheet .rdgrp .rdwk{padding:8px 16px;min-height:62px;font-size:16px;border-top:1px solid var(--line-soft);margin:0}#rdSheet .rdgrp>.rdwk:first-child{border-top:0}#rdSheet .rdgrp #rdDirs+.rdwk{border-top:1px solid var(--line-soft)}#rdSheet .rdwk span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}#rdSheet .rdwk small{font-size:13px;line-height:1.3;font-weight:400;color:var(--ink-2)}#rdSheet #rdBgs{padding:16px 10px 14px}#rdSheet #rdBgs button{gap:8px;font-size:13px}#rdSheet #rdBgs button i{position:relative;width:56px;height:56px}#rdSheet #rdBgs button[aria-pressed="true"] i::after{content:"";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}#rdDet #rdDetList{margin:8px 0 4px}#rdDet #rdDetList .rdrow{padding:15px 16px;font-size:15px;border-bottom:1px solid var(--line-soft);gap:16px}#rdDet #rdDetList .rdrow:last-child{border-bottom:0}@media (prefers-reduced-motion:reduce){#rdSheet:not(.hidden),#rdDet:not(.hidden),#rdSheet:not(.hidden) .rdsbox,#rdDet:not(.hidden) .rdsbox{animation:none}}</style>
 <style id="rdPolishCss">@keyframes rdDlgIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}@keyframes rdSpin{to{transform:rotate(360deg)}}@keyframes rdToastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}#dlgModal:not(.hidden) .mbox{animation:rdDlgIn .16s ease-out}#dlgModal .mbox{border-radius:28px;padding:26px 24px 20px;box-shadow:0 12px 40px rgba(0,0,0,.28)}#dlgModal #dlgMsg{font-size:1.0625rem;line-height:1.5}#dlgModal .mbox .row{gap:10px;margin-top:22px}#dlgModal .mbox .row .btn{border-radius:999px;min-height:46px;padding:10px 18px;font-size:1rem;font-weight:600}#dlgModal .mbox .row #dlgNo{border:0}#rdBusy{background:rgba(8,10,15,.5)}#rdBusy #rdBusyMsg{min-width:200px;padding:24px 28px;border-radius:20px;font-size:15px;font-weight:500;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.35)}#rdBusy #rdBusyMsg::before{content:"";display:block;width:30px;height:30px;margin:0 auto 14px;border:3px solid rgba(127,127,127,.3);border-top-color:var(--accent);border-radius:50%;animation:rdSpin .8s linear infinite}.mftoast:not(.hidden){animation:rdToastIn .18s ease-out}@media (prefers-reduced-motion:reduce){#rdMenu,#rdSheet,#rdDet,#rdSheet .rdsbox,#rdDet .rdsbox,#dlgModal .mbox,.mftoast{animation:none!important}#rdBusy #rdBusyMsg::before{animation-duration:2.4s}}</style>
+<style id="rdCustCss2">#rd #rdCust .rdsbox{gap:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}#rd #rdCust .rcg{margin:12px 0 0;background:rgba(127,127,127,.13);border-radius:16px;overflow:hidden}#rd #rdCust .rcr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;min-height:52px;box-sizing:border-box}#rd #rdCust .rcr+.rcr{border-top:1px solid var(--line-soft)}#rd #rdCust .rcl{flex:1 1 130px;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink)}#rd #rdCust .rcr .rdseg{flex:none;display:inline-flex;gap:2px;margin:0;padding:2px;border-radius:10px;background:rgba(127,127,127,.2)}#rd #rdCust .rcr .rdseg button{flex:none;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:13.5px;font-weight:500;line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}#rd #rdCust .rcr .rdseg button[aria-pressed="true"]{background:rgba(127,127,127,.3);background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}#rd #rdCust .rcr.st .rdseg{flex:1 1 100%;display:flex}#rd #rdCust .rcr.st .rdseg button{flex:1}#rd #rdCust .rcr .rdseg.sw{background:none;padding:0;gap:12px}#rd #rdCust .rcr .rdseg.sw button{position:relative;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:0;color:transparent;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}#rd #rdCust .rcr .rdseg.sw button[data-v="b"]{--sw:rgb(21,101,192)}#rd #rdCust .rcr .rdseg.sw button[data-v="y"]{--sw:rgb(255,193,7)}#rd #rdCust .rcr .rdseg.sw button[data-v="g"]{--sw:rgb(46,160,67)}#rd #rdCust .rcr .rdseg.sw button[data-v="p"]{--sw:rgb(233,30,99)}#rd #rdCust .rcr .rdseg.sw button[aria-pressed="true"]{background:var(--sw);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}#rd #rdCust .rcr .rdseg.sw button[aria-pressed="true"]::after{content:"";position:absolute;left:11px;top:6px;width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);filter:drop-shadow(0 0 1px rgba(0,0,0,.55))}#rd #rdCust #rcReset{display:block;width:auto;margin:14px auto 0;min-height:42px;padding:0 20px;border:0;border-radius:21px;background:none;color:var(--accent);font-size:15px;font-weight:600}#rd #rdCust #rcReset:active{background:rgba(127,127,127,.18)}#rd #rdCust button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){#rd #rdCust .rdseg button{transition:none}}</style>
+<style id="rdMenuCss2">#rd #rdMenu{position:absolute;left:0;right:0;top:0;bottom:var(--rdbb,56px);width:auto;max-height:none;overflow:visible;padding:0;gap:0;border:0;border-radius:0;box-shadow:none;background:rgba(0,0,0,.5);display:flex;flex-direction:row;align-items:flex-end;justify-content:center;z-index:8;transform:none;animation:rdScrimIn .18s ease-out}#rd #rdMenu.hidden{display:none}#rd #rdMenu .rdsbox{gap:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;max-height:88%;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -6px 24px rgba(0,0,0,.35);animation:rdSheetUp .22s ease-out}#rd #rdMenu .rdsbox>*{flex:none}#rd #rdMenu .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}#rd #rdMenu .rdstitle{font-size:21px;font-weight:700;margin:0}#rd #rdMenuClose{min-height:36px;margin:0;border-radius:50%}#rd #rdMenu .rcg{margin:12px 0 0;background:rgba(127,127,127,.13);border-radius:16px;overflow:hidden}#rd #rdMenu .rcg:not(:has(.rdb:not(.hidden))){display:none}#rd #rdMenu .rdb{min-height:54px;padding:6px 16px;font-size:15.5px;border-top:0!important}#rd #rdMenu .rcg .rdb:not(.hidden)+.rdb:not(.hidden){border-top:1px solid var(--line-soft)!important}#rd #rdMenu p{margin:14px 8px 0;padding:0;border:0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}#rd #rdMenu:not(:has(#rdMMerge:not(.hidden))) #rdMNote{display:none}#rd #rdMenu .rdb:focus-visible,#rd #rdMenuClose:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}#rdMCust{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h9M16 6h5M3 12h4M11 12h10M3 18h11M18 18h3'/%3E%3Ccircle cx='14' cy='6' r='2'/%3E%3Ccircle cx='9' cy='12' r='2'/%3E%3Ccircle cx='16' cy='18' r='2'/%3E%3C/svg%3E")}@media (prefers-reduced-motion:reduce){#rd #rdMenu,#rd #rdMenu .rdsbox{animation:none!important}}</style>
+<style id="rdSheetCss2">#rd #rdSheet h4{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--ink-2);margin:16px 6px 6px}#rd #rdSheet .rdstitle,#rd #rdDet .rdstitle{font-size:21px;font-weight:700;margin:0}#rd #rdSheet .rdgrp .rdwk{min-height:56px;font-size:15.5px}#rd #rdSheet button:focus-visible,#rd #rdDet button:focus-visible,#rd #bbMore:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (hover:hover){#rd #rdMenu .rdb:hover{background:rgba(127,127,127,.16)}#rd #rdMenu .rdb:active{background:rgba(127,127,127,.24)}#rd #rdCust .rcr .rdseg:not(.sw) button:not([aria-pressed="true"]):hover{background:rgba(127,127,127,.2)}#rd #rdCust .rcr .rdseg.sw button:not([aria-pressed="true"]):hover{box-shadow:0 0 0 2px var(--card),0 0 0 4px rgba(127,127,127,.55)}#rd #rdCust #rcReset:hover{background:rgba(127,127,127,.14)}#rd #rdSheet .rdwk:hover{background:rgba(127,127,127,.08)}}</style>
 <style id="rdFsNotchCss">/* v357 + v360: full screen only. The top bar sits in the camera row (camera in the middle). */:root:fullscreen #rd{padding-top:0}:root:fullscreen #rdTop{top:0}@media (orientation:portrait){:root:fullscreen .rdbar,:root:fullscreen #rd.ed #rdEdTop{padding-left:14px;padding-right:14px}:root:fullscreen #rdTitle{flex:0 1 auto;max-width:calc(50vw - 90px);margin-right:auto;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.25}}
 /* v362: the installed app (manifest display fullscreen) has no :fullscreen element, so the same rules also apply to @media (display-mode:fullscreen); :root:root keeps the same strength as :root:fullscreen */
 @media (display-mode:fullscreen){:root:root #rd{padding-top:0}:root:root #rdTop{top:0}}
@@ -12371,6 +12423,23 @@ function getBitmap(it){
   got.then(function(b){ return b?createImageBitmap(b):null; }).then(function(bm){ if(bm&&S){ S.bm[it.img]=bm; draw(); contMarks(); } }).catch(function(){});
   return null;
 }
+var HLC=null;
+function drawMarks(ctx,items,k,extra){ /* v409: ALL highlights are drawn as ONE layer, so overlapping highlights never get more vivid (a newer colour replaces an older one where they overlap) */
+  var all=(extra&&extra.length)?items.concat(extra):items, hl=[], i; for(i=0;i<all.length;i++){ if(all[i].k==='hl') hl.push(all[i]); }
+  if(hl.length<2){ all.forEach(function(it){ drawItem(ctx,it,k); }); return; }
+  var W=ctx.canvas.width, H=ctx.canvas.height; if(!HLC) HLC=document.createElement('canvas'); if(HLC.width!==W||HLC.height!==H){ HLC.width=W; HLC.height=H; }
+  var c2=HLC.getContext('2d'); c2.clearRect(0,0,W,H);
+  hl.forEach(function(it){ drawItem(c2,Object.assign({},it,{k:'pen'}),k); });
+  ctx.save(); ctx.globalAlpha=0.35; ctx.drawImage(HLC,0,0); ctx.restore();
+  all.forEach(function(it){ if(it.k!=='hl') drawItem(ctx,it,k); });
+}
+function dropDup(n,items){ /* v409: a highlight or underline that is already there (same colour, same line, inside an existing one) is not added again */
+  var arr=pageItems(n);
+  return items.filter(function(nw){ var p=nw.p; if(!p||(nw.k!=='hl'&&!(nw.k==='pen'&&p.length===4&&p[1]===p[3]))) return true;
+    var h=nw.w/2, c=p[0]-h, d=(p.length===4?p[2]:p[0])+h;
+    return !arr.some(function(it){ var q=it.p; if(!q||it.k!==nw.k||it.c!==nw.c||(q.length!==2&&!(q.length===4&&q[1]===q[3]))||Math.abs(q[1]-p[1])>0.05||Math.abs(it.w-nw.w)>0.05) return false; var g=it.w/2; return q[0]-g<=c+0.5&&(q.length===4?q[2]:q[0])+g>=d-0.5; });
+  });
+}
 function drawItem(ctx,it,k){
   ctx.save();
   if(it.k==='pen'||it.k==='hl'){
@@ -12392,10 +12461,8 @@ function draw(){
   if(!S||!S.vp1) return;
   var ov=$('rdOv'), ctx=ov.getContext('2d'), k=S.k;
   ctx.clearRect(0,0,ov.width,ov.height);
-  (S.marks.pages[S.page]||[]).forEach(function(it){ drawItem(ctx,it,k); });
+  drawMarks(ctx,(S.marks.pages[S.page]||[]),k,[S.cur].concat(S.snap||[]).filter(Boolean)); /* v409 */
   if(S.editBox) drawItem(ctx,S.editBox,k);
-  if(S.cur) drawItem(ctx,S.cur,k);
-  if(S.snap) S.snap.forEach(function(it){ drawItem(ctx,it,k); });
   if(S.rect){ ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(S.rect.x*k,S.rect.y*k,S.rect.w*k,S.rect.h*k); ctx.restore(); }
   if(S.sel&&!S.editing) drawFrame(ctx,S.sel,k);
   if(S.pbox&&S.tool==='para'&&!S.editing){ var q=S.pbox; ctx.save(); ctx.fillStyle='rgba(21,101,192,.12)'; ctx.fillRect(q.x*k-2,q.y*k-2,q.w*k+4,q.h*k+4); ctx.strokeStyle='#1565c0'; ctx.lineWidth=1.5; ctx.strokeRect(q.x*k-2,q.y*k-2,q.w*k+4,q.h*k+4); ctx.restore(); }
@@ -12509,7 +12576,7 @@ function onUp(e){
     else if(hh.a==='ro'){ var nr=o2.r||0; o2.r=hh.r; if(go) modItem(o2,{r:rnd(nr)}); }
     else if(!S.moved&&e.type!=='pointercancel'){ if(hh.a==='x'){ delItem(S.page,o2); S.sel=null; } else if(hh.a==='cp'){ var cp=Object.assign({},o2,{id:newId(),x:o2.x+12,y:o2.y+12}); addItems(S.page,[cp]); S.sel=cp; } }
   }
-  else if(S.sn){ var sn=S.snap; S.sn=null; S.snap=null; if(e.type!=='pointercancel'&&sn&&sn.length) addItems(S.page,sn); }
+  else if(S.sn){ var sn=S.snap; S.sn=null; S.snap=null; if(e.type!=='pointercancel'&&sn&&sn.length){ sn=dropDup(S.page,sn); if(sn.length) addItems(S.page,sn); } } /* v409 */
   else if(S.cur){ var it=S.cur; S.cur=null; if(e.type!=='pointercancel') addItems(S.page,[it]); }
   else if(S.rect){ var r=S.rect; S.rect=null; if(e.type!=='pointercancel'&&r.w>5&&r.h>5) startRetype(r); }
   else if(S.drag){
@@ -12897,10 +12964,15 @@ async function buildMarked(blob,marks,progress,imgSource){
     progress('Writing page '+n+' ('+(qi+1)+' of '+keys.length+')...'); await tick();
     var jp=await jd.getPage(n), vp=jp.getViewport({scale:1}), page=pd.getPage(n-1), rot=((jp.rotate%360)+360)%360, items=marks.pages[n];
     var conv=function(x,y){ return vp.convertToPdfPoint(x,y); };
+    /* v412: highlights of the same colour and width are drawn as ONE path (a single stroke is painted once), so overlapping ones do not get more vivid in the exported PDF; they go first, under pens, boxes and text, like in the reader (v409) */
+    var hg={}, hk=[];
+    items.forEach(function(h){ if(h.k!=='hl') return; var key=h.c+'|'+h.w; if(!hg[key]){ hg[key]={c:h.c,w:h.w,d:''}; hk.push(key); } hg[key].d+=(hg[key].d?' ':'')+strokePath(conv,h.p); });
+    hk.forEach(function(key){ var hv=hg[key]; page.drawSvgPath(hv.d,{x:0,y:0,borderColor:hexRgb(L,hv.c),borderWidth:hv.w,borderOpacity:0.35,borderLineCap:L.LineCapStyle.Round}); });
     for(var ii=0;ii<items.length;ii++){
       var it=items[ii], pt;
-      if(it.k==='pen'||it.k==='hl'){
-        page.drawSvgPath(strokePath(conv,it.p),{x:0,y:0,borderColor:hexRgb(L,it.c),borderWidth:it.w,borderOpacity:it.k==='hl'?0.35:1,borderLineCap:L.LineCapStyle.Round});
+      if(it.k==='hl'){ /* v412: already drawn above */
+      }else if(it.k==='pen'){
+        page.drawSvgPath(strokePath(conv,it.p),{x:0,y:0,borderColor:hexRgb(L,it.c),borderWidth:it.w,borderOpacity:1,borderLineCap:L.LineCapStyle.Round});
       }else if(it.k==='box'){
         var a=conv(it.x,it.y), b=conv(it.x+it.w,it.y), c=conv(it.x+it.w,it.y+it.h), d=conv(it.x,it.y+it.h);
         function g(q){ return q[0].toFixed(2)+' '+(-q[1]).toFixed(2); }
@@ -13067,7 +13139,7 @@ function open(name,page){
     var blob=r[1]||(window.mcqBkMem&&window.mcqBkMem(name)); if(!blob) throw mine('The book was not found. Close this, press More on the chapter, then Change PDF or page, and pick the book again.');
     return openPdf(blob).then(function(doc){
       S={name:name,blob:blob,doc:doc,numPages:doc.numPages,page:Math.max(1,Math.min(doc.numPages,parseInt(page,10)||1)),zoom:1,tool:'hand',
-         col:{pen:'#d32f2f',hl:'#fdd835',text:'#111111'},size:{pen:2,hl:14,text:14},marks:r[2],undo:[],redo:[],dirty:false,rt:0,
+         col:{pen:'#d32f2f',hl:pkGet('hl','#fdd835'),ul:pkGet('ul','#d32f2f'),text:'#111111'},size:{pen:2,hl:14,text:14},marks:r[2],undo:[],redo:[],dirty:false,rt:0,
          imgBlobs:{},bm:{},bmLoading:{},sel:null,cur:null,rect:null,editing:null,editBox:null,pid:null,pen:false,busy:false};
       S.mk0=mkSig(S.marks); S.sz0=S.blob.size;
       $('rdTitle').textContent=String(name).replace(/\.pdf$/i,'');
@@ -13082,7 +13154,7 @@ function open(name,page){
 }
 function realClose(){
   try{ contReset(); barReset(); }catch(e){}
-  wakeOff(); sheet('rdSheet',false); sheet('rdDet',false);
+  wakeOff(); sheet('rdSheet',false); sheet('rdDet',false); sheet('rdCust',false);
   if(!S) return; lsSet(RLK,''); /* v343 */ clearTimeout(S.st); if(S.task){ try{ S.task.cancel(); }catch(e){} }
   var d=S.doc; S=null; try{ d.destroy(); }catch(e){}
   $('rd').classList.add('hidden'); $('rdTxt').classList.add('hidden'); busy('');
@@ -13120,10 +13192,10 @@ function menuUi(){
   $('rdMMerge').textContent=big?'Write marks into the book (slow)':'Write marks into the book';
   $('rdMExport').classList.toggle('hidden',!n);
   $('rdMClear').classList.toggle('hidden',!n);
-  $('rdMNote').textContent=big?'This book is big, so your marks stay as a layer on top and are not written into the file unless you press the first button.':'Your marks are written into the book when you close the reader.';
+  $('rdMNote').textContent=big?'This book is big, so your marks stay as a layer on top and are not written into the file unless you press Write marks into the book (slow).':'Your marks are written into the book when you close the reader.';
   idbGet(editDb,'orig',S.name).then(function(o){ if(S) $('rdMRestore').classList.toggle('hidden',!o); }).catch(function(){});
-  $('rdMSave').classList.toggle('hidden',!window.showOpenFilePicker);
-  try{ var rr=$('rd').getBoundingClientRect(), bb=$('rdBB').getBoundingClientRect(); $('rdMenu').style.bottom=((bb.height>0?rr.bottom-bb.top:56)+8)+'px'; }catch(e){}
+  $('rdMSave').classList.add('hidden'); /* v404: hidden for good (marks are written into the book when the reader closes); saveToOriginal code kept */
+  try{ var rr=$('rd').getBoundingClientRect(), bb=$('rdBB').getBoundingClientRect(); $('rdMenu').style.bottom=(bb.height>0?rr.bottom-bb.top:56)+'px'; /* v407: sits on the bar like the other sheets */ }catch(e){}
 }
 function restoreOriginal(name,after){
   idbGet(editDb,'orig',name).then(function(o){
@@ -13179,8 +13251,7 @@ function contMark(r){
   if(!poNeed(r)){ if(r.po.width>1){ r.po.width=1; r.po.height=1; } return; }
   if(r.po.width!==r.pc.width||r.po.height!==r.pc.height){ r.po.width=r.pc.width; r.po.height=r.pc.height; }
   var ctx=r.po.getContext('2d'); ctx.clearRect(0,0,r.po.width,r.po.height);
-  (S.marks.pages[r.n]||[]).forEach(function(it){ drawItem(ctx,it,r.k); });
-  if(S.cact===r&&S.pid!=null){ if(S.cur) drawItem(ctx,S.cur,r.k); if(S.snap) S.snap.forEach(function(it){ drawItem(ctx,it,r.k); }); }
+  drawMarks(ctx,(S.marks.pages[r.n]||[]),r.k,(S.cact===r&&S.pid!=null)?[S.cur].concat(S.snap||[]).filter(Boolean):null); /* v409 */
   if(S.sx&&S.sx.n===r.n) selDraw(ctx,r.k);
   if(S.cact===r&&S.editBox&&r.n===S.page) drawItem(ctx,S.editBox,r.k);
   if(S.cact===r&&!S.editing&&r.n===S.page){
@@ -13359,6 +13430,12 @@ function pinchInit(){
   sc.addEventListener('touchend',end); sc.addEventListener('touchcancel',end);
   /* v314: a tap on the page hides or shows every bar. Scrolling and pinching never fire a click. */
   var multi=0, tap=null; /* v328: tap = a first tap still waiting to see if a second one follows */
+  /* v403: mouse double-click on page text selects that word (same path as the long-press); on empty page space it zooms like the double-tap. */
+  sc.addEventListener('dblclick',function(e){
+    if(!LPM||!S||S.tool!=='hand'||S.editing||PZ||!contOn()||e.button!==0||!e.target.closest('#rdCont')||e.target.closest('#rdSelPop')) return;
+    if(tap){ clearTimeout(tap.t); tap=null; }
+    lpDbl(e);
+  });
   sc.addEventListener('touchstart',function(e){ if(e.touches.length>1) multi=Date.now(); },{passive:true});
   sc.addEventListener('click',function(e){
     if(!S||S.tool!=='hand'||S.editing||PZ||Date.now()-multi<600||e.target.closest('#rdLoad')) return;
@@ -13367,7 +13444,7 @@ function pinchInit(){
     var x=e.clientX, y=e.clientY, doc=S;
     if(tap){
       clearTimeout(tap.t); var twice=tap.doc===S&&Math.hypot(x-tap.x,y-tap.y)<40; tap=null;
-      if(twice){ zoomApply(S.zoom>1.05?1:2.5,x,y,pinchAnchor(x,y)); return; }
+      if(twice){ if(LPM) return; zoomApply(S.zoom>1.05?1:dtZoom(),x,y,pinchAnchor(x,y)); return; } /* v403: with a mouse the dblclick listener decides (select a word, else zoom) */
     }
     tap={x:x,y:y,doc:doc,t:setTimeout(function(){
       tap=null;
@@ -13418,7 +13495,7 @@ function selWord(l,x){
 function selX(l,c){ var m=mctx(); m.font='100px '+FONT; var tot=m.measureText(l.s).width||1; return l.x0+(l.x1-l.x0)*(m.measureText(l.s.slice(0,c)).width/tot); }
 function selText(){ var q=S&&S.sx; if(!q) return ''; var out=[]; for(var i=q.i0;i<=q.i1;i++){ var l=q.fl[i]; if(l) out.push(l.s.slice(i===q.i0?q.c0:0,i===q.i1?q.c1:l.s.length)); } return out.join('\n').trim(); }
 function selDraw(ctx,k){
-  var q=S.sx; ctx.save(); ctx.fillStyle='rgba(21,101,192,.32)';
+  var q=S.sx; ctx.save(); ctx.fillStyle=selColor();
   for(var i=q.i0;i<=q.i1;i++){ var l=q.fl[i]; if(!l) continue; var x0=selX(l,i===q.i0?q.c0:0), x1=selX(l,i===q.i1?q.c1:l.s.length); ctx.fillRect(x0*k,(l.by-0.9*l.z)*k,(x1-x0)*k,1.2*l.z*k); }
   ctx.restore();
 }
@@ -13441,7 +13518,7 @@ function selCopy(t,btn){
 function selMark(t){
   var q=S&&S.sx; if(!q||!q.fl) return; var items=[];
   for(var i=q.i0;i<=q.i1;i++){ var l=q.fl[i]; if(!l) continue; var x0=selX(l,i===q.i0?q.c0:0), x1=selX(l,i===q.i1?q.c1:l.s.length); if(x1-x0>=2) items.push(snapItem(t,l,x0,x1)); }
-  if(items.length) addItems(q.n,items);
+  items=dropDup(q.n,items); if(items.length) addItems(q.n,items); /* v409 */
   selClear();
 }
 function selPopMk(){
@@ -13454,15 +13531,54 @@ function selPopMk(){
     else if(a==='hl'||a==='ul') selMark(a);
     else{ try{ window.open('https://www.google.com/search?q='+encodeURIComponent(t.replace(/\s+/g,' ').slice(0,300)),'_blank','noopener'); }catch(x){} }
   });
+  pkWire(SP);
   return SP;
+}
+/* v410: long-press (0.4 s) on Highlight or Underline opens a small colour picker; a tap on a colour marks the selection with it and keeps it as the default (saved as rd_pk_hl / rd_pk_ul, colours from AP). */
+var PK={t:'',tm:0,skip:false,el:null};
+function pkGet(t,d){ try{ var v=localStorage.getItem('rd_pk_'+t); return /^#[0-9a-f]{6}$/i.test(v||'')?v:d; }catch(e){ return d; } }
+function pkDots(){ var P=selPopMk(); if(!S) return; ['hl','ul'].forEach(function(t){ var b=P.querySelector('[data-a="'+t+'"]'); if(b) b.style.setProperty('--mk',S.col[t]||(t==='hl'?'#fdd835':'#d32f2f')); }); }
+function pkAway(e){ if(!e.target.closest('.rdpk')) pkHide(); }
+function pkHide(){ clearTimeout(PK.tm); if(PK.el){ PK.el.remove(); PK.el=null; } document.removeEventListener('pointerdown',pkAway,true); }
+function pkOpen(t){
+  pkHide(); var P=selPopMk(), d=document.createElement('div'); PK.t=t; d.className='rdpk';
+  d.innerHTML=AP[t].map(function(c){ return '<button type="button" data-pk="'+c+'" aria-label="Colour"'+(c===S.col[t]?' class="on"':'')+'><i style="background:'+c+'"></i></button>'; }).join('')+'<button type="button" data-pk="" aria-label="Remove '+(t==='hl'?'highlight':'underline')+'" title="Remove '+(t==='hl'?'highlight':'underline')+'"><i class="no"></i></button>'; /* v411 */
+  if(P.getBoundingClientRect().top-$('rdScroll').getBoundingClientRect().top<64) d.className+=' bl';
+  P.appendChild(d); PK.el=d; document.addEventListener('pointerdown',pkAway,true);
+}
+function pkWire(P){
+  P.addEventListener('pointerdown',function(e){
+    PK.skip=false; clearTimeout(PK.tm); var b=e.target.closest('[data-a="hl"],[data-a="ul"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)) return;
+    var t=b.getAttribute('data-a'); PK.tm=setTimeout(function(){ if(S&&S.sx){ PK.skip=true; pkOpen(t); } },400);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){ P.addEventListener(n,function(){ clearTimeout(PK.tm); }); });
+  P.addEventListener('contextmenu',function(e){ e.preventDefault(); var b=e.target.closest('[data-a="hl"],[data-a="ul"]'); if(b&&S&&S.sx&&!PK.el) pkOpen(b.getAttribute('data-a')); }); /* v411: right-click opens the picker */
+  P.addEventListener('click',function(e){
+    var c=e.target.closest('[data-pk]');
+    if(c){ e.stopPropagation(); var t=PK.t, v=c.getAttribute('data-pk'); if(!S||!t) return; pkHide();
+      if(!v){ if(S.sx) selUnmark(t); return; } /* v411: remove circle */
+      S.col[t]=v; try{ localStorage.setItem('rd_pk_'+t,v); }catch(x){} if(S.sx) selMark(t); pkDots(); return; }
+    if(PK.skip){ PK.skip=false; e.stopPropagation(); }
+  },true);
+}
+/* v411: remove circle of the picker. Deletes the highlights (t='hl') or underlines (t='ul') that touch the selected text, with undo in the old order. Matches marks made by selection or by the snapped tools (same line and width as snapItem gives); freehand strokes are left alone. */
+function selUnmark(t){
+  var q=S&&S.sx; if(!q||!q.fl) return; var arr=pageItems(q.n), out=[];
+  for(var i=q.i0;i<=q.i1;i++){ var l=q.fl[i]; if(!l) continue; var x0=selX(l,i===q.i0?q.c0:0), x1=selX(l,i===q.i1?q.c1:l.s.length); if(x1-x0<2) continue;
+    var nw=snapItem(t,l,x0,x1), p=nw.p, h=nw.w/2, c=p[0]-h, d=(p.length===4?p[2]:p[0])+h;
+    arr.forEach(function(it){ var o=it.p; if(!o||it.k!==nw.k||(o.length!==2&&!(o.length===4&&o[1]===o[3]))||Math.abs(o[1]-p[1])>0.05||Math.abs(it.w-nw.w)>0.05||out.indexOf(it)>=0) return; var g=it.w/2; if(o[0]-g<d&&(o.length===4?o[2]:o[0])+g>c) out.push(it); });
+  }
+  if(out.length){ var rm=out.map(function(it){ return {it:it,i:arr.indexOf(it)}; }).sort(function(a,b){ return a.i-b.i; });
+    act(function(){ var a=pageItems(q.n); rm.forEach(function(r){ var j=a.indexOf(r.it); if(j>=0) a.splice(j,1); }); },function(){ var a=pageItems(q.n); rm.forEach(function(r){ if(a.indexOf(r.it)<0) a.splice(Math.min(r.i,a.length),0,r.it); }); }); }
+  selClear();
 }
 function selPopPlace(show){
   var P=selPopMk(), q=S&&S.sx, r=q&&S.cp&&S.cp[q.n];
-  if(!show||!q||!r||!r.d||!r.k){ P.style.display='none'; return; }
+  if(!show||!q||!r||!r.d||!r.k){ P.style.display='none'; pkHide(); return; }
   var host=$('rdScroll'); if(P.parentNode!==host) host.appendChild(P);
   var css=r.d.offsetWidth/(r.pc.width/r.k), pr=r.d.getBoundingClientRect(), sr=host.getBoundingClientRect(), ox=pr.left-sr.left+host.scrollLeft, oy=pr.top-sr.top+host.scrollTop;
   var a=q.fl[q.i0], z=q.fl[q.i1], xs=selX(a,q.c0), xe=selX(a,q.i0===q.i1?q.c1:a.s.length), y0=(a.by-0.9*a.z)*css-10, dn=y0<56;
-  P.classList.toggle('dn',dn); P.style.left=(ox+Math.max(110,Math.min(pr.width-110,(xs+xe)/2*css)))+'px'; P.style.top=(oy+(dn?(z.by+0.3*z.z)*css+10:y0))+'px'; P.style.display='flex';
+  P.classList.toggle('dn',dn); P.style.left=(ox+Math.max(110,Math.min(pr.width-110,(xs+xe)/2*css)))+'px'; P.style.top=(oy+(dn?(z.by+0.3*z.z)*css+10:y0))+'px'; P.style.display='flex'; pkDots(); /* v410 */
 }
 function selClear(){ if(!S) return; var had=!!S.sx; S.sx=null; selPopPlace(false); if(had) draw(); }
 function lpStop(){ if(LP&&LP.t) clearTimeout(LP.t); if(LP&&!LP.on) LP=null; }
@@ -13473,27 +13589,49 @@ function lpDown(e){
 function lpFire(){
   var g=LP; if(!g||g.on||!S||PZ||S.tool!=='hand'){ LP=null; return; }
   var r=null; (S.cp||[]).forEach(function(q){ if(q&&q.on&&q.k){ var b=q.d.getBoundingClientRect(); if(g.x>=b.left&&g.x<=b.right&&g.y>=b.top&&g.y<=b.bottom) r=q; } });
-  if(!r){ LP=null; return; }
+  if(!r){ LP=null; if(g.nf) g.nf(); return; }
   var b=r.po.getBoundingClientRect(), css=b.width/(r.pc.width/r.k), n=r.n; S.css=css; S.cact=r; if(S.page!==n){ S.page=n; ui(); }
   g.p={x:(g.x-b.left)/css,y:(g.y-b.top)/css};
   paraLoad(function(){
-    if(!S||LP!==g||S.page!==n) return; var fl=snapFlat(), i=fl?lineAt(g.p):-1; if(i<0) return;
-    var w=selWord(fl[i],g.p.x); S.sx={n:n,fl:fl,i0:i,c0:w[0],i1:i,c1:w[1],ai:i,a0:w[0],a1:w[1]}; g.on=true; selPopPlace(false); draw();
+    if(!S||LP!==g||S.page!==n) return; var fl=snapFlat(), i=fl?lineAt(g.p):-1; if(i<0){ if(g.nf){ LP=null; g.nf(); } return; }
+    var w=selWord(fl[i],g.p.x); S.sx={n:n,fl:fl,i0:i,c0:w[0],i1:i,c1:w[1],ai:i,a0:w[0],a1:w[1]}; g.on=true; selPopPlace(false); draw(); if(g.up){ LP=null; S.sxT=Date.now(); selPopPlace(true); }
     try{ if(navigator.vibrate) navigator.vibrate(15); }catch(x){}
   });
 }
 function lpMove(e){
   var g=LP; if(!g||e.pointerId!==g.id) return;
-  if(!g.on){ if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>10) lpStop(); return; }
+  if(!g.on){
+    var d0=Math.hypot(e.clientX-g.x,e.clientY-g.y);
+    /* v402: mouse = press and drag (more than 4 px) starts the selection at once, anchored where the button went down. Finger and pen keep the 450 ms long-press. */
+    if(e.pointerType==='mouse'&&(e.buttons&1)){ if(d0>4&&!g.mf){ g.mf=true; clearTimeout(g.t); window.addEventListener('pointerup',lpWinUp,true); lpFire(); } return; }
+    if(d0>10) lpStop(); return;
+  }
+  if(g.mf){ g.lx=e.clientX; g.ly=e.clientY; lpAutoKick(); } /* v403: edge auto-scroll */
   var q=S&&S.sx, r=q&&S.cp&&S.cp[q.n]; if(!r||!r.k) return;
   var b=r.po.getBoundingClientRect(), css=b.width/(r.pc.width/r.k), p={x:(e.clientX-b.left)/css,y:(e.clientY-b.top)/css}, j=lineAt(p); if(j<0) return;
   var w=selWord(q.fl[j],p.x);
   if(j<q.ai||(j===q.ai&&w[0]<q.a0)){ q.i0=j; q.c0=w[0]; q.i1=q.ai; q.c1=q.a1; } else{ q.i0=q.ai; q.c0=q.a0; q.i1=j; q.c1=w[1]; }
   drawSoon();
 }
+/* v402: a mouse drag may end outside #rdCont (over a bar), so one capture listener on window finishes it */
+function lpWinUp(e){ window.removeEventListener('pointerup',lpWinUp,true); lpUp(e); }
 function lpUp(e){
   var g=LP; if(!g||e.pointerId!==g.id) return;
-  if(g.on){ LP=null; if(S){ S.sxT=Date.now(); selPopPlace(true); } } else lpStop();
+  if(g.on){ LP=null; if(S){ S.sxT=Date.now(); selPopPlace(true); } } else if(g.mf){ g.up=true; } else lpStop(); /* v402: g.up = released before the page text was loaded; lpFire finishes it */
+}
+/* v403: LPM = the last press was a mouse. lpDbl selects the word under a double-click. lpAuto scrolls #rdScroll while a mouse drag-selection is held within 56 px of the top or bottom edge. */
+var LPM=false, LPA=0;
+function lpDbl(e){
+  var x=e.clientX, y=e.clientY; lpStop();
+  LP={id:1,x:x,y:y,on:false,mf:true,up:true,nf:function(){ zoomApply(S.zoom>1.05?1:dtZoom(),x,y,pinchAnchor(x,y)); }}; lpFire();
+}
+function lpAutoKick(){ if(!LPA) LPA=requestAnimationFrame(lpAuto); }
+function lpAuto(){
+  LPA=0; var g=LP, sc=$('rdScroll'); if(!g||!g.on||!g.mf||!S||S.dir==='h'||!sc) return;
+  var b=sc.getBoundingClientRect(), y=g.ly, z=56, dy=0;
+  if(y<b.top+z) dy=-Math.min(30,Math.ceil((b.top+z-y)/3)); else if(y>b.bottom-z) dy=Math.min(30,Math.ceil((y-(b.bottom-z))/3));
+  if(!dy) return;
+  sc.scrollTop+=dy; lpMove({pointerId:g.id,clientX:g.lx,clientY:y});
 }
 function contRefresh(){
   if(!S.cp||!S.cp.length){ contBuild(true); return; }
@@ -13588,8 +13726,21 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function applyBg(){ var b=lsGet(BGK)||'o'; if(['o','p','e','n'].indexOf(b)<0) b='o'; $('rd').setAttribute('data-bg',b); Array.prototype.forEach.call($('rdBgs').children,function(x){ x.setAttribute('aria-pressed',String(x.getAttribute('data-bg')===b)); }); }
 function wakeOff(){ if(WL){ try{ WL.release(); }catch(e){} WL=null; } }
 function wakeOn(){ if(!S||lsGet(WKK)!=='1'||WL||!navigator.wakeLock) return; try{ navigator.wakeLock.request('screen').then(function(l){ if(!S||lsGet(WKK)!=='1'){ try{ l.release(); }catch(e){} return; } WL=l; l.addEventListener('release',function(){ if(WL===l) WL=null; }); }).catch(function(){}); }catch(e){} }
-function sheetPos(){ var bb=$('rdBB'), open=!$('rdSheet').classList.contains('hidden')||!$('rdDet').classList.contains('hidden'); $('rd').style.setProperty('--rdbb',(open&&bb?bb.offsetHeight:0)+'px'); }
+function sheetPos(){ var bb=$('rdBB'), open=!$('rdSheet').classList.contains('hidden')||!$('rdDet').classList.contains('hidden')||!$('rdCust').classList.contains('hidden'); $('rd').style.setProperty('--rdbb',(open&&bb?bb.offsetHeight:0)+'px'); }
 function sheet(id,on){ $(id).classList.toggle('hidden',!on); if(id==='rdSheet'){ $('bbView').classList.toggle('on',!!on); $('bbView').setAttribute('aria-pressed',String(!!on)); } sheetPos(); } /* v344: the bar is measured after the button state changed (its label can wrap) */
+/* v404: Customise reader (More menu). Values are saved with lsSet (mcq_rcsel, mcq_rcbadge) and custUi() applies them once at start. */
+var RC_SEL={b:'rgba(21,101,192,.32)',y:'rgba(255,193,7,.5)',g:'rgba(46,160,67,.38)',p:'rgba(233,30,99,.32)'};
+function selColor(){ return RC_SEL[lsGet('mcq_rcsel')]||RC_SEL.b; }
+/* v405: Dim pages (black layer #rdDim over the page area), zoom level of the double-tap / double-click, gap between pages (--rcgap on #rd). */
+var RC_DIM={0:0,1:.2,2:.4,3:.6}, RC_GAP={t:2,n:8,w:20};
+function rcPick(k,list,d){ var v=lsGet(k); return list.indexOf(v)>=0?v:d; }
+function dtZoom(){ var v=parseFloat(lsGet('mcq_rcdz')); return (v===2||v===3)?v:2.5; }
+function dimPlace(){ var sc=$('rdScroll'), d=$('rdDim'); if(!sc||!d) return; d.style.top=sc.offsetTop+'px'; d.style.left=sc.offsetLeft+'px'; d.style.width=sc.clientWidth+'px'; d.style.height=sc.clientHeight+'px'; }
+function custUi(){
+  var v=lsGet('mcq_rcsel')||'b', bd=lsGet('mcq_rcbadge')==='0'?'0':'1', dm=rcPick('mcq_rcdim',['0','1','2','3'],'0'), dz=String(dtZoom()), gp=rcPick('mcq_rcgap',['t','n','w'],'n');
+  [['rcSel',v],['rcBadge',bd],['rcDim',dm],['rcDz',dz],['rcGap',gp]].forEach(function(p){ Array.prototype.forEach.call($(p[0]).querySelectorAll('[data-v]'),function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===p[1])); }); });
+  $('rd').classList.toggle('nobadge',bd==='0'); $('rdDim').style.opacity=RC_DIM[dm]; $('rd').style.setProperty('--rcgap',RC_GAP[gp]+'px'); dimPlace();
+}
 window.addEventListener('resize',function(){ if(S) sheetPos(); });
 function fmtSz(n){ return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
 function engineTxt(){ var w=null; try{ w=S.doc.loadingTask._worker; }catch(e){} return 'Built into the app ('+(w&&w._webWorker?'background worker, fast':(w?'main thread, slow':'worker unknown'))+')'; }
@@ -13615,10 +13766,24 @@ function initLook(){
     function sync(){ cb.checked=isFs()||!!(window.mcqFsWant&&window.mcqFsWant()); } /* v364: shows the saved wish */ document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync);
   })();
   $('rdSheetClose').addEventListener('click',function(){ sheet('rdSheet',false); });
+  /* v404 */
+  $('rdMCust').addEventListener('click',function(){ $('rdMenu').classList.add('hidden'); custUi(); sheet('rdCust',true); });
+  $('rdMenuClose').addEventListener('click',function(){ sheet('rdMenu',false); }); /* v407 */
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented||!S) return; var ids=['rdMenu','rdCust','rdSheet','rdDet']; for(var i=0;i<ids.length;i++){ if(!$(ids[i]).classList.contains('hidden')){ e.preventDefault(); sheet(ids[i],false); return; } } }); /* v408: Esc closes the top sheet */
+  try{ new MutationObserver(function(){ var o=!$('rdMenu').classList.contains('hidden'); $('bbMore').classList.toggle('on',o); $('bbMore').setAttribute('aria-pressed',String(o)); }).observe($('rdMenu'),{attributes:true,attributeFilter:['class']}); }catch(x){} /* v408: More button open state */
+  $('rdCustClose').addEventListener('click',function(){ sheet('rdCust',false); });
+  $('rdCust').addEventListener('click',function(e){ if(e.target===this) sheet('rdCust',false); });
+  $('rcSel').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet('mcq_rcsel',b.getAttribute('data-v')); custUi(); if(S&&S.sx) draw(); });
+  $('rcBadge').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet('mcq_rcbadge',b.getAttribute('data-v')); custUi(); });
+  /* v405 */
+  [['rcDim','mcq_rcdim'],['rcDz','mcq_rcdz'],['rcGap','mcq_rcgap']].forEach(function(p){ $(p[0]).addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet(p[1],b.getAttribute('data-v')); custUi(); }); });
+  $('rcReset').addEventListener('click',function(){ ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(x){} }); custUi(); if(S&&S.sx) draw(); });
+  try{ new ResizeObserver(dimPlace).observe($('rdScroll')); }catch(x){}
+  custUi();
   $('rdDetClose').addEventListener('click',function(){ sheet('rdDet',false); });
-  ['rdSheet','rdDet'].forEach(function(id){ $(id).addEventListener('click',function(e){ if(e.target===this) sheet(id,false); }); });
+  ['rdSheet','rdDet','rdMenu'].forEach(function(id){ $(id).addEventListener('click',function(e){ if(e.target===this) sheet(id,false); }); });
   /* v344: drag a sheet down from anywhere on it (handle, title, empty space) */
-  ['rdSheet','rdDet'].forEach(function(id){
+  ['rdSheet','rdDet','rdMenu','rdCust'].forEach(function(id){
     var sh=$(id), box=sh.querySelector('.rdsbox'), y0=null, t0=0, dy=0, drag=false;
     function st(e){ if(e.touches.length!==1||(box.scrollTop>0&&!e.target.closest('.rdgrab'))){ y0=null; return; } y0=e.touches[0].clientY; t0=Date.now(); dy=0; drag=false; }
     function mv(e){ if(y0===null) return; var d=e.touches[0].clientY-y0; if(!drag){ if(d>6) drag=true; else return; } dy=Math.max(0,d); e.preventDefault(); box.style.transition='none'; box.style.transform='translateY('+dy+'px)'; sh.style.background='rgba(0,0,0,'+(0.5*Math.max(0,1-dy/Math.max(1,box.offsetHeight))).toFixed(3)+')'; }
@@ -13697,6 +13862,7 @@ function init(){
   var cc=$('rdCont'); cc.addEventListener('pointerdown',cDown); cc.addEventListener('pointermove',cMove); cc.addEventListener('pointerup',cUp); cc.addEventListener('pointercancel',cUp);
   cc.addEventListener('pointerdown',lpDown); cc.addEventListener('pointermove',lpMove); cc.addEventListener('pointerup',lpUp); cc.addEventListener('pointercancel',lpUp);
   cc.addEventListener('contextmenu',function(e){ if(S&&S.tool==='hand') e.preventDefault(); });
+  $('rdScroll').addEventListener('pointerdown',function(e){ LPM=e.pointerType==='mouse'; },true); /* v403 */
   $('rdScroll').addEventListener('touchmove',function(e){ if(LP&&LP.on&&e.cancelable) e.preventDefault(); },{passive:false});
   $('rdTxt').addEventListener('input',function(){ if(S&&S.editing){ if(!S.editing.mw) S.editing.s=this.value; placeEditor(); } });
   $('rdTxt').addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); if(S) finishEdit(false); } });
@@ -13707,6 +13873,13 @@ function init(){
     else if(e.key==='ArrowLeft'||e.key==='PageUp') goPage(S.page-1);
     else if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); doUndo(); }
   });
+  /* v403: Ctrl/Cmd+C copies the selected text; Esc clears it (capture phase + preventDefault, so the Esc that closes things runs only when nothing is selected). */
+  document.addEventListener('keydown',function(e){
+    if(!S||!S.sx||$('rd').classList.contains('hidden')) return;
+    var tg=(e.target&&e.target.tagName)||''; if(tg==='TEXTAREA'||tg==='INPUT') return;
+    if(e.key==='Escape'){ e.preventDefault(); selClear(); }
+    else if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='c'){ var t=selText(); if(t){ e.preventDefault(); selCopy(t,selPopMk().querySelector('[data-a="copy"]')); } }
+  },true);
   var rz=null; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ if(S&&(S.vp1||contOn())) renderPage(); },250); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden&&S) saveMarksNow(); });
   window.addEventListener('pagehide',function(){ if(S) saveMarksNow(); });
@@ -14414,7 +14587,34 @@ body #mkModal,body #mkProgModal,body #mkHistModal,body #mkSubjModal,body #mkFres
 :root[data-theme="dark"] .mftag{color:#6aaaff}
 /* v245: Home screen settings (width, hidden cards, order) */
 main:has(> #setup:not(.hidden)){max-width:var(--hw,640px)}
-.hs-off{display:none!important}
+.hs-off{display:none!important}body:not(.hubapp) #hubBar.hs-tabs{display:none!important}
+/* v413: while the tab bar is hidden on Home, keep 32px of room for the round Full screen button (else it sits on the gear); not in Laptop mode on wide windows, where that button is hidden on Home */
+@media (max-width:899px){html:has(#hubBar.hs-tabs):has(#fsBtn:not(.hidden)) #setup{padding-top:32px}}
+@media (min-width:900px){html:not(.lap):has(#hubBar.hs-tabs):has(#fsBtn:not(.hidden)) #setup{padding-top:32px}}
+/* v414: Home menu button and slide-in sidebar. Own display rules by id (the later .iconbtn rule would beat .hidden). Not in Laptop mode on wide windows, where #lapNav is the sidebar. */
+#hsMenuBtn{display:none}
+#hsMenuBtn.on{display:inline-flex}
+#hsMenuBtn.on+h1{margin-right:auto;min-width:0;white-space:normal}
+#setup .hrow:has(#hsMenuBtn.on){flex-wrap:nowrap}
+@media (max-width:380px){#hsMenuBtn.on+h1{font-size:1.5rem}}
+@media (max-width:340px){#hsMenuBtn.on+h1{font-size:1.25rem}}
+#hsSide{position:fixed;inset:0;z-index:56;visibility:hidden;transition:visibility 0s linear .22s}
+#hsSide.on{visibility:visible;transition:none}
+#hsScrim{position:absolute;inset:0;background:rgba(8,10,15,.45);opacity:0;transition:opacity .22s ease;touch-action:none}
+#hsSide.on #hsScrim{opacity:1}
+#hsPanel{position:absolute;left:0;top:0;bottom:0;width:min(300px,84vw);box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:calc(16px*var(--ds,1) + env(safe-area-inset-top,0px)) calc(12px*var(--ds,1)) calc(16px*var(--ds,1));background:var(--card);border-right:1px solid var(--line-soft);box-shadow:var(--sh-3);overflow-y:auto;overscroll-behavior:contain;transform:translateX(-102%);transition:transform .22s ease}
+#hsSide.on #hsPanel{transform:none}
+#hsList{display:flex;flex-direction:column;gap:2px}
+#hsPanel .hsph{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px 10px;font-size:1.0625rem;color:var(--ink)}
+#hsPanel button{display:flex;align-items:center;gap:12px;width:100%;min-height:calc(46px*var(--ds,1));padding:0 calc(12px*var(--ds,1));border:0;border-radius:calc(12px*var(--rs,1));background:transparent;color:var(--ink-2);font:inherit;font-size:.9375rem;font-weight:600;text-align:left;cursor:pointer}
+#hsPanel .hsph button{width:auto;min-height:0;padding:8px}
+#hsPanel button:active{background:var(--line-soft)}
+@media (hover:hover){#hsPanel button:hover{background:var(--line-soft)}}
+#hsPanel button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#hsPanel button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hsPanel .hsdv{height:1px;background:var(--line-soft);margin:calc(8px*var(--ds,1)) 8px}
+@media (prefers-reduced-motion:reduce){#hsSide,#hsScrim,#hsPanel{transition:none!important}}
+@media (min-width:900px){html.lap #hsMenuBtn,html.lap #hsSide{display:none!important}}
 /* v288: Mock card = Start + graph only */
 .mkcard .mk-lead,.mkcard .mk-rule-card,.mkcard #mkStat{display:none!important}
 .mk-gwrap{margin:0 0 14px;padding:calc(12px*var(--ds,1)) calc(14px*var(--ds,1));border:1px solid var(--line-soft);border-radius:calc(14px*var(--rs,1))}
