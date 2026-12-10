@@ -1,5 +1,5 @@
 <!-- LIVE PLAN AND HANDOFF (UI polish to launch quality). Keep this at the very top of every new file and update it each build.
-STATUS: v452.2d1 done (item 23d1, the Buttons group in the Quiz look sheet with the Index and Timer switches; 23a, 23b, 23c1, 23c2 and 23d1 are done). NEXT BUILD: 23d2 (the Review later and the Previous/next arrows switches, same group). Builds after that, in order: 24 (v452.3), 25 (v452.4), 26 to 28 (v453), 29 to 32 (v454), 33 to 34 (v455), 35 to 38 (v456), 39 to 40 (v457); the list is below. The style block id uiCss exists just before the end of body. Full history of old developer notes is in the separate file NOTES_old_history.txt (ask the user for it only if you need the reason behind old code).
+STATUS: v453.3c done (items 28b and 28c; item 28 is complete). NEXT BUILD: 29 (v454.1, all Flashcards screens). Builds after that, in order: 30 to 32 (v454), 33 to 34 (v455), 35 to 38 (v456), 39 to 40 (v457); the list is below. The style block id uiCss exists just before the end of body. Full history of old developer notes is in the separate file NOTES_old_history.txt (ask the user for it only if you need the reason behind old code).
 WHEN THE USER ATTACHES THIS FILE AND SAYS Next: say in 1 or 2 lines what you will change, build ONLY the first unticked item, tick it [x], update STATUS, send the file. No long reports.
 USER RULES: free plan, tiny builds, one change at a time; never break anything; if a build looks big, SPLIT it and write the parts here BEFORE building; small changes may be merged; GitHub and Google Drive settings inside backups are a WANTED feature, do not change that; unfinished look in middle builds is fine, the final one matters.
 VISION: one consistent premium look (copy the style of the app's own PDF reader), phone first bottom sheets, Samsung style customisation, less text, more visual controls, no duplicate options, rare things collapsed, Settings as a full page with search.
@@ -115,19 +115,42 @@ STAGE 5 quiz
     [x] 22c1 v452.1c1 DONE: Shuffle and Negative marking have ONE source and are remembered. APP CODE (3 small edits): (1) qgOpen starts the Start quiz sheet from the last values: qgSetShuf(!!shuffle) and #qgNeg = #neg value (before: always off, except the saved value in exam mode); (2) qgGo, right after it builds the options, saves the choice the way the old settings did: if the shuffle differs it presses the hidden #shuf button (which saves mcq_qset), and if the select differs it sets #neg and fires its change event (saves mcq_qset); so Settings > Quiz 'the app remembers Shuffle, Negative marking' is true now; (3) text of the MECEE-PG hint: 'One tap sets exam mode, 180 minutes and minus 1/4 negative marking...' (it said 'three settings below'). CSS (end of uiCss, block v452.1c1, NOT limited to phones or laptop on purpose, one source everywhere): the duplicate Negative marking row in Practice quiz settings is hidden (`#qsetModal .qg-card>.qg-row:has(#neg){display:none}`; #neg stays in the page, the code reads it and the preset sets it); the next row loses its top line. The non-gated start path (startQuiz reads #neg for negF) now follows the last choice too. Tested END TO END with the real app in Chromium (import 5 questions with Save & start quiz): first gate shows off / 0 / 5 questions; after turning Shuffle on, minus 1/4 and 3 questions, Start: the quiz runs and mcq_qset = {sh:1, ng:0.25, mn:30}; after a reload the next gate opens with Shuffle on and minus 1/4; turning both off and Start saves {sh:0, ng:0}; no console errors. NOT TESTED: Retry missed / flagged / retry gates and the subject practice gates (they call the same qgOpen and qgGo), a real quiz with negative marking scoring (item 40).
     [x] 22c2 v452.1c2 DONE: Exam mode and Exam time are inside the Start quiz sheet, built by uiJs (block v452.1c2, end of uiJs; CSS block v452.1c2 at the end of uiCss) as PROXIES: after Negative marking a row 'Exam mode' with a switch (new id qgExam, shared .qg-sw look, role switch; a tap clicks the REAL #exam button, so examOn, the summary line and the saved settings work as before) and, only while exam mode is on, a row 'Exam time' with a 96x48 minutes box (new id qgMins; typing copies into #mins and fires its input event, which saves mcq_qset). Both follow the real controls every time the sheet opens (MutationObserver on #qgModal class). If exam mode is on and the minutes are not a number above 0, the start is stopped by a capture listener on #qgGo (button) and on #qgCount (Enter key) and the sheet says 'Enter the exam time in minutes.' (the app alert 'Please set the exam time in Quiz settings' would come after the sheet had closed); Enter in the minutes box presses Start. If the script fails the sheet is as before. ONE APP CODE LINE (found in testing, a real old bug that the new switch would have shown): when a saved quiz is resumed (snapshot, line with `examOn=!!snap.ex`) the code set examOn without touching the Exam mode button, so after a reload in the middle of an exam the settings and the sheet said 'off' while the next quiz would still start as an exam; now the button text, aria-pressed, the Exam time row and the summary line follow examOn there (display only, no behaviour change). Question range and the MECEE-PG preset stay in Practice quiz settings (the range is counted BEFORE the sheet opens). Tested END TO END with the real app (import 5 questions, Save & start quiz): switch on shows the time row (30), typing 45 saves mcq_qset mn:45, blank or 0 minutes stops Start (button and Enter in the count box) with the message and the sheet stays open, 45 starts the quiz, after a reload the sheet shows exam mode on (resume) and minutes 45, switch off then Start runs a normal quiz, no console errors; the quiz started the new way looks and behaves the same as one started the old way (exam on in Practice quiz settings). Layout at 390, 320 at 175% text, 700, dark and Laptop mode 1280: no overflow. FOUND, NOT CHANGED: a quiz started with exam mode on shows the normal elapsed timer ('2s') in both the old and the new way, so check in item 40 that the exam countdown and the hidden answers really appear (it may be that the exam only shows from the first answer, or this is an old bug). Plan text kept: Exam mode and Exam time inside the Start quiz sheet as uiJs proxies.
   [x] 22d v452.1d DONE: texts, summary pill, Esc and Back. (1) Settings > Quiz: subtitle 'Exam preset and question range'; hint 'Shuffle, negative marking and exam time are set on the sheet that opens when a quiz starts, and the app remembers them. The MECEE-PG preset and the question range are here.'; the button keeps 'Open practice quiz settings' (it is the window's title). (2) Practice quiz settings first hint: 'For normal chapter quizzes. A mock test sets its own timer and marking. Shuffle and negative marking are chosen when a quiz starts.' (3) The 2 fallback alerts 'Exam mode is on. Please set the exam time in Quiz settings.' now say 'Practice quiz settings' (the Start quiz sheet stops this case first). (4) The summary line #sset is a small pill, same look as the .pvl lines of v451.4 (CSS block v452.1d at the end of uiCss, not Laptop mode; setSum still writes only the text: 'Default' or 'Shuffle \u00b7 Minus 1/4 \u00b7 Exam 180 min \u00b7 Q..'). (5) ESC: Practice quiz settings had NO Esc (found by a test on the old file); it is now in the small uiJs Esc listener next to the 2 Memebook windows (pair qsetModal / qsetClose, not while an app dialog is open). Back already closed both windows (MODAL_BTN). The Start quiz sheet already had Esc. FOUND: the Mock test menu has NO quiz settings entry since v232 (its items are prog, hist, subj, tpaper, fresh, graph), so nothing to change there; the branch a==='qset' in the menu click handler is dead code, left. Practice quiz settings opens ONLY from Settings > Quiz (#setQuizOpen, which closes Settings first); Back, Esc and Done return to the screen under it, not to Settings. Tested in Chromium at 390, 320 and dark: texts, pill (no overflow, follows the MECEE-PG preset), Esc and Back on both windows, no console errors. Item 22 is complete.
-[ ] 23 v452.2 quiz screen: tidier layout (NO fixed Next bar), user picks which buttons show. Also: at 320 px the dot of the right/wrong message sits on its own line (FIXED in 23a). SPLIT into 4 (found by screenshots of a real quiz at 390 and 320, started by importing 3 questions with Save & start quiz, and by reading the markup). Quiz screen #quiz from top to bottom: corner buttons #homeBtn, #penBtn, #fsBtn (shared fsbtn look, protected draw tool: do NOT restyle); row .meta = #stripTop (question number dots) + #indexBtn (Index) + #tm (timer pill, tap freezes it); #cd exam countdown; #chk AI warning; #qt question; #qpic pictures; #opts options; #fb right/wrong line; #ex explanation; .nextwrap = #prv (arrow) + #next (main button, text set by setNext: Skip question / Next question / See results / Back to results) + #nxt (arrow); .morerow = #qmore (details 'More': Help, Add question, Pause timer, Copy question, Edit question, Open book, Finish now, 'Book page wrong?' -1/+1, Ask AI + its menu, keys line .qkeys) + #flagBtn (Review later); the Quiz look sheet #qlBox (Font, Text size, Line spacing, Reading width, Text softness, Background tone, Option style, Calm mode = hides question numbers, timer and the keys hint) with key mcq_qlook (mcqQLook in the head, data-qk="field:value" chips). The Next row is NOT fixed and stays so (the user rejected a sticky Next bar). Laptop mode (html.lap) stays untouched in all 4 parts; the draw tool stays untouched. Do in this order:
+[x] 23 v452.2 DONE (23a to 23d2) quiz screen: tidier layout (NO fixed Next bar), user picks which buttons show. Also: at 320 px the dot of the right/wrong message sits on its own line (FIXED in 23a). SPLIT into 4 (found by screenshots of a real quiz at 390 and 320, started by importing 3 questions with Save & start quiz, and by reading the markup). Quiz screen #quiz from top to bottom: corner buttons #homeBtn, #penBtn, #fsBtn (shared fsbtn look, protected draw tool: do NOT restyle); row .meta = #stripTop (question number dots) + #indexBtn (Index) + #tm (timer pill, tap freezes it); #cd exam countdown; #chk AI warning; #qt question; #qpic pictures; #opts options; #fb right/wrong line; #ex explanation; .nextwrap = #prv (arrow) + #next (main button, text set by setNext: Skip question / Next question / See results / Back to results) + #nxt (arrow); .morerow = #qmore (details 'More': Help, Add question, Pause timer, Copy question, Edit question, Open book, Finish now, 'Book page wrong?' -1/+1, Ask AI + its menu, keys line .qkeys) + #flagBtn (Review later); the Quiz look sheet #qlBox (Font, Text size, Line spacing, Reading width, Text softness, Background tone, Option style, Calm mode = hides question numbers, timer and the keys hint) with key mcq_qlook (mcqQLook in the head, data-qk="field:value" chips). The Next row is NOT fixed and stays so (the user rejected a sticky Next bar). Laptop mode (html.lap) stays untouched in all 4 parts; the draw tool stays untouched. Do in this order:
   [x] 23a v452.2a DONE (CSS only, end of uiCss, block v452.2a, all prefixed html:not(.lap) #quiz because .fb is shared and #ex is also used in the All questions window): the 320 px bug. CAUSE: .fb is a flex row of a dot (::before) and the text with flex-wrap ON, so a text that did not fit beside the dot jumped under it and the dot sat alone. NOW: the row does not wrap (nowrap), the text wraps inside its own space, the dot stays on the left level with the FIRST line (align-items flex-start, line height 1.4, dot margin-top calc((1.4em - 8px)/2)). Also on tokens: text --fs-head (same 17px), corners --r-m, ok and bad fills --c-good-bg / --c-good and --c-bad-bg / --c-bad; explanation box corners --r-m, border --c-line-soft, fill --c-surface-2. The explanation TEXT SIZE stays 1rem (16px) on purpose: it is reading text, and the token rule would have made it 15px. The code that writes #fb and #ex (pick, showEx, review) is untouched. Measured with a real quiz at 390, 320, 320 dark with minus 1/4 marking ('Not quite. The correct answer is B. (-0.25 marks)', 2 lines) and 280: dot centre within 1px of the first line centre, text starts right of the dot, no sideways overflow, no console errors. Laptop mode: computed style and box of #fb and #ex identical to v452.1d at 1280. On non-laptop wide screens (700) the line is 3px lower in height (line height 1.4, was 1.6) and its corners are 16px (were 12px): intended. NOT CHANGED: exam mode line (#fb has no dot there, its accent fill rule stays), key-points cards, 'Timer paused' line.
   [x] 23b v452.2b DONE (CSS only, end of uiCss, block v452.2b; look rules not for Laptop mode, every rule starts with #quiz): top row on tokens. (1) FIXED: the timer pill #tm had margin-right:-8px (old plain text days), so it stuck 8px out of the content column at every width; now 0. (2) BUG FIXED (found in 22c2, seen again here): in exam mode the countdown #cd was never shown and the elapsed timer showed instead (the old rules .exam:not(.rev) .tm and .exam #tm lost against #quiz .meta .tm). Now, on every screen including Laptop mode (display only, no look change there): exam and not reviewing = countdown shows ('Time left: m:ss'), elapsed pill hidden; reviewing an exam = elapsed pill shows again, countdown hidden. If the user wants the elapsed pill back in exams: delete the rule '#quiz.exam:not(.rev) .meta .tm{display:none}' in the v452.2b block. (3) Index button and timer pill follow the density setting (44px x ds) and Index is on tokens (brand soft, --fs-body, pill). (4) Number dots of the top strip #stripTop only (the Index window #stripModal untouched): 36px, --fs-small, --r-s corners, current = brand ring (no scale, no glow); strip is 44px high like Index and the timer. JS untouched (stripOne centres the current number, stripFade, wheel scroll). (5) Countdown pill (dot + text, brand soft; red under 60 s) and the AI warning #chk (dot + text on the red soft fill, no left bar, --r-m, --fs-body). Calm mode still hides the strip and timer; the countdown stays visible in Calm mode on purpose (exam time matters).
   [x] 23c1 v452.2c1 DONE (CSS only, end of uiCss, block v452.2c1, all prefixed html:not(.lap) #quiz; Laptop mode untouched): bottom rows on tokens. Next (#next) is now the ONE filled main action (brand fill, --c-on-brand text, --fs-head, 56px x ds, --r-m, no shadow; hover on a mouse = slightly lighter). Arrows #prv #nxt = soft outline 56px squares (--c-surface, --c-line, brand arrow). More summary #qmore>summary and Review later #flagBtn = 56px x ds, --r-m, --fs-body bold, --c-surface-2 with --c-line-soft; Review later ticked = brand soft fill with brand ring; More count (#qmsum) --fs-small muted. NOTHING fixed or sticky, no blur. FOUND: the keys hint .qkeys is ALREADY hidden on touch screens since v236 (shown only with a mouse: hover and pointer fine), so nothing to do there. The More buttons already have one icon each since v236.
   [x] 23c2 v452.2c2 DONE (item 23c is complete): the More panel (#qmore .gb) is in 3 groups with small labels (--fs-small bold muted): Study = Help (full width) + Ask AI split button; Question = Copy, Edit (row 1), Add question, Open book (row 2), then Book page wrong? (#pgNudge) as ONE small row (hint left, -1 and +1 44px buttons right); Quiz = Finish now (full width, red). Labels are 3 NEW divs (class qmg, aria-hidden) added by a small block at the end of uiJs; NO button moved or renamed; CSS (end of uiCss, block v452.2c2, all prefixed html:not(.lap) #qmore .gb.qmg-on) sorts by `order` and `grid-column`, and only while .qmg-on is on .gb (added last by the script), so if the script fails the old grid stays; labels are display none in Laptop mode. #pgNudge is shown by code with an inline display (hidden = display none inline) and the exam rule hides it; the new display:flex rule is guarded with #quiz:not(.exam) and :not(.hidden):not([hidden]) so it never beats those. In exams the groups are Study = Help, Question = Copy + Edit, Quiz = Finish (a label never shows with no button, because Help, Copy and Finish always stay). Pause timer stays hidden by the old rule (#qmore #pause{display:none}). Round icons: the buttons already have one icon each (v236); no new icons. Plan text kept: Study (Help, Ask AI), Question (Copy, Edit, Add question, Open book), Quiz (Pause timer, Finish now); Book page wrong? as one small row.
-  [ ] 23d v452.2d the user picks which buttons show. SPLIT into 2 (do in this order); the plan text of 23d is kept right after the two parts:
+  [x] 23d v452.2d DONE the user picks which buttons show. SPLIT into 2 (do in this order); the plan text of 23d is kept right after the two parts:
     [x] 23d1 v452.2d1 DONE: the mechanism and two switches. (1) mcqQLook (head script) got 2 new fields: bi (Index) and bt (Timer), values y = show (default) and n = hide, in DEF and MAP; apply() sets the html attributes data-qbi="0" and data-qbt="0" only when hidden (removed otherwise). Saved in mcq_qlook like the rest, not in the backup; Reset quiz look (mcqQLook.reset) already resets them because the default is y. (2) New group 'Buttons' at the end of the Quiz look controls (#qlBody, before Reset): two rows (class lkline qbline) with the shared round switch .qg-sw, data-qs="bi" and data-qs="bt" (aria-checked true = shown). The click and refresh code is in the v279 script (ui() sets aria-checked; one new branch at the top of the box click handler toggles y or n). A hint line says the Next button and More always stay, and that a hidden Index can be switched on again in Settings > Quiz look (the Quiz look button of the quiz lives INSIDE the Index window, so with Index hidden the sheet can only be opened from Settings; the same controls are there). (3) CSS (end of uiCss, block v452.2d1): html[data-qbi="0"] #quiz .meta #indexBtn and html[data-qbt="0"] #quiz .meta #tm are display none (applies in Laptop mode too, like Calm mode; the default is show, so nothing changes until the user switches one off). The exam countdown #cd is NOT the timer pill and stays. Timing itself still runs, only the pill is hidden. For 23d2: add bf (Review later = #flagBtn) and ba (arrows = #prv and #nxt) the same way: DEF and MAP in mcqQLook, apply() attribute data-qbf / data-qba, two more .qbline rows with data-qs="bf" / "ba", two CSS rules; check that with the arrows hidden #next still fills the row, and with Review later hidden #qmore fills the row.
-    [ ] 23d2 v452.2d2 the Review later and the Previous/next arrows switches (see the notes at the end of 23d1). When done, tick 23d and 23 and set NEXT BUILD to 24.
+    [x] 23d2 v452.2d2 DONE: the last two switches of the Buttons group. (1) mcqQLook: new fields bf (Review later = #flagBtn) and ba (arrows #prv and #nxt), y = show (default), n = hide, in DEF and MAP; apply() sets html data-qbf="0" / data-qba="0" only when hidden. (2) Two more .qbline rows in #qlBody (data-qs="bf" and "ba"); the existing click and ui() code handles them, no script change. (3) CSS (end of uiCss, block v452.2d2): html[data-qbf="0"] #quiz .morerow #flagBtn and html[data-qba="0"] #quiz .nextwrap #prv / #nxt are display none (also in Laptop mode). #next is flex:1 1 auto and #qmore is flex:1, so they fill the row by themselves; no layout rule was needed. Keyboard keys still work (only the look is hidden). The hint line still says Next and More always stay. Reset quiz look resets all four switches (default y).
     Plan text of 23d (kept): a new small group 'Buttons' in the Quiz look sheet #qlBox (switches: Index, Timer, Review later, Previous and next arrows; the main Next button and More always stay), saved in mcq_qlook (not in the backup, like the rest of Quiz look), applied as classes on #quiz (like Calm mode), Reset quiz look resets it too. Read mcqQLook in the head first.
-[ ] 24 v452.3 quiz More menu, question index, Help, Ask AI, picture viewer.
-[ ] 25 v452.4 tidier result page (NO score ring, NO topic bars), review, export, finish window.
+[x] 24 v452.3 DONE (24a to 24d) quiz More menu, question index, Help, Ask AI, picture viewer. SPLIT into 4 (found by screenshots of a real quiz at 390: More open, Index, Help). Order:
+  [x] 24a v452.3a DONE (24a1 and 24a2) Question index #indexModal (own look, never a sheet before; a floating card with its own X #indexX, footer with Go to question + Quiz look + Close). SPLIT into 2:
+    [x] 24a1 v452.3a1 DONE (CSS only, end of uiCss, block v452.3a1, all prefixed html:not(.lap), phones max-width 600px): the frame. Bottom sheet like the other windows (align-items flex-end, full width, top corners --r-l, no bottom border, height min(640px, 100dvh minus 24px) so the body scrolls and the footer stays), title row on tokens (--fs-title title, 20px side padding), #indexX drawn like the other sheets' round X (40px, --c-surface-2, inset line-soft, same X picture; the x glyph is hidden by font-size 0, the button, its id and its click code are unchanged), filter chips on tokens (--fs-small, --c-line, --c-surface, brand fill when on), number tiles corners --r-m, footer gets bottom safe-area space. Laptop mode and widths above 600px untouched (the old floating card stays there). Question card, summary, times and footer buttons are NOT changed yet.
+    [x] 24a2 v452.3a2 DONE (CSS only, end of uiCss, block v452.3a2, phones max-width 600px, html:not(.lap)): the details of the index. Side area: fill --c-surface-2, 20px side padding. Question card: corners --r-m, border --c-line-soft, fill --c-surface, title --fs-head, status --fs-small (Right = --c-good, Wrong = --c-bad), chips --fs-tiny (the marks chip = brand fill), hint --fs-tiny. Summary tiles: corners --r-m, number --fs-head, caption --fs-tiny. Time rows: --fs-body, value --c-text (Time left turns --c-bad when low). Footer: two rows, no wrap. Row 1 = Go to question (label left, number box and Go right, all 48px high), row 2 = Quiz look and Close as two equal buttons with Close FIRST on the left (CSS order only, the HTML order and ids #qlOpen #indexClose #jumpN #jumpGo are unchanged). Both stay ghost. Laptop mode and widths above 600px untouched. The progress bar colours were left as they are.
+  [x] 24b v452.3b DONE (CSS only, end of uiCss, block v452.3b, all html:not(.lap) #qmore, Laptop mode untouched; code, ids and the label text that askLabelSet writes are unchanged). (1) Ask AI is ONE line now: 'Ask AI' + a dot + the AI name in small grey text (the name shrinks with an ellipsis if it is long), 48px high. (2) The black triangle character on #askAiMenu is hidden (font-size 0) and a chevron icon is drawn by CSS (::after, mask, currentColor, same style as the flag icon), it turns upside down while the list is open (aria-expanded true). (3) The AI list #askAiList on tokens: 48px rows, corners --r-m, border --c-line-soft, text --fs-body, the chosen one has the brand-soft fill and --c-brand-dark text. THE KEYS LINE .qkeys NEEDED NO CHANGE: the old rule already shows it only with (hover:hover) and (pointer:fine), so it is hidden on phones; checked with a touch phone profile. (A desktop browser test window shows it, that is correct.)
+  [x] 24c v452.3c DONE (CSS only, end of uiCss, block v452.3c, phones max-width 600px, html:not(.lap); ids, markup, code and the chip state names (aria-pressed) unchanged). Help #helpModal: the two titles line-height 1.25; section headings and field labels like the other sheets (--fs-small, bold, --c-text-mute); chips .hchip 48px high, corners --r-m, --fs-body, border --c-line-soft, fill --c-surface-2, chosen = --c-brand-soft fill + --c-brand border + --c-brand-dark bold text; quick phrase chips .hqp 40px high, corners --r-s, --fs-small; text boxes and the AI select on tokens (48px, --r-m, --c-surface-2, brand border on focus); Step 1 buttons Close (left) and Prepare my message (right, wider) 48px, and below 361px wide they stack with Prepare my message on top (the text did not fit one line at 320); Step 2 buttons: Copy and open AI full width on top, Back and Close below as two equal buttons (CSS order only: #hpSend -3, #hpBack -2, #hpClose2 -1 as before). Laptop mode and widths above 600px untouched.
+  [x] 24d v452.3d DONE (CSS only, end of uiCss, block v452.3d, phones max-width 600px, html:not(.lap); ids, markup and code untouched). Picture viewer #picView (dark full screen overlay, kept dark on purpose): Close #pvClose is now ONE ROUND X button at the top right (44px, dark glass fill, white X drawn by CSS, the word Close stays in the page for screen readers, font-size 0; it still calls pvClose; top and right follow the phone safe areas). The bottom bar keeps minus, plus and Reset: 48px high, corners --r-m, --fs-body, minus and plus wider with a bigger sign (--fs-title). Previous / count / Next: buttons 48px high, corners --r-m, --fs-body. The picture itself, zoom, drag, pinch, tap on the background to close, Esc and Back are untouched. Laptop mode and widths above 600px keep the old bar (Close in the bar). NOTE FOR TESTING: pvOpen is private to the app script, so a test cannot call it; a test can only show #picView by removing its hidden class, or tap a real question picture.
+[x] 25 v452.4 DONE (25a to 25d) tidier result page (NO score ring, NO topic bars), review, export, finish window. SPLIT into 4 (found by a screenshot of the Finished page at 390: 3 separate tall cards, buttons in a plain grid, topic list, and the windows #finModal and #resultDocxModal). Order:
+  [x] 25a v452.4a DONE (CSS only, end of uiCss, block v452.4a, phones max-width 600px, html:not(.lap); ids, markup and code untouched; Laptop mode untouched): the score block. The 3 cards inside .res (#rqCard, #rmCard, the average time card) now look like ONE card with thin lines between the rows (tokens only). Row 1 = Questions, Attempted, Right, Wrong in ONE row (flex, so with no answer key the 2 left fill the row). Row 2 = Marks earned with its percent beside it (the negative marking note is a small line, hidden when empty). Row 3 = Average time on one line (label left, time right). Right and Wrong keep their colours. No ring, no bars. At 360 px and below row 1 becomes 2 x 2 (labels touched at 320). Checked at 390, 320, dark, no answer key and negative marking note; Laptop screenshot is pixel identical to v452.3d.
+  [x] 25b v452.4b DONE (CSS only, end of uiCss, block v452.4b, phones max-width 600px, html:not(.lap); ids, markup and code untouched; Laptop mode untouched): the skip note and the buttons. Skip note and the status lines on tokens. Resume quiz (#resumeQ) and Retry missed (#retry) and Retry flagged (#retryF) are each FULL WIDTH (before, 3 labels on one row wrapped to 4 lines); the main one (Resume, or Retry missed when there is no Resume) is the ONLY filled button, 56px; the others are ghost, 48px (the JS already makes Retry ghost when Resume shows). Review answers + Export to DOCX share one row. Flashcards: a thin line above the small label, the 3 buttons equal height (New card was shorter), --fs-small so 'Pick questions' fits. NOTE for later builds: the old grid rules for these buttons use :has() and have specificity (3,2,0), so the new rules add :has(#retry) to win; do the same for any further rule on these buttons.
+  (decision: Retry flagged is NOT in the Review+Export row as first planned, three buttons in one row were too narrow at 390 px.)
+  [x] 25c1 v452.4c1 DONE (CSS only, end of uiCss, block v452.4c1, phones max-width 600px, html:not(.lap); ids, markup and code untouched; Laptop mode untouched): the 'Score by topic (weakest first)' list #review. One card (surface, thin border, --r-l), the title is the card header, one row per topic with a thin line between rows: name left (wraps, never cut), 'right / total' in muted small text, percent bold on the right. Columns: name takes the rest, score at least 3.5rem, percent 3rem (first try with 4.5rem + 3.5rem cut 'Endocrinology' in two at 320), so the numbers line up under each other. The weakest row (class slow) keeps a soft background but its percent is red (--c-bad); before, the whole row text was brand coloured. NO bars. Checked 390, 320, dark, long topic name. The app writes this list in renderDone (not global, so I rebuilt the same markup by hand for the screenshots).
+  [x] 25c2 v452.4c2 DONE (CSS only, end of uiCss, block v452.4c2, html:not(.lap) #quiz.rev; code, ids and markup untouched; Laptop mode untouched): Review answers mode, checked with a REAL quiz at 390 (import 3 questions with Save & start quiz, answer one right, one wrong, skip the last, Review answers, arrows through all 3). RESULT: top row (dots, Index, timer pill = time spent on that question), options, Correct / Not quite chips, Explanation box, the big button, arrows and More + Review later all already match the quiz screen from item 23. In review the big button is ALWAYS 'Back to results' and the small arrows #prv #nxt move between questions (this is by design, do not change). ONE FIX: the line for a skipped question ('Not answered. The correct answer is A.') had only class fb (no ok or bad), so it was plain bold text; it is now a neutral chip (brand soft fill, brand dark text, same padding and corners as the other chips, no dot). Same chip for plain 'Not answered.' (no answer key). TEST RECIPE for later builds: in Playwright fill #importModal #src and #lname, click #imSaveStart, click the 'Start quiz' button in the sheet, click .opt, then #next; the functions (begin, render...) are not global.
+  [x] 25d v452.4d DONE (CSS only, end of uiCss, block v452.4d, phones max-width 600px, html:not(.lap); code, ids, markup untouched; Laptop and tablet widths untouched): the two windows, checked with a real quiz at 390 (More, Finish now, Only the 1 question I reached, Export to DOCX). #finModal (Finish now) needed NO change: bottom sheet, round X, sticky title line and footer line, main button on top and Cancel below (stacked windows keep main on top by the 07c decision). #resultDocxModal (Export to DOCX) was the only stacked decision window without the sticky title line and footer line that #finModal #qgModal #qtDelModal #qpModal and others have (old rules near the comment 'Draw tool styles' list the ids). It now has the same frame: sticky title with a thin line under it, the info i with 14px space under the line, the two export buttons, and Cancel in a sticky footer with a thin line above it. The old selector lists were NOT edited; the new rules live in uiCss.
 STAGE 6 mock and theory
-[ ] 26 v453.1 mock setup. [ ] 27 v453.2 progress, past tests, subject weights. [ ] 28 v453.3 theory paper, marking, fresh questions.
+[x] 26 v453.1 DONE (26a to 26c) mock setup. SPLIT into 3 (found by screenshots at 390 and 320 with 6 subjects of questions: the window body is about 2500px long and the subject list is most of it). Order:
+  [x] 26a v453.1a DONE (CSS only, end of uiCss, block v453.1a, phones max-width 600px, html:not(.lap); ids, markup and code untouched): sub line small and muted, summary and warning boxes and the settings card on tokens, '100 to 200' beside 'Questions', chips and number boxes 48px, lists full width, 'Add fresh questions' is a soft button under its list (that .qg-l is display:contents). The number box now wraps instead of leaving the card at very large text. TEST RECIPE: save mcq_qtsubs in localStorage and sets {name,src,n,d,f:'\u0003',qs:subjectId,qc} in IndexedDB mcq_qt store 'sets' (key = name in lower case + '\u0001' + f), reload, click #mkStart.
+  [x] 26b v453.1b DONE: 'Questions from each subject' (#mkPlan). APP CODE (small): mkSetupRender gives 0-question rows the class z and calls mkZeroFold(), which also marks a group title with only such rows and adds ONE button (.mk-zbtn, 'Show N subjects with 0 questions' / 'Hide ...'); the class showz on #mkPlan keeps it open while the window redraws; every new opening starts folded. CSS (end of uiCss, block v453.1b, phones max-width 600px, html:not(.lap)): name, extra/short and count on one line with a thin bar under it. Laptop mode and wider screens show every row and no button, as before. With 6 subjects of questions the list went from 20 rows to 6.
+  [x] 26c v453.1c DONE: the bottom of Mock setup. HTML: #mkNote got class ihelp and moved up under the heading 'Questions from each subject', so the round i sits beside that heading (not in Laptop mode, where the note stays open; under 1000px wide in Laptop mode it now shows above the list). CSS (end of uiCss, block v453.1c): score chips as soft green/red/grey boxes; footer buttons share one row while they fit and stack with Start on top and Cancel centred when the text is large (this fixes Cancel leaving the screen). Also fixed in the 26b rows: at very large text the count now drops under the name instead of splitting the word (block v453.1b is flex, not grid). Checked 390 and 320 at 100 to 175% text, dark, AMOLED, short pool, empty; no console errors.
+[ ] 27 v453.2 (27a to 27c) progress, past tests, subject weights. SPLIT into 3 (found in the code; the 3 windows are already bottom sheets with their own round X, sticky title and footer: look only, no code change). Do in this order:
+  [x] 27a v453.2a DONE: Progress #mkProgModal on tokens (CSS only, end of uiCss, block v453.2a, phones max-width 600px, html:not(.lap); ids, markup and mkProgRender untouched; Laptop mode and wider screens untouched). The 3 tabs (Scores, Subjects, Question types) are ONE soft pill with equal parts, selected = brand fill (like 14a), 44px, --fs-small, text may wrap at 320. Sub line small and muted (hidden while empty). Chart card --r-m on --c-surface-2, bars in --c-brand, labels and dates --fs-tiny. Detail card of the picked mock test --r-m, name --fs-head, date line --fs-small muted, the 4 tiles (Right, Wrong, Blank, Time) --r-s with --fs-head numbers. Subjects and Question types lists: --fs-body names, pill bars in --c-brand, latest-mock mark in --c-text, counts --fs-tiny muted (these bars already existed, they are NOT the rejected result page bars). Legend --fs-small muted. The body #mkpBody has a minimum height min(34rem, 60dvh), so the sheet does not jump when the tab changes (not while the empty line shows).
+  [x] 27b v453.2b DONE: Past mock tests #mkHistModal on tokens (CSS only, end of uiCss, block v453.2b, phones max-width 600px, html:not(.lap); ids, markup and mkHistRender untouched; Laptop mode and wider screens untouched; the window still has no footer, hidden by the old rule). Each test is one card (--r-m, --c-surface, thin --c-line-soft border): name (--fs-body bold, wraps) and the date + right/wrong/blank line (--fs-small muted) on the left, score (--fs-head) with the percent under it on the right, then ONE button row: Result is the one filled main action and takes the free width, Delete is a small red text button at the end (44px tap area, soft red fill only on a mouse hover; it still asks through appConfirm). An unfinished test shows a small brand pill 'Unfinished' instead of a score and its main button is Resume (the pill is found by :has(button[data-a="res"]) in the same row). At 360px and below the card and Delete padding shrink. Sub line small muted, hidden while empty. Tested with 4 saved mock records (one with a very long name) and one hand-made unfinished row at 390 and 320: no sideways overflow, no console errors. NOT TESTED with a real unfinished test (Resume, Delete) or real Result and Delete: item 40.
+  [x] 27c v453.2c DONE: Subjects and weights #mkSubjModal on tokens (item 27 is complete). HTML (2 moves, no text changed): the first help text now sits right after the heading 'Your library subjects' and the second right after 'Marks per exam subject (total N)', so uiJs puts each round i beside its heading (before, the first i stood alone on an empty line at the top and the second at the very bottom); ids and code untouched. CSS (end of uiCss, block v453.2c): headings --fs-small bold muted, inline with their i (phones, html:not(.lap)); the opened help text --fs-small muted; library subject rows: name --fs-body bold, count line --fs-small muted, the exam subject select under it, 48px, --r-s (text stays 16px on purpose); weights rows: name left, 76px x 48px number box right; frames --r-m on --c-surface-2 with thin lines. Footer: Reset to MECEE-PG outline, Done the ONE filled button taking the free width, 48px, --r-m; with large text they stack with Done on top (wrap-reverse, same as 26c); at 360px and below padding shrinks and text is --fs-small. Laptop mode: look rules untouched (the moved texts follow the new HTML order there too, the i sits under the heading). Tested with 5 fake library subjects (one long name) at 390 and 320: i opens and closes each text, select and number box still work, no sideways overflow, no console errors. NOT TESTED with real questions (counts, mixing into a real mock test): item 40.
+[x] 28 v453.3 DONE (28a to 28c) theory paper, marking, fresh questions. SPLIT into 3 (found by screenshots at 390 and 320; the 3 windows are already sheets with the round X; look only, no code change). Do in this order:
+  [x] 28a v453.3a DONE: Theory paper setup #tpModal on tokens (CSS only, end of uiCss, block v453.3a, phones max-width 600px, html:not(.lap), plus ONE HTML move: the help text (class ihelp) now sits under the Total pill, so the round i is beside the pill, not alone at the top; ids and the tp* code untouched; Laptop mode untouched). FOUND IN THE OLD LOOK: the Time box was stretched to the full width and the footer's third button (Start paper) was pushed out of the sheet. NOW: rows = name (--fs-body bold) + small line, then Questions x Marks each = Total, number boxes 48px --r-s (text stays 16px), header --fs-tiny; Total pill soft green or red (--fs-small); Time = 96px box + 'minutes' + the auto note on its own small line; library line --fs-small muted. Footer: Start paper (the ONE filled button) full width on top, Done (left) and Reset to 120 marks (right) as two equal buttons below. At 360px and below the number columns and paddings shrink.
+  [x] 28b v453.3b DONE: Mark your paper #tpMarkModal on tokens (CSS in uiCss block v453.3b, phones max-width 600px, html:not(.lap), plus ONE HTML move like 28a: the help text (class ihelp) now sits under the Total pill #tpMarkTot, so the round i is beside the pill; ids and the tpMark* code untouched; Laptop mode untouched). FOUND IN THE OLD LOOK: the i sat alone on a line, the question rows (details.tp-mq, summary = name + got of max) had NO sign that they open (the flex summary lost its marker), the tick rows had no gap between the box and the text, and the footer (Skip marking, Save marks) was only at the end of a long list. NOW: Total pill soft green or red (--fs-small); each question row = name bold, small got-of-max and a drawn chevron that turns when open; question text --fs-body; key points = 48px tick rows (--r-s, --fs-body, 22px box in the brand colour, a ticked row gets the soft brand fill via :has; NOTE: inside a window a global label rule made the tick rows display:block with 16px/8px margins, so the new rule sets display:flex and margin 0 itself); part labels --fs-tiny; model answer in a small soft box (--fs-small); footer STICKY at the bottom of the sheet (with the bottom safe-area space): Skip marking (left) and Save marks (right, the one filled button, a bit wider). Plan text kept: sub, Total pill #tpMarkTot, list #tpMarkList built by code (questions to open and tick key points), footer Skip marking + Save marks, Save the one filled button.
+  [x] 28c v453.3c DONE: Add fresh questions #mkFreshModal on tokens (CSS ONLY, uiCss block v453.3c, phones max-width 600px, html:not(.lap); no HTML or code change). FOUND IN THE OLD LOOK: the round i sat alone on an empty line at the top; the two selects had the raw browser look; the footer Save text broke into 2 lines because Close took too much room. NOW: the i is placed at the right end of the Subject label row (position absolute inside the body box .wb; when opened, its text keeps 40px clear of the i); labels --fs-small bold muted; Subject and Chapter = 48px boxes with --r-s, a drawn chevron and the long chapter name cut with an ellipsis (text stays 16px so iPhones do not zoom); How many = a 120px number box; hint --fs-small muted; Copy message and open AI = full width 48px; paste box --r-s, 140px high; error line --fs-small in --c-bad (the live N questions found line from item 17 untouched); footer: Close (left, 88px) and Save as unseen questions (the one filled button, takes the rest, one line at 390). Item 28 is complete.
 STAGE 7 other apps
 [ ] 29 v454.1 all Flashcards screens. [ ] 30 v454.2 Memebook and its sheets (keep its own style). [ ] 31 v454.3 Tracker: Routine, Chapters, Notes (also the empty text of Chapters and Notes: shorter, one button to Home 'Add subject'; the Tracker is an iframe, so it needs a small bridge). [ ] 32 v454.4 Timer: no keyboard hints on touch screens, themes.
 STAGE 8 PDF reader
@@ -652,9 +675,9 @@ var mcqLook=(function(){
 <script>
 /* v279: Quiz look. Saved on this device only (localStorage mcq_qlook, new, not in the backup): {sz,ls,w,so,bg}. Applied before the page is drawn. */
 var mcqQLook=(function(){
-  var KEY='mcq_qlook', DEF={sz:'n',ls:'n',w:'n',so:'n',bg:'n',cm:'n',os:'b',bi:'y',bt:'y'};
+  var KEY='mcq_qlook', DEF={sz:'n',ls:'n',w:'n',so:'n',bg:'n',cm:'n',os:'b',bi:'y',bt:'y',bf:'y',ba:'y'};
   var SZ={sm:.9,n:1,l:1.15,xl:1.3,xxl:1.5}, LQ={n:1.45,r:1.6,a:1.8}, LO={n:1.5,r:1.65,a:1.85}, WM={n:0,nr:4,nw:8}, SO={n:100,s:86,x:72};
-  var MAP={sz:SZ,ls:LQ,w:WM,so:SO,bg:{n:1,w:1,g:1,s:1},cm:{n:1,y:1},os:{b:1,f:1},bi:{y:1,n:1},bt:{y:1,n:1}}; /* v452.2d1: bi = Index button, bt = Timer pill (y show, n hide) */
+  var MAP={sz:SZ,ls:LQ,w:WM,so:SO,bg:{n:1,w:1,g:1,s:1},cm:{n:1,y:1},os:{b:1,f:1},bi:{y:1,n:1},bt:{y:1,n:1},bf:{y:1,n:1},ba:{y:1,n:1}}; /* v452.2d1: bi = Index button, bt = Timer pill (y show, n hide); v452.2d2: bf = Review later, ba = Previous/next arrows */
   /* order: bg, card, card-2, line, line-soft */
   var TONE={
     w:{l:['#f5efe2','#fbf7ee','#f0e9d8','#dcd0b8','#e7dfca'],d:['#17140f','#211d17','#17140f','#3a342a','#2b261e']},
@@ -685,6 +708,8 @@ var mcqQLook=(function(){
     if(o.os==='f') de.setAttribute('data-qos','f'); else de.removeAttribute('data-qos');
     if(o.bi==='n') de.setAttribute('data-qbi','0'); else de.removeAttribute('data-qbi'); /* v452.2d1 */
     if(o.bt==='n') de.setAttribute('data-qbt','0'); else de.removeAttribute('data-qbt');
+    if(o.bf==='n') de.setAttribute('data-qbf','0'); else de.removeAttribute('data-qbf'); /* v452.2d2 */
+    if(o.ba==='n') de.setAttribute('data-qba','0'); else de.removeAttribute('data-qba');
   }
   apply(get());
   function reset(){ try{ localStorage.removeItem(KEY); }catch(e){} apply(get()); }
@@ -2189,6 +2214,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <h4 class="sh">Buttons</h4>
     <div class="lkline qbline"><span><b>Index</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the Index button" data-qs="bi"><i></i></button></div>
     <div class="lkline qbline"><span><b>Timer</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the timer" data-qs="bt"><i></i></button></div>
+    <div class="lkline qbline"><span><b>Review later</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the Review later button" data-qs="bf"><i></i></button></div>
+    <div class="lkline qbline"><span><b>Previous and next arrows</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the previous and next arrows" data-qs="ba"><i></i></button></div>
     <p class="hint">The Next button and More always stay. If you hide Index, you can show it again in Settings, Quiz look.</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="qlReset" type="button">Reset quiz look</button></div>
     <p class="hint">Saved on this device only. Not part of the backup file.</p>
@@ -2252,8 +2279,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     </div>
     <div class="mk-rule"><span class="ok">Right +1</span><span class="bad">Wrong &minus;0.25</span><span>Blank 0</span></div>
     <h4 class="mk-sec">Questions from each subject</h4>
+    <p class="hint ihelp" id="mkNote"></p>
     <div class="mk-plan" id="mkPlan"></div>
-    <p class="hint" id="mkNote"></p>
     <div class="row">
       <button class="btn ghost" id="mkCancel" type="button">Cancel</button>
       <button class="btn" id="mkGo" type="button">Start mock test</button>
@@ -2283,12 +2310,12 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
 <div class="modal hidden" id="mkSubjModal" role="dialog" aria-modal="true" aria-label="Subjects and weights">
   <div class="mbox">
     <h3>Subjects and weights</h3>
-    <p class="sub ihelp" style="margin:0 0 4px">Say which exam subject each of your library subjects belongs to. Then set how many marks each exam subject gets (the MECEE-PG blueprint is the default).</p>
     <h4 class="mk-sec">Your library subjects</h4>
+    <p class="sub ihelp" style="margin:0 0 4px">Say which exam subject each of your library subjects belongs to. Then set how many marks each exam subject gets (the MECEE-PG blueprint is the default).</p>
     <div class="mk-plan" id="mksMap"></div>
     <h4 class="mk-sec">Marks per exam subject <span id="mksTot" style="text-transform:none;letter-spacing:0"></span></h4>
-    <div class="mk-plan" id="mksW"></div>
     <p class="hint ihelp">When a subject has too few questions, its share is given to the other subjects in the same proportion. In the first years, clinical marks are filled from your pre-clinical subjects.</p>
+    <div class="mk-plan" id="mksW"></div>
     <div class="row"><button class="btn ghost" id="mksReset" type="button">Reset to MECEE-PG</button><button class="btn" id="mksClose" type="button">Done</button></div>
   </div>
 </div>
@@ -2296,9 +2323,9 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
 <div class="modal hidden" id="tpModal" role="dialog" aria-modal="true" aria-label="Theory paper setup">
   <div class="mbox">
     <h3>Theory paper setup</h3>
-    <p class="sub ihelp" style="margin:0 0 4px">Choose how many questions of each kind and the marks for each. The paper is meant to add up to 120 marks.</p>
     <div class="mk-plan" id="tpRows"></div>
     <div class="mk-rule" style="margin-top:12px"><span id="tpTot" class="ok"></span></div>
+    <p class="sub ihelp" style="margin:0 0 4px">Choose how many questions of each kind and the marks for each. The paper is meant to add up to 120 marks.</p>
     <h4 class="mk-sec">Time</h4>
     <div class="tp-time"><input id="tpTime" type="number" class="mk-num" min="10" max="600" step="5" inputmode="numeric" aria-label="Time in minutes"><span>minutes</span><small id="tpTimeNote"></small></div>
     <p class="hint" id="tpAvail"></p>
@@ -2308,8 +2335,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
 <div class="modal hidden" id="tpMarkModal" role="dialog" aria-modal="true" aria-label="Mark your paper">
   <div class="mbox">
     <h3>Mark your paper</h3>
-    <p class="sub ihelp" style="margin:0 0 4px">Open each question and tick the key points that were in your own answer. A question with no tick stays unanswered.</p>
     <div class="mk-rule" style="margin-top:12px"><span id="tpMarkTot" class="ok"></span></div>
+    <p class="sub ihelp" style="margin:0 0 4px">Open each question and tick the key points that were in your own answer. A question with no tick stays unanswered.</p>
     <div id="tpMarkList"></div>
     <div class="row"><button class="btn ghost" id="tpMarkSkip" type="button">Skip marking</button><button class="btn" id="tpMarkSave" type="button">Save marks</button></div>
   </div>
@@ -11092,7 +11119,7 @@ function mkOpenSetup(){
   mkMenuShow(false);
   var c=mkCfg(); $('mkN').value=c.n; $('mkMix').value=c.mix; $('mkPol').value=c.pol;
   mkMinsTouched=false; $('mkMins').value=Math.round(c.n*0.9);
-  mkPoolCache=null; mkSetupRender();
+  mkPoolCache=null; $('mkPlan').classList.remove('showz'); mkSetupRender();
   $('mkModal').classList.remove('hidden');
 }
 function mkNow(){ var n=parseInt($('mkN').value,10); if(!(n>=100)) n=100; if(n>200) n=200; return n; }
@@ -11113,10 +11140,10 @@ function mkSetupRender(){
     if(k==='other') note='<small class="up">filler</small>';
     else if(diff>=2) note='<small class="up">+'+diff+' extra</small>';
     else if(diff<=-2) note='<small class="dn">'+diff+' short</small>';
-    h+='<div class="mk-pr"><span class="nm" title="'+esc(s[1])+'">'+esc(s[1])+'</span><span class="tr"><i style="width:'+Math.min(100,q/mx*100)+'%"></i>'+(id>0?'<u style="left:'+Math.min(100,id/mx*100)+'%" title="Exam share"></u>':'')+'</span><span class="ct">'+q+note+'</span></div>';
+    h+='<div class="mk-pr'+(q?'':' z')+'"><span class="nm" title="'+esc(s[1])+'">'+esc(s[1])+'</span><span class="tr"><i style="width:'+Math.min(100,q/mx*100)+'%"></i>'+(id>0?'<u style="left:'+Math.min(100,id/mx*100)+'%" title="Exam share"></u>':'')+'</span><span class="ct">'+q+note+'</span></div>';
     anyShown=true;
   });
-  if(anyShown&&p.pool.length) $('mkPlan').innerHTML=h; else { $('mkPlan').innerHTML=''; $('mkPlan').appendChild(uiEmpty('Practice a chapter or add fresh questions first.')); }
+  if(anyShown&&p.pool.length){ $('mkPlan').innerHTML=h; mkZeroFold(); } else { $('mkPlan').innerHTML=''; $('mkPlan').appendChild(uiEmpty('Practice a chapter or add fresh questions first.')); }
   var nSub=0; p.keys.forEach(function(k){ if(p.quota[k]>0) nSub++; });
   $('mkSum').textContent=p.got?('This test: '+p.got+' questions from '+nSub+(nSub===1?' subject':' subjects')+'. '+p.poolFresh+' of your '+p.pool.length+' questions are unseen.'):'There are no questions to build a test from yet.';
   var wr='';
@@ -11130,6 +11157,18 @@ function mkSetupRender(){
   mkGoLabel();
   return p;
 }
+/* v453.1b: subject rows with 0 questions have the class z (so does a group title with only such rows). Phones fold them behind one button; the class showz on #mkPlan opens them and stays while the window is redrawn. Laptop mode and wide screens show every row and hide the button (CSS). */
+function mkZeroFold(){
+  var box=$('mkPlan'), n=box.querySelectorAll('.mk-pr.z').length; if(!n) return;
+  [].slice.call(box.querySelectorAll('.mk-grp')).forEach(function(g){ var el=g.nextElementSibling; while(el&&el.classList.contains('z')) el=el.nextElementSibling; if(!el||el.classList.contains('mk-grp')) g.classList.add('z'); });
+  var b=document.createElement('button'); b.type='button'; b.className='mk-zbtn'; b.setAttribute('data-n',n); box.appendChild(b); mkZeroLabel();
+}
+function mkZeroLabel(){
+  var box=$('mkPlan'), b=box.querySelector('.mk-zbtn'); if(!b) return;
+  var open=box.classList.contains('showz'), n=+b.getAttribute('data-n');
+  b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=(open?'Hide ':'Show ')+n+(n===1?' subject':' subjects')+' with 0 questions';
+}
+$('mkPlan').addEventListener('click',function(e){ if(!(e.target.closest&&e.target.closest('.mk-zbtn'))) return; $('mkPlan').classList.toggle('showz'); mkZeroLabel(); });
 var mkGotN=0;
 function mkGoLabel(){
   var b=$('mkGo'), m=parseFloat($('mkMins').value);
@@ -20230,12 +20269,363 @@ html:not(.lap) #qmore .gb.qmg-on #finish{order:22;grid-column:1/-1}
 /* v452.2d1: Quiz look > Buttons (Index and Timer switches). Hide rules need the html attribute that mcqQLook sets (data-qbi / data-qbt), so by default nothing changes. They also apply in Laptop mode, like Calm mode. The exam countdown #cd is not the timer pill and stays. Rows on tokens, not Laptop mode. */
 html[data-qbi="0"] #quiz .meta #indexBtn{display:none}
 html[data-qbt="0"] #quiz .meta #tm{display:none}
+/* v452.2d2: Review later (data-qbf) and the Previous/next arrows (data-qba). Default is show, so nothing changes until a switch is turned off. Same in Laptop mode. With the arrows gone #next (flex:1 1 auto) fills the row; with Review later gone #qmore (flex:1) fills its row. Keys and code are untouched, only the look is hidden. */
+html[data-qbf="0"] #quiz .morerow #flagBtn{display:none}
+html[data-qba="0"] #quiz .nextwrap #prv,html[data-qba="0"] #quiz .nextwrap #nxt{display:none}
+/* v452.3a1: Question index = bottom sheet on phones (frame, title row, X, filter chips, number tile corners, footer safe area). CSS only; ids, markup and code untouched. Laptop mode and widths above 600px keep the old floating card. */
+@media (max-width:600px){
+  html:not(.lap) #indexModal{align-items:flex-end;padding:calc(12px*var(--ds,1)) 0 0}
+  html:not(.lap) #indexModal .mbox{width:100%;max-width:none;margin:auto 0 0;height:min(640px,calc(100dvh - 24px));border-radius:var(--r-l) var(--r-l) 0 0;border-bottom:0;box-sizing:border-box}
+  html:not(.lap) #indexModal .idxhead{padding:calc(18px*var(--ds,1)) calc(20px*var(--ds,1)) calc(12px*var(--ds,1))}
+  html:not(.lap) #indexModal .idxhead h3{font-size:var(--fs-title);line-height:1.25}
+  html:not(.lap) #indexModal .idxx{width:40px;height:40px;font-size:0;color:transparent;box-shadow:inset 0 0 0 1px var(--c-line-soft);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377858f' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/20px 20px no-repeat var(--c-surface-2)}
+  html:not(.lap) #indexModal .idxx:focus-visible{outline:2px solid var(--c-brand);outline-offset:2px}
+  html:not(.lap) #indexModal .idxfil button{font-size:var(--fs-small);border-color:var(--c-line);background:var(--c-surface);color:var(--c-text)}
+  html:not(.lap) #indexModal .idxfil button.on{background:var(--c-brand);border-color:var(--c-brand);color:var(--c-on-brand)}
+  html:not(.lap) #indexModal #stripModal .sn{border-radius:var(--r-m)}
+  html:not(.lap) #indexModal .idxfoot{padding-bottom:calc(12px*var(--ds,1) + env(safe-area-inset-bottom,0px))}
+}
+/* v452.3a2: Question index details and footer on phones (tokens, two footer rows, Close first). CSS only; ids, markup and code untouched. */
+@media (max-width:600px){
+  html:not(.lap) #indexModal .idxside{padding:calc(16px*var(--ds,1)) calc(20px*var(--ds,1));border-top-color:var(--c-line-soft);background:var(--c-surface-2)}
+  html:not(.lap) #indexModal .idxcard{border-radius:var(--r-m);border-color:var(--c-line-soft);background:var(--c-surface)}
+  html:not(.lap) #indexModal .idxcard .ich b{font-size:var(--fs-head);color:var(--c-text)}
+  html:not(.lap) #indexModal .idxcard .ics{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #indexModal .idxcard .ics.ok{color:var(--c-good)}
+  html:not(.lap) #indexModal .idxcard .ics.bad{color:var(--c-bad)}
+  html:not(.lap) #indexModal .idxcard .icc span{font-size:var(--fs-tiny);border-color:var(--c-line-soft);background:var(--c-surface-2);color:var(--c-text)}
+  html:not(.lap) #indexModal .idxcard .icc span.mk{border-color:var(--c-brand);background:var(--c-brand);color:var(--c-on-brand)}
+  html:not(.lap) #indexModal .idxcard .hint{font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #indexModal .idxtiles div{border-radius:var(--r-m);border-color:var(--c-line-soft);background:var(--c-surface)}
+  html:not(.lap) #indexModal .idxtiles b{font-size:var(--fs-head);color:var(--c-text)}
+  html:not(.lap) #indexModal .idxtiles small{font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #indexModal .idxtimes>div{font-size:var(--fs-body);color:var(--c-text-mute)}
+  html:not(.lap) #indexModal .idxtimes b{color:var(--c-text)}
+  html:not(.lap) #indexModal .idxtimes b.low{color:var(--c-bad)}
+  html:not(.lap) #indexModal #idxNote{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #indexModal .idxfoot{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:calc(10px*var(--ds,1))}
+  html:not(.lap) #indexModal .idxgo{width:100%;margin-right:0;gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #indexModal .idxgo label{flex:1;font-size:var(--fs-body);font-weight:500;color:var(--c-text-2)}
+  html:not(.lap) #indexModal .idxgo input{width:5.5em;min-height:calc(48px*var(--ds,1));box-sizing:border-box;padding-top:calc(8px*var(--ds,1));padding-bottom:calc(8px*var(--ds,1));font-size:var(--fs-body);border-radius:var(--r-s)}
+  html:not(.lap) #indexModal .idxgo .btn{min-width:calc(64px*var(--ds,1))}
+  html:not(.lap) #indexModal .idxfoot .btn{min-height:calc(48px*var(--ds,1));font-size:var(--fs-body);border-radius:var(--r-m)}
+  html:not(.lap) #indexModal .idxfoot .idxact{display:flex;width:100%;gap:calc(10px*var(--ds,1));margin:0}
+  html:not(.lap) #indexModal .idxfoot .idxact .btn{flex:1;width:auto;min-width:0}
+  html:not(.lap) #indexModal .idxfoot .idxact #indexClose{order:-1}
+}
+/* v452.3b: quiz More menu, Ask AI row and its list on tokens (one line, chevron icon). Not Laptop mode. CSS only. */
+html:not(.lap) #qmore .askrow{gap:calc(10px*var(--ds,1))}
+html:not(.lap) #qmore .askrow #askAi{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;min-height:calc(48px*var(--ds,1))}
+html:not(.lap) #qmore #askAi small{display:block;flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-tiny);font-weight:400;line-height:1.2;color:var(--c-text-mute)}
+html:not(.lap) #qmore #askAi small::before{content:"\00b7";margin-right:8px}
+html:not(.lap) #qmore .askrow #askAiMenu{display:inline-flex;align-items:center;justify-content:center;flex:none;width:calc(56px*var(--ds,1));min-height:calc(48px*var(--ds,1));padding:0;font-size:0}
+html:not(.lap) #qmore .askrow #askAiMenu::after{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+html:not(.lap) #qmore .askrow #askAiMenu[aria-expanded="true"]::after{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){html:not(.lap) #qmore .askrow #askAiMenu::after{transition:none}}
+html:not(.lap) #qmore .asklist{gap:calc(8px*var(--ds,1))}
+html:not(.lap) #qmore .asklist button{min-height:calc(48px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(16px*var(--ds,1));border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface);color:var(--c-text);font-size:var(--fs-body)}
+@media (hover:hover){html:not(.lap) #qmore .asklist button:hover{background:var(--c-surface-2)}}
+html:not(.lap) #qmore .asklist button[aria-checked="true"]{border-color:var(--c-brand);background:var(--c-brand-soft);color:var(--c-brand-dark);font-weight:600}
+/* v452.3c: Help window on tokens (phones). CSS only. */
+@media (max-width:600px){
+  html:not(.lap) #helpModal #hpStep1>h3,html:not(.lap) #helpModal #hpStep2>h3{line-height:1.25}
+  html:not(.lap) #helpModal h4.sh{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #helpModal label{margin:calc(14px*var(--ds,1)) 0 calc(6px*var(--ds,1));font-size:var(--fs-small);font-weight:600;color:var(--c-text-mute)}
+  html:not(.lap) #helpModal .hchips{gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #helpModal .hchip{min-height:calc(48px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(16px*var(--ds,1));border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2);color:var(--c-text);font-size:var(--fs-body)}
+  @media (hover:hover){html:not(.lap) #helpModal .hchip:hover{background:var(--c-line-soft)}}
+  html:not(.lap) #helpModal .hchip[aria-pressed="true"]{border-color:var(--c-brand);background:var(--c-brand-soft);color:var(--c-brand-dark);font-weight:600}
+  html:not(.lap) #helpModal .hqp{min-height:calc(40px*var(--ds,1));padding:calc(8px*var(--ds,1)) calc(14px*var(--ds,1));border-color:var(--c-line);border-radius:var(--r-s);color:var(--c-text-2);font-size:var(--fs-small)}
+  html:not(.lap) #helpModal input[type="text"],html:not(.lap) #helpModal textarea,html:not(.lap) #helpModal select{border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2);color:var(--c-text);font-size:var(--fs-body)}
+  html:not(.lap) #helpModal input[type="text"],html:not(.lap) #helpModal select{min-height:calc(48px*var(--ds,1))}
+  html:not(.lap) #helpModal input[type="text"]:focus,html:not(.lap) #helpModal textarea:focus,html:not(.lap) #helpModal select:focus{border-color:var(--c-brand)}
+  html:not(.lap) #helpModal .row{display:flex;flex-wrap:wrap;gap:calc(10px*var(--ds,1))}
+  html:not(.lap) #helpModal .row .btn{min-height:calc(48px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(14px*var(--ds,1));font-size:var(--fs-body);border-radius:var(--r-m)}
+  html:not(.lap) #helpModal #hpStep1 .row #hpClose{flex:1 1 0;min-width:0}
+  html:not(.lap) #helpModal #hpStep1 .row #hpMake{flex:2 1 0;min-width:0}
+  html:not(.lap) #helpModal #hpStep2 .row #hpSend{order:-3;flex:1 1 100%}
+  html:not(.lap) #helpModal #hpStep2 .row #hpBack,html:not(.lap) #helpModal #hpStep2 .row #hpClose2{flex:1 1 0;min-width:0}
+  @media (max-width:360px){html:not(.lap) #helpModal #hpStep1 .row #hpMake{order:-3;flex:1 1 100%}html:not(.lap) #helpModal #hpStep1 .row #hpClose{flex:1 1 100%}}
+}
+/* v452.3d: picture viewer on phones (tokens, one round X at the top right, bigger bar buttons). CSS only. */
+@media (max-width:600px){
+  html:not(.lap) .pvbar{gap:calc(10px*var(--ds,1))}
+  html:not(.lap) .pvbar button{min-width:calc(56px*var(--ds,1));height:calc(48px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body)}
+  html:not(.lap) .pvbar #pvOut,html:not(.lap) .pvbar #pvIn{min-width:calc(64px*var(--ds,1));font-size:var(--fs-title);line-height:1}
+  html:not(.lap) .pvnav button{height:calc(48px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body)}
+  html:not(.lap) .pvnav{font-size:var(--fs-body)}
+  html:not(.lap) .pvbar #pvClose{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,15,.72);color:#fff;font-size:0}
+  html:not(.lap) .pvbar #pvClose::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/contain no-repeat}
+}
 html:not(.lap) #qlBody .qbline{min-height:calc(48px*var(--ds,1));margin:0;padding:calc(4px*var(--ds,1)) 0}
 html:not(.lap) #qlBody .qbline+.qbline{border-top:1px solid var(--c-line-soft)}
 html:not(.lap) #qlBody .qbline b{font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
 html:not(.lap) #qlBody .qbline .qg-sw{background:var(--c-line)}
 html:not(.lap) #qlBody .qbline .qg-sw[aria-checked="true"]{background:var(--c-brand)}
 html:not(.lap) #qlBody .qbline .qg-sw:focus-visible{outline:2px solid var(--c-brand);outline-offset:2px}
+/* v452.4a: Finished screen on phones, score block. The three cards (#rqCard, #rmCard, the average time card) look like ONE card with thin lines between the rows. Right and Wrong keep their colours. No ring, no bars. CSS only; ids, markup and code unchanged; Laptop mode untouched. */
+@media (max-width:600px){
+  html:not(.lap) #done .res{gap:0;padding:0;overflow:hidden;background:var(--c-surface);border:1px solid var(--c-line-soft);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+  html:not(.lap) #done .res>div{padding:calc(14px*var(--ds,1)) calc(18px*var(--ds,1));background:transparent;border:0;border-radius:0;box-shadow:none}
+  html:not(.lap) #done .res>div+div{border-top:1px solid var(--c-line-soft)}
+  html:not(.lap) #done .res .lbl{margin:0 0 calc(4px*var(--ds,1));font-size:var(--fs-small);font-weight:600;color:var(--c-text-mute)}
+  html:not(.lap) #done .res .big{font-size:var(--fs-title);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  html:not(.lap) #done #rqCard .cg{display:flex;gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #done #rqCard .cg>div{flex:1 1 0;min-width:0}
+  html:not(.lap) #done .res .pc2{margin-top:calc(2px*var(--ds,1));font-size:var(--fs-small)}
+  html:not(.lap) #done #rmCard .pc{margin-left:calc(8px*var(--ds,1));font-size:var(--fs-head)}
+  html:not(.lap) #done #rmn{margin:calc(6px*var(--ds,1)) 0 0;font-weight:400}
+  html:not(.lap) #done #rmn:empty{display:none}
+  html:not(.lap) #done .res>div:not(#rqCard):not(#rmCard){display:flex;align-items:center;justify-content:space-between;gap:calc(12px*var(--ds,1))}
+  html:not(.lap) #done .res>div:not(#rqCard):not(#rmCard) .lbl{margin:0}
+}
+@media (max-width:360px){
+  html:not(.lap) #done #rqCard .cg{display:grid;grid-template-columns:1fr 1fr;row-gap:calc(14px*var(--ds,1))}
+}
+/* v452.4b: Finished screen on phones, skip note and buttons. Resume or Retry missed is the ONE filled button. CSS only; ids, markup and code unchanged; Laptop mode untouched. The :has(#retry) parts only raise the specificity above the old :has() grid rules. */
+@media (max-width:600px){
+  html:not(.lap) #done #skipnote{margin:0 0 calc(12px*var(--ds,1));font-size:var(--fs-body);line-height:1.4;color:var(--c-text-mute)}
+  html:not(.lap) #done>.hint{margin:calc(8px*var(--ds,1)) 0 0;font-size:var(--fs-small);line-height:1.4;color:var(--c-text-mute)}
+  html:not(.lap) #done>.row{gap:calc(10px*var(--ds,1))}
+  html:not(.lap) #done>.row .btn{min-height:calc(48px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);font-weight:600;align-self:stretch}
+  html:not(.lap) #done>.row:has(#retry) :is(#resumeQ,#retry,#retryF){grid-column:1/-1}
+  html:not(.lap) #done>.row #resumeQ,html:not(.lap) #done>.row #retry:not(.ghost){min-height:calc(56px*var(--ds,1));font-size:var(--fs-head);font-weight:700}
+  html:not(.lap) #done>.row:has(#retry) :is(#revBtn,#resultDocxBtn){grid-column:span 3}
+  html:not(.lap) #done>.row .fclab{margin-top:calc(6px*var(--ds,1));padding-top:calc(14px*var(--ds,1));border-top:1px solid var(--c-line-soft);font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+  html:not(.lap) #done>.row :is(#akFlagBtn,#akPickBtn,#akNewBtn){font-size:var(--fs-small);padding-left:calc(8px*var(--ds,1));padding-right:calc(8px*var(--ds,1))}
+}
+/* v452.4c1: Finished screen on phones, the Score by topic list (#review). One card, one row per topic, no bars. The weakest row (class slow) keeps a soft background and a red percent. CSS only; ids, markup and code unchanged; Laptop mode untouched. */
+@media (max-width:600px){
+  html:not(.lap) #done #review{margin-top:calc(16px*var(--ds,1));padding:0;overflow:hidden;background:var(--c-surface);border:1px solid var(--c-line-soft);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+  html:not(.lap) #done #review h3{margin:0;padding:calc(14px*var(--ds,1)) calc(18px*var(--ds,1)) calc(10px*var(--ds,1));font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+  html:not(.lap) #done #review .rw{grid-template-columns:minmax(0,1fr) minmax(3.5rem,auto) 3rem;gap:calc(8px*var(--ds,1));align-items:center;padding:calc(12px*var(--ds,1)) calc(18px*var(--ds,1));border-top:1px solid var(--c-line-soft);border-radius:0;background:transparent;color:var(--c-text);font-size:var(--fs-body);font-weight:400}
+  html:not(.lap) #done #review .rw span:first-child{overflow-wrap:break-word;line-height:1.3}
+  html:not(.lap) #done #review .rw span:nth-child(2){font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #done #review .rw span:nth-child(3){font-weight:700}
+  html:not(.lap) #done #review .rw.slow{background:var(--c-brand-soft);color:var(--c-text);font-weight:400}
+  html:not(.lap) #done #review .rw.slow span:nth-child(3){color:var(--c-bad)}
+}
+/* v452.4c2: Review answers mode (class rev on #quiz). The line for a skipped question ('Not answered. The correct answer is A.') has only the class fb (no ok or bad), so it was plain bold text. Now a neutral chip like the Correct / Not quite chips, without the dot. CSS only; code unchanged; Laptop mode untouched. */
+html:not(.lap) #quiz.rev #fb:not(.ok):not(.bad):not(:empty){padding:calc(10px*var(--ds,1)) calc(14px*var(--ds,1));border-radius:var(--r-m);background:var(--c-brand-soft);color:var(--c-brand-dark)}
+/* v452.4d: Export to DOCX window (#resultDocxModal) on phones. It was the only stacked decision window without the sticky title line and footer line (same frame as #finModal #qgModal #qtDelModal). CSS only; ids, markup and code unchanged; Laptop and tablet widths untouched. Finish now (#finModal) needed no change. */
+@media (max-width:600px){
+  html:not(.lap) #resultDocxModal .mbox{padding-top:0;padding-bottom:0}
+  html:not(.lap) #resultDocxModal .mbox>h3:first-child{position:sticky;top:0;z-index:2;margin:0;padding:calc(22px*var(--ds,1)) 0 calc(12px*var(--ds,1));background:var(--c-surface);border-bottom:1px solid var(--c-line-soft)}
+  html:not(.lap) #resultDocxModal .mbox>.ibtn{margin:calc(14px*var(--ds,1)) 0 calc(6px*var(--ds,1))}
+  html:not(.lap) #resultDocxModal .mbox>.actions{margin-top:calc(10px*var(--ds,1))}
+  html:not(.lap) #resultDocxModal .mbox>.row:last-child{position:sticky;bottom:0;z-index:2;margin:calc(16px*var(--ds,1)) 0 0;padding:calc(12px*var(--ds,1)) 0 calc(18px*var(--ds,1));background:var(--c-surface);border-top:1px solid var(--c-line-soft)}
+}
+/* v453.1a: Mock test setup (#mkModal) on phones, the top part: sub line, summary and warning boxes, settings card. CSS only; ids, markup and code unchanged; Laptop mode and wider screens untouched. Every rule is prefixed #mkModal because .qg-card .qg-row .mk-num are shared. In the Fresh questions row the span .qg-l is display:contents so the link #mkMore can sit under its list. */
+@media (max-width:600px){
+  html:not(.lap) #mkModal #mkSub{text-wrap:pretty;font-size:var(--fs-small);line-height:1.4;color:var(--c-text-mute)}
+  html:not(.lap) #mkModal .wb>.mk-sum,html:not(.lap) #mkModal .wb>.mk-warn{padding:calc(10px*var(--ds,1)) calc(14px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-small);line-height:1.45}
+  html:not(.lap) #mkModal .wb>.qg-card{margin-top:calc(12px*var(--ds,1));border:1px solid var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #mkModal .qg-row{gap:calc(10px*var(--ds,1));padding:calc(12px*var(--ds,1)) calc(14px*var(--ds,1));border-top-color:var(--c-line-soft)}
+  html:not(.lap) #mkModal .qg-l{line-height:1.35}
+  html:not(.lap) #mkModal .qg-l b{font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
+  html:not(.lap) #mkModal .qg-l small{display:block;font-size:var(--fs-small);line-height:1.35;color:var(--c-text-mute)}
+  html:not(.lap) #mkModal .mk-qrow .qg-l{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkModal .mk-qctl{flex-wrap:wrap;gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkModal .mk-qctl .mk-seg button{min-height:calc(48px*var(--ds,1));border-color:var(--c-line);border-radius:var(--r-pill);background:var(--c-surface);color:var(--c-text-2);font-size:var(--fs-body)}
+  html:not(.lap) #mkModal .mk-qctl .mk-seg button[aria-pressed="true"]{border-color:var(--c-brand);background:var(--c-brand);color:var(--c-on-brand)}
+  html:not(.lap) #mkModal .qg-row .mk-num{box-sizing:border-box;min-height:calc(48px*var(--ds,1));padding:0 calc(8px*var(--ds,1));border:1px solid var(--c-line);border-radius:var(--r-s);background:var(--c-surface);color:var(--c-text);font-size:1rem;text-align:center}
+  html:not(.lap) #mkModal .qg-row .mk-num:focus{outline:2px solid var(--c-brand);outline-offset:1px;border-color:var(--c-line);box-shadow:none}
+  html:not(.lap) #mkModal .qg-row:has(select){flex-direction:column;align-items:stretch;gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkModal .qg-row select{width:100%;max-width:none;min-height:calc(48px*var(--ds,1));padding:0 0 0 calc(8px*var(--ds,1));border-color:var(--c-line);border-radius:var(--r-s);background:var(--c-surface);color:var(--c-text);font-size:1rem}
+  html:not(.lap) #mkModal .qg-row:has(#mkMore){gap:0}
+  html:not(.lap) #mkModal .qg-row:has(#mkMore) .qg-l{display:contents}
+  html:not(.lap) #mkModal .qg-row:has(#mkMore) select{margin-top:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkModal #mkMore{order:1;display:block;width:100%;min-height:calc(44px*var(--ds,1));margin:calc(8px*var(--ds,1)) 0 0;padding:calc(6px*var(--ds,1)) calc(14px*var(--ds,1));border-radius:var(--r-m);background:var(--c-brand-soft);color:var(--c-brand-dark);font-size:var(--fs-small);text-align:center;text-decoration:none}
+}
+/* v453.1b: Mock test setup, 'Questions from each subject' (#mkPlan) on phones: one tidy row per subject (name, extra/short, count, thin bar) and the 0-question rows folded behind one button (.mk-zbtn, built by mkZeroFold). Laptop mode and wider screens are unchanged. */
+.mk-zbtn{display:none}
+@media (max-width:600px){
+  html:not(.lap) #mkModal .wb>.mk-sec{margin:calc(18px*var(--ds,1)) 0 calc(8px*var(--ds,1));font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+  html:not(.lap) #mkPlan{margin-top:0;border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #mkPlan .mk-grp{padding:calc(8px*var(--ds,1)) calc(14px*var(--ds,1)) calc(6px*var(--ds,1));border-top:0;background:var(--c-surface);font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #mkPlan .mk-pr{display:flex;flex-wrap:wrap;gap:calc(6px*var(--ds,1)) calc(10px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(14px*var(--ds,1));border-top:1px solid var(--c-line-soft);font-size:var(--fs-body)}
+  html:not(.lap) #mkPlan .mk-pr .nm{flex:1 1 0;min-width:min-content;white-space:normal;overflow-wrap:break-word;line-height:1.3;color:var(--c-text)}
+  html:not(.lap) #mkPlan .mk-pr .ct{display:flex;margin-left:auto;flex-direction:row-reverse;align-items:baseline;gap:calc(8px*var(--ds,1));font-weight:700}
+  html:not(.lap) #mkPlan .mk-pr .ct small{font-size:var(--fs-tiny);font-weight:600}
+  html:not(.lap) #mkPlan .mk-pr.z .ct{font-weight:600;color:var(--c-text-mute)}
+  html:not(.lap) #mkPlan .mk-pr .tr{flex:1 0 100%;order:3;height:6px}
+  html:not(.lap) #mkPlan:not(.showz)>.z{display:none}
+  html:not(.lap) #mkPlan .mk-zbtn{display:block;width:100%;min-height:calc(48px*var(--ds,1));margin-top:-1px;padding:calc(8px*var(--ds,1)) calc(14px*var(--ds,1));border:0;border-top:1px solid var(--c-line-soft);border-radius:0;background:var(--c-surface-2);color:var(--c-brand-dark);font:inherit;font-size:var(--fs-small);font-weight:600;cursor:pointer}
+  html:not(.lap) #mkPlan .mk-zbtn:focus-visible{outline:2px solid var(--c-brand);outline-offset:-2px}
+}
+/* v453.1c: Mock test setup, the bottom: score chips, the long note behind the round i (HTML class ihelp on #mkNote) and the footer. Chips and footer: phones only. The footer buttons share one row while they fit; with large text they stack, main button on top (wrap-reverse). Laptop mode keeps the note open and has no i, as before. */
+html.lap #mkModal .wb>.ibtn{display:none}
+html.lap #mkModal #mkNote.ih-off{display:block}
+html:not(.lap) #mkModal .wb>.mk-sec{display:inline-block;vertical-align:middle}
+html:not(.lap) #mkModal .wb>.mk-sec+.ibtn{margin:calc(18px*var(--ds,1)) 0 calc(8px*var(--ds,1)) calc(8px*var(--ds,1))}
+html:not(.lap) #mkModal #mkNote{margin:0 0 calc(10px*var(--ds,1))}
+@media (max-width:600px){
+  html:not(.lap) #mkModal .mk-rule{gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkModal .mk-rule span{flex:1 1 auto;padding:calc(8px*var(--ds,1)) calc(10px*var(--ds,1));border:0;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-text-2);font-size:var(--fs-small);text-align:center}
+  html:not(.lap) #mkModal .mk-rule .ok{background:var(--c-good-bg);color:var(--c-good)}
+  html:not(.lap) #mkModal .mk-rule .bad{background:var(--c-bad-bg);color:var(--c-bad)}
+  html:not(.lap) #mkModal #mkNote{font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+  html:not(.lap) #mkModal .mbox>.row:last-child{flex-wrap:wrap-reverse;align-items:stretch;gap:calc(8px*var(--ds,1));padding:calc(12px*var(--ds,1)) calc(16px*var(--ds,1)) calc(14px*var(--ds,1) + env(safe-area-inset-bottom,0px))}
+  html:not(.lap) #mkModal #mkCancel,html:not(.lap) #mkModal #mkGo{min-width:0;min-height:calc(48px*var(--ds,1));padding:calc(6px*var(--ds,1)) calc(12px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);line-height:1.25;white-space:normal}
+  html:not(.lap) #mkModal #mkCancel{flex:0 0 auto;margin-inline:auto}
+  html:not(.lap) #mkModal #mkGo{flex:1 1 auto}
+}
+@media (max-width:360px){
+  html:not(.lap) #mkModal #mkCancel,html:not(.lap) #mkModal #mkGo{padding-inline:calc(8px*var(--ds,1));font-size:var(--fs-small)}
+}
+/* v453.2a: Progress window #mkProgModal on tokens (phones only, not Laptop mode). Look only: ids, markup and mkProgRender are untouched. The 3 tabs are ONE soft pill with the selected one in the brand fill (same as the subject questions tabs of 14a); chart card, detail card and bars use tokens; the body keeps a minimum height so the sheet does not jump when the tab changes (not while the empty line shows). The subject bars of this window already existed (they are not the rejected result page bars). */
+@media (max-width:600px){
+  html:not(.lap) #mkProgModal #mkpSub{font-size:var(--fs-small);color:var(--c-text-mute);padding-bottom:calc(4px*var(--ds,1))}
+  html:not(.lap) #mkProgModal #mkpSub:empty{display:none}
+  html:not(.lap) #mkProgModal .mk-tabs{gap:0;padding:calc(3px*var(--ds,1));border-radius:var(--r-pill);background:var(--c-surface-2);border:1px solid var(--c-line-soft)}
+  html:not(.lap) #mkProgModal .mk-tabs button{flex:1 1 0;min-width:0;min-height:calc(44px*var(--ds,1));padding:calc(4px*var(--ds,1)) 2px;border-radius:var(--r-pill);font-size:var(--fs-small);font-weight:600;line-height:1.2;white-space:normal;color:var(--c-text-2);background:transparent;box-shadow:none}
+  html:not(.lap) #mkProgModal .mk-tabs button[aria-pressed="true"]{background:var(--c-brand);color:var(--c-on-brand);box-shadow:none}
+  html:not(.lap) #mkProgModal .mk-chart{border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #mkProgModal .mk-bar i{background:var(--c-brand)}
+  html:not(.lap) #mkProgModal .mk-bar .v{font-size:var(--fs-tiny);color:var(--c-text-2)}
+  html:not(.lap) #mkProgModal .mk-dates span{font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #mkProgModal .mk-detail{border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface)}
+  html:not(.lap) #mkProgModal .mk-detail b{font-size:var(--fs-head)}
+  html:not(.lap) #mkProgModal .mk-detail .sub{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkProgModal .mk-detail .g3 div{border-radius:var(--r-s);background:var(--c-surface-2)}
+  html:not(.lap) #mkProgModal .mk-detail .g3 big{font-size:var(--fs-head)}
+  html:not(.lap) #mkProgModal .mk-detail .g3 small{font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #mkProgModal .mk-hb{font-size:var(--fs-body);border-top-color:var(--c-line-soft)}
+  html:not(.lap) #mkProgModal .mk-hb .tr{border-radius:var(--r-pill);background:var(--c-line-soft)}
+  html:not(.lap) #mkProgModal .mk-hb .tr i{border-radius:var(--r-pill);background:var(--c-brand)}
+  html:not(.lap) #mkProgModal .mk-hb .tr u{background:var(--c-text)}
+  html:not(.lap) #mkProgModal .mk-hb .ct small{font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #mkProgModal .mk-legend{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkProgModal #mkpBody{min-height:min(34rem,60dvh)}
+  html:not(.lap) #mkProgModal #mkpBody:has(.emp){min-height:0}
+}
+/* v453.2b: Past mock tests #mkHistModal on tokens (phones only, not Laptop mode). Look only: ids, markup and mkHistRender are untouched. Each test = one card: name and date line on the left, score and percent on the right, then ONE button row: Result (or Resume for an unfinished test) is the one filled main action and takes the free width, Delete is a small red text button at the end (44px tap area, soft red fill only on a mouse). Unfinished tests show a small brand pill instead of a score (found by the Resume button in the same row, :has). Laptop mode keeps its own rules. */
+@media (max-width:600px){
+  html:not(.lap) #mkHistModal #mkhSub{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkHistModal #mkhSub:empty{display:none}
+  html:not(.lap) #mkHistModal .mk-hr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t sc" "ac ac";padding:calc(14px*var(--ds,1));border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface);margin-bottom:calc(10px*var(--ds,1))}
+  html:not(.lap) #mkHistModal .mk-hr:last-child{margin-bottom:0}
+  html:not(.lap) #mkHistModal .mk-hr .t b{font-size:var(--fs-body)}
+  html:not(.lap) #mkHistModal .mk-hr .t small{display:block;margin-top:2px;font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkHistModal .mk-hr .sc{font-size:var(--fs-head)}
+  html:not(.lap) #mkHistModal .mk-hr .sc small{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkHistModal .mk-hr:has(button[data-a="res"]) .sc small{display:inline-block;padding:calc(2px*var(--ds,1)) calc(10px*var(--ds,1));border-radius:var(--r-pill);background:var(--c-brand-soft);color:var(--c-brand-dark);font-size:var(--fs-tiny);font-weight:700}
+  html:not(.lap) #mkHistModal .mk-hr .ac{justify-content:stretch;align-items:center;gap:calc(8px*var(--ds,1));padding-top:calc(10px*var(--ds,1));border-top-color:var(--c-line-soft)}
+  html:not(.lap) #mkHistModal .mk-hr .ac button{min-height:calc(44px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body)}
+  html:not(.lap) #mkHistModal .mk-hr .ac button:not(.d){flex:1 1 auto;background:var(--c-brand);border-color:var(--c-brand);color:var(--c-on-brand)}
+  html:not(.lap) #mkHistModal .mk-hr .ac button.d{flex:0 0 auto;padding-inline:calc(14px*var(--ds,1));border-color:transparent;background:transparent;color:var(--c-bad);font-size:var(--fs-small);font-weight:700}
+  @media (hover:hover){html:not(.lap) #mkHistModal .mk-hr .ac button.d:hover{border-color:transparent;background:var(--c-bad-bg);color:var(--c-bad)}}
+}
+@media (max-width:360px){
+  html:not(.lap) #mkHistModal .mk-hr{padding:calc(12px*var(--ds,1))}
+  html:not(.lap) #mkHistModal .mk-hr .ac button.d{padding-inline:calc(10px*var(--ds,1))}
+}
+/* v453.2c: Subjects and weights #mkSubjModal on tokens (phones only, not Laptop mode). HTML: the two help texts (class ihelp) moved under their own headings, so the round i sits beside the heading ('Your library subjects', 'Marks per exam subject') instead of alone on an empty line (same method as 26c; ids and code untouched, uiJs puts the i before each text). Rows: library subject name (--fs-body bold) and its count line (--fs-small muted), the exam subject select under it (48px, --r-s, text stays 16px); weights rows = name left, 76px x 48px number box right. Footer: Reset to MECEE-PG (outline) and Done (the one filled main action, takes the free width); with large text they stack, Done on top (wrap-reverse), like 26c. Laptop mode keeps the old order and rules. */
+html:not(.lap) #mkSubjModal .wb>.mk-sec{display:inline-block;vertical-align:middle;margin:calc(18px*var(--ds,1)) 0 calc(8px*var(--ds,1));font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+html:not(.lap) #mkSubjModal .wb>.mk-sec:first-child{margin-top:calc(8px*var(--ds,1))}
+html:not(.lap) #mkSubjModal .wb>.mk-sec+.ibtn{margin:calc(18px*var(--ds,1)) 0 calc(8px*var(--ds,1)) calc(8px*var(--ds,1))}
+html:not(.lap) #mkSubjModal .wb>.mk-sec:first-child+.ibtn{margin-top:calc(8px*var(--ds,1))}
+html:not(.lap) #mkSubjModal .wb>.ihelp{margin:0 0 calc(10px*var(--ds,1))!important;font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+@media (max-width:600px){
+  html:not(.lap) #mkSubjModal .mk-plan{border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #mkSubjModal .mk-sj{grid-template-columns:minmax(0,1fr);row-gap:calc(8px*var(--ds,1));padding:calc(12px*var(--ds,1)) calc(16px*var(--ds,1));border-top-color:var(--c-line-soft)}
+  html:not(.lap) #mkSubjModal .mk-sj>span{line-height:1.35}
+  html:not(.lap) #mkSubjModal .mk-sj b{font-size:var(--fs-body);font-weight:700}
+  html:not(.lap) #mkSubjModal .mk-sj small{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #mkSubjModal .mk-sj select{width:100%;max-width:none;min-height:calc(48px*var(--ds,1));border-radius:var(--r-s);border-color:var(--c-line);background:var(--c-surface);font-size:1rem}
+  html:not(.lap) #mkSubjModal .mk-wg{grid-template-columns:minmax(0,1fr) auto;padding:calc(8px*var(--ds,1)) calc(16px*var(--ds,1));border-top-color:var(--c-line-soft);font-size:var(--fs-body)}
+  html:not(.lap) #mkSubjModal .mk-wg .mk-num{width:76px;min-height:calc(48px*var(--ds,1));border-radius:var(--r-s);font-size:1rem}
+  html:not(.lap) #mkSubjModal .mbox>.row:last-child{flex-wrap:wrap-reverse;align-items:stretch;gap:calc(8px*var(--ds,1));padding:calc(12px*var(--ds,1)) calc(16px*var(--ds,1)) calc(14px*var(--ds,1) + env(safe-area-inset-bottom,0px))}
+  html:not(.lap) #mkSubjModal #mksReset,html:not(.lap) #mkSubjModal #mksClose{min-width:0;min-height:calc(48px*var(--ds,1));padding:calc(6px*var(--ds,1)) calc(12px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);line-height:1.25;white-space:normal}
+  html:not(.lap) #mkSubjModal #mksReset{flex:0 1 auto;margin-right:0}
+  html:not(.lap) #mkSubjModal #mksClose{flex:1 1 auto}
+}
+@media (max-width:360px){
+  html:not(.lap) #mkSubjModal #mksReset,html:not(.lap) #mkSubjModal #mksClose{padding-inline:calc(8px*var(--ds,1));font-size:var(--fs-small)}
+}
+/* v453.3a: Theory paper setup #tpModal on tokens (phones only, not Laptop mode). HTML: the help text (class ihelp) moved under the Total pill, so the round i sits beside the pill instead of alone on an empty line at the top (ids and code untouched). Rows: name (--fs-body bold) with its small line, then Questions x Marks each = Total; number boxes 48px, --r-s (text stays 16px). Time: the minutes box is 96px (it was stretched to the full width), 'minutes' beside it, the 'auto: about 1.5 min per mark' note on its own small line. Total pill = soft green or red like the Mock setup chips. Footer: Start paper (the one filled main action) full width on top, Done and Reset to 120 marks as two equal buttons below, Done first (left); this also fixes the third button being pushed out of the sheet. Laptop mode untouched. */
+html:not(.lap) #tpModal .mk-rule{display:inline-flex;vertical-align:middle;margin-right:calc(8px*var(--ds,1))}
+html:not(.lap) #tpModal>.mbox>.ihelp{margin:calc(8px*var(--ds,1)) 0 0!important;font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+@media (max-width:600px){
+  html:not(.lap) #tpModal .mk-plan{border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #tpModal .tp-row{grid-template-columns:minmax(0,1fr) calc(60px*var(--ds,1)) 10px calc(60px*var(--ds,1)) calc(48px*var(--ds,1));gap:calc(6px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(12px*var(--ds,1));border-top-color:var(--c-line-soft);font-size:var(--fs-body)}
+  html:not(.lap) #tpModal .tp-row>span:first-child{line-height:1.3}
+  html:not(.lap) #tpModal .tp-row b{font-weight:700}
+  html:not(.lap) #tpModal .tp-row small{display:block;font-size:var(--fs-tiny);color:var(--c-text-mute)}
+  html:not(.lap) #tpModal .tp-row br{display:none}
+  html:not(.lap) #tpModal .tp-hd{font-size:var(--fs-tiny);line-height:1.2;color:var(--c-text-mute);padding-block:calc(8px*var(--ds,1))}
+  html:not(.lap) #tpModal .tp-row .mk-num{min-height:calc(48px*var(--ds,1));padding-inline:6px;border-radius:var(--r-s);font-size:1rem}
+  html:not(.lap) #tpModal .tp-eq{font-weight:700}
+  html:not(.lap) #tpModal .mk-rule span{flex:1 1 auto;padding:calc(8px*var(--ds,1)) calc(12px*var(--ds,1));border:0;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-text-2);font-size:var(--fs-small);text-align:center}
+  html:not(.lap) #tpModal .mk-rule .ok{background:var(--c-good-bg);color:var(--c-good)}
+  html:not(.lap) #tpModal .mk-rule .bad{background:var(--c-bad-bg);color:var(--c-bad)}
+  html:not(.lap) #tpModal .mk-sec{margin:calc(18px*var(--ds,1)) 0 calc(8px*var(--ds,1));font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+  html:not(.lap) #tpModal .tp-time{gap:calc(8px*var(--ds,1)) calc(10px*var(--ds,1))}
+  html:not(.lap) #tpModal .tp-time .mk-num{flex:0 0 auto;width:calc(96px*var(--ds,1));min-height:calc(48px*var(--ds,1));border-radius:var(--r-s);font-size:1rem}
+  html:not(.lap) #tpModal .tp-time>span{font-size:var(--fs-body)}
+  html:not(.lap) #tpModal .tp-time small{flex:1 0 100%;font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #tpModal #tpAvail{font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+  html:not(.lap) #tpModal .mbox>.row:last-child{flex-wrap:wrap;align-items:stretch;gap:calc(8px*var(--ds,1));padding:calc(12px*var(--ds,1)) 0 calc(14px*var(--ds,1) + env(safe-area-inset-bottom,0px))}
+  html:not(.lap) #tpModal #tpGo,html:not(.lap) #tpModal #tpClose,html:not(.lap) #tpModal #tpReset{min-width:0;min-height:calc(48px*var(--ds,1));padding:calc(6px*var(--ds,1)) calc(10px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);line-height:1.25;white-space:normal;margin:0}
+  html:not(.lap) #tpModal #tpGo{order:-1;flex:1 1 100%}
+  html:not(.lap) #tpModal #tpClose{order:0;flex:1 1 0}
+  html:not(.lap) #tpModal #tpReset{order:1;flex:1 1 0}
+}
+@media (max-width:360px){
+  html:not(.lap) #tpModal .tp-row{grid-template-columns:minmax(0,1fr) calc(52px*var(--ds,1)) 8px calc(52px*var(--ds,1)) calc(40px*var(--ds,1));gap:calc(4px*var(--ds,1));padding-inline:calc(10px*var(--ds,1))}
+  html:not(.lap) #tpModal #tpClose,html:not(.lap) #tpModal #tpReset{font-size:var(--fs-small)}
+}
+/* v453.3b: Mark your paper #tpMarkModal on tokens (phones only, not Laptop mode). HTML: the help text (class ihelp) moved under the Total pill, so the round i sits beside the pill (same as 28a; ids and the tpMark* code untouched). Question rows: name + marks, 'got of max' and a chevron (the old rows had no sign that they open); question text --fs-body; key points are 48px tick rows (tick = soft brand fill); model answer --fs-small. Footer is sticky at the bottom of the sheet: Skip marking (left) and Save marks (right, the one filled button). */
+html:not(.lap) #tpMarkModal .mk-rule{display:inline-flex;vertical-align:middle;margin-right:calc(8px*var(--ds,1))}
+html:not(.lap) #tpMarkModal>.mbox>.ihelp{margin:calc(8px*var(--ds,1)) 0 0!important;font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+@media (max-width:600px){
+  html:not(.lap) #tpMarkModal .mk-rule span{flex:1 1 auto;padding:calc(8px*var(--ds,1)) calc(12px*var(--ds,1));border:0;border-radius:var(--r-s);background:var(--c-surface-2);color:var(--c-text-2);font-size:var(--fs-small);text-align:center}
+  html:not(.lap) #tpMarkModal .mk-rule .ok{background:var(--c-good-bg);color:var(--c-good)}
+  html:not(.lap) #tpMarkModal .mk-rule .bad{background:var(--c-bad-bg);color:var(--c-bad)}
+  html:not(.lap) #tpMarkModal .tp-mq{margin-top:calc(10px*var(--ds,1));border-color:var(--c-line-soft);border-radius:var(--r-m);background:var(--c-surface-2)}
+  html:not(.lap) #tpMarkModal .tp-mq summary{align-items:center;gap:calc(10px*var(--ds,1));min-height:calc(52px*var(--ds,1));padding:calc(8px*var(--ds,1)) calc(14px*var(--ds,1));font-size:var(--fs-body);list-style:none}
+  html:not(.lap) #tpMarkModal .tp-mq summary::-webkit-details-marker{display:none}
+  html:not(.lap) #tpMarkModal .tp-mq summary>span{flex:1 1 auto;font-weight:700}
+  html:not(.lap) #tpMarkModal .tp-mq summary small{font-size:var(--fs-small);color:var(--c-text-mute)}
+  html:not(.lap) #tpMarkModal .tp-mq summary::after{content:"";flex:none;width:8px;height:8px;margin:0 calc(4px*var(--ds,1)) calc(3px*var(--ds,1)) 0;border:solid var(--c-text-mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  html:not(.lap) #tpMarkModal .tp-mq[open]>summary::after{margin-bottom:calc(-3px*var(--ds,1));transform:rotate(-135deg)}
+  html:not(.lap) #tpMarkModal .tp-mq summary:focus-visible{outline:2px solid var(--c-brand);outline-offset:-2px;border-radius:var(--r-m)}
+  html:not(.lap) #tpMarkModal .tp-mb{padding:0 calc(14px*var(--ds,1)) calc(14px*var(--ds,1))}
+  html:not(.lap) #tpMarkModal .tp-qt{margin:0 0 calc(12px*var(--ds,1));font-size:var(--fs-body);line-height:1.45}
+  html:not(.lap) #tpMarkModal .cpts{gap:calc(8px*var(--ds,1));margin-bottom:calc(12px*var(--ds,1))}
+  html:not(.lap) #tpMarkModal .cpph{margin:calc(6px*var(--ds,1)) 0 0;font-size:var(--fs-tiny);letter-spacing:.02em;color:var(--c-text-mute)}
+  html:not(.lap) #tpMarkModal .cpt{display:flex;margin:0;align-items:center;gap:calc(12px*var(--ds,1));min-height:calc(48px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(14px*var(--ds,1));border-color:var(--c-line-soft);border-radius:var(--r-s);background:var(--c-surface);font-size:var(--fs-body);line-height:1.35}
+  html:not(.lap) #tpMarkModal .cpt input{width:calc(22px*var(--ds,1));height:calc(22px*var(--ds,1));margin:0;accent-color:var(--c-brand)}
+  html:not(.lap) #tpMarkModal .cpt:has(input:checked){border-color:var(--c-brand);background:var(--c-brand-soft)}
+  html:not(.lap) #tpMarkModal .tp-ma{margin-top:calc(12px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(12px*var(--ds,1));border-radius:var(--r-s);background:var(--c-surface);font-size:var(--fs-small);line-height:1.45;color:var(--c-text-2)}
+  html:not(.lap) #tpMarkModal .mbox{padding-bottom:0}
+  html:not(.lap) #tpMarkModal .mbox>.row:last-child{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:nowrap;align-items:stretch;gap:calc(8px*var(--ds,1));margin:calc(14px*var(--ds,1)) calc(-20px*var(--ds,1)) 0;padding:calc(12px*var(--ds,1)) calc(20px*var(--ds,1)) calc(14px*var(--ds,1) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--c-line-soft);background:var(--c-surface)}
+  html:not(.lap) #tpMarkModal #tpMarkSkip,html:not(.lap) #tpMarkModal #tpMarkSave{min-width:0;min-height:calc(48px*var(--ds,1));margin:0;padding:calc(6px*var(--ds,1)) calc(10px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);line-height:1.25;white-space:normal}
+  html:not(.lap) #tpMarkModal #tpMarkSkip{flex:1 1 0}
+  html:not(.lap) #tpMarkModal #tpMarkSave{flex:1.4 1 0}
+}
+/* v453.3c: Add fresh questions #mkFreshModal on tokens (phones only, not Laptop mode; CSS only). The round i (made by uiJs, first child of the body box .wb) sits at the right end of the Subject row instead of alone on an empty line; when opened, its text keeps clear of the i. Labels --fs-small bold muted; Subject and Chapter = 48px select boxes with a drawn chevron (text stays 16px so iPhones do not zoom); How many = a 120px number box; Copy message and open AI = full width; paste box and the error line on tokens; footer: Close (left, fixed width) and Save as unseen questions (the one filled button, takes the rest). */
+@media (max-width:600px){
+  html:not(.lap) #mkFreshModal .wb{position:relative}
+  html:not(.lap) #mkFreshModal .wb>.ibtn:first-child{position:absolute;top:calc(14px*var(--ds,1));right:calc(24px*var(--ds,1));margin:0}
+  html:not(.lap) #mkFreshModal .wb>.ibtn:first-child+.sub:not(.ih-off){padding-right:calc(40px*var(--ds,1));font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+  html:not(.lap) #mkFreshModal .wb>.ibtn:first-child+.sub+label{display:flex;align-items:center;min-height:calc(28px*var(--ds,1));margin-top:0}
+  html:not(.lap) #mkFreshModal .wb>label{margin:calc(16px*var(--ds,1)) 0 calc(6px*var(--ds,1));font-size:var(--fs-small);font-weight:700;color:var(--c-text-mute)}
+  html:not(.lap) #mkFreshModal .wb select,html:not(.lap) #mkFreshModal .wb input[type=number]{display:block;box-sizing:border-box;min-height:calc(48px*var(--ds,1));padding:calc(8px*var(--ds,1)) calc(14px*var(--ds,1));border:1px solid var(--c-line);border-radius:var(--r-s);background-color:var(--c-surface);color:var(--c-text);font-size:1rem}
+  html:not(.lap) #mkFreshModal .wb select{width:100%;padding-right:calc(40px*var(--ds,1));text-overflow:ellipsis;white-space:nowrap;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377858f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right calc(12px*var(--ds,1)) center;background-size:18px 18px}
+  html:not(.lap) #mkFreshModal #mkfN{width:calc(120px*var(--ds,1))}
+  html:not(.lap) #mkFreshModal .wb .hint{margin:calc(10px*var(--ds,1)) 0 0;font-size:var(--fs-small);line-height:1.45;color:var(--c-text-mute)}
+  html:not(.lap) #mkFreshModal #mkfCopy{flex:1 1 100%;width:100%;min-height:calc(48px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body)}
+  html:not(.lap) #mkFreshModal .wb textarea{min-height:calc(140px*var(--ds,1));border-color:var(--c-line);border-radius:var(--r-s);background:var(--c-surface);color:var(--c-text);font-size:1rem}
+  html:not(.lap) #mkFreshModal .wb .err{margin:calc(8px*var(--ds,1)) 0 0;font-size:var(--fs-small);line-height:1.4;color:var(--c-bad)}
+  html:not(.lap) #mkFreshModal .mbox>.row:last-child{flex-wrap:nowrap;gap:calc(8px*var(--ds,1))}
+  html:not(.lap) #mkFreshModal #mkfClose,html:not(.lap) #mkFreshModal #mkfSave{min-width:0;min-height:calc(48px*var(--ds,1));margin:0;padding:calc(6px*var(--ds,1)) calc(12px*var(--ds,1));border-radius:var(--r-m);font-size:var(--fs-body);line-height:1.25;white-space:normal}
+  html:not(.lap) #mkFreshModal #mkfClose{flex:0 0 auto;min-width:calc(88px*var(--ds,1))}
+  html:not(.lap) #mkFreshModal #mkfSave{flex:1 1 0}
+}
+@media (max-width:520px){
+  html:not(.lap) #mkFreshModal .wb>.ibtn:first-child{right:calc(16px*var(--ds,1))}
+}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
