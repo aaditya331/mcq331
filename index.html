@@ -1,7 +1,57 @@
+<!-- ##### v461 BOX: SYNC BETWEEN PHONE AND LAPTOP (READ THIS BOX FIRST; it wins over the v460 BOX and the NEXT BOX below) #####
+USER RULES (free plan, hits a 6 hour wait if the limit is hit): on "Next" build ONLY the first [ ] build below (split it smaller if big), keep replies SHORT, never read the whole file (4 MB; use str.find, never a regex over the whole file), never break anything, never touch the PROTECTED draw tool, never rename ids or storage keys, search a class name before using it for something new, new CSS at the end of style id uiCss. Then tick it, update this box (keep ALL future builds listed) and send index_v461_<build>.html. Quality bar: like an official premium app, clean, practical, organised, no bugs, nothing messy in menus. The user tests on a real phone; a bug the user reports goes FIRST. Tell the plan ONCE (done), then only build.
+VISION: the user uses the app on a phone and a laptop and wants them ALWAYS in sync, for EVERYTHING (quiz sets, results, flashcards, notes, Memebook, tracker, timer, papers, concept bank, prompts, settings, pictures...). Only two things stay out: (a) PDF reader marks (underline, highlight, bookmarks, drawings) and (b) settings that differ per device (laptop layout, look, font size, reader display, connections like the GitHub token and Google Drive). PDF BOOK FILES stay with the existing Google Drive sync (too big for GitHub). Behaviour: when the app is OPENED (or comes back to the front) it pulls the newest data from GitHub and merges it in, silently, with a small 'Synced' toast; when the user QUITS it has already uploaded. A browser cannot promise a big upload at the moment of quitting, so the design is: upload a few seconds after every change (so quitting finds nothing left to save) PLUS a best effort upload when the app is hidden or closed. Nothing is ever replaced: merge, newest item wins, a delete only wins if the item was not changed after it. The old manual Back up everything, Restore, Auto backup and Google Drive stay untouched as the safety net.
+HOW (generic, so new features sync by themselves): snapshot = EVERY localStorage key (except the device-only list SY_NO in the v461 script) + the IndexedDB stores mcq_qt, mcq_pics, mcq_anki, mcq_notes, mcq_feed (NOT mcq_books = PDFs, NOT mcq_dir = folder links). Each item gets a hash; a local base (what was synced last time) tells what was added, changed or deleted here since; the same on the remote side = 3 way merge. Remote = one file <GitHub folder>/sync/mcq-sync.json in the user's existing GitHub repo (token and repo from key mcq_gh), written with the Contents API and the previous sha (a 409 means the other device wrote first: pull, merge, push again). Big blobs (pictures) go as separate files sync/blobs/<hash>. Every item carries the time it changed and the device id.
+BUILDS:
+[x] 461.1 DONE: read-only audit card 'Sync between devices (new)' in Settings > Backup and storage (above Automatic): button #syCheck shows into #syOut what would sync: localStorage items and size, the IndexedDB stores (counts and size; mcq_books and mcq_dir are named but not opened), what stays on each device (SY_NO list, a first guess), keys that may be reader marks (to be excluded) and any other unsorted keys. NO network, nothing written. Script block v461.1 before the v303 script, CSS end of uiCss (block v461.1). USE THE OUTPUT of the user's real phone to fix SY_NO and the marks list in 461.2.
+[x] 461.2a DONE (script block v461.2a after the v461.1 script; window.SYF = {devOnly,isMark} exposed by the v461.1 script; window.SYN = {cy,mine,lsSnap,dbOpen,baseGet,baseSet,diff} for the next builds; base = IndexedDB mcq_sync v1, store base, records 'ls:<key>' = hash and 'meta' = time; keys starting mcq_sync are never synced; card rows 'Changes on this device' #syWait/#syWaitTxt and 'Starting point' #syBase/#syBaseTxt (temporary: 461.3 sets the base after a push and this row is removed then). LEFT OVER: SY_NO and SY_MARKS are STILL the first guess, the real phone output of the Check button is not seen yet; 461.2b can add 'idb:<store>:<id>' records to the same base store without a version change) snapshot + hash + base for localStorage only (new IndexedDB mcq_sync, store base); the card says 'N changes waiting' (added / changed / deleted since the last sync). Still no network. Settle SY_NO and the marks list with the 461.1 results.
+[x] 461.2b DONE (inside the v461.2a script block; window.SYN gains idbSnap, allSnap, ser; records 'idb:<db>:<store>:<key>' = hash in the same base store, meta.idb = 1 when the base holds them; items read 200 at a time with getAll; if the base was set in 461.2a the card counts localStorage only and says 'Tap Set again'; without indexedDB.databases() nothing is opened and the card says the stores could not be counted. LEFT OVER: SY_NO and SY_MARKS still the first guess) the same for the IndexedDB stores (items hashed one by one; Blobs by size + a quick hash of the first and last 64 KB).
+[x] 461.2c DONE (bug reported by the user: the Search pill logos did not paste everything. Cause: wsGo cut the text at 6000 letters (the clipboard too, unlike plain Copy) and sent up to 6000 encoded letters in the ?q= link, more than ChatGPT takes. Now: no cut for the clipboard, link only when 2000 letters encoded or less, else the site opens empty and the toast 'Copied. Paste it in the chat.' shows (Gemini always). Only wsGo changed. The Claude ?q= link may not be read by claude.ai any more: the clipboard copy is the safety net) 
+[x] 461.3a DONE (inside the v461.2a script block; push only, localStorage items only; row 'Sync now' #syNow / #syNowTxt; remote file <folder>/sync/mcq-sync.json {v:1,dev,t,items:{'ls:key':{h,t,v}},dels}; sha of our last push kept in base meta.sha, push refused when GitHub has another sha (never overwrites); item time t kept from the base while the hash is unchanged; tombstones in base record 'dels'; base records now carry t; the temporary Set row keeps sha, dev, dels and times; device id key mcq_sync_dev; window.SYN.push) 
+[x] 461.3b DONE (same script block; the Sync now push now holds the IndexedDB items 'idb:<db>:<store>:<key>' = {h,t,k,v}; values tagged ($t d/u/n/o) and big parts as files sync/blobs/<kind>-<size>-<hash> (Blob b, ArrayBuffer a, typed array v, string over 64K letters s), uploaded once (names in base record 'blobs', 422 = already there, 25 MB cap per file), GitHub is checked first so a refused push uploads nothing; base meta.idb = 1 after a push; the Starting point row and its code are gone; keys use kstr(key). LEFT OVER: the blob name hashes only the first and last 64 KB of files over 128 KB (same size and same ends but a changed middle would not be re-sent)) IndexedDB items and blobs (sync/blobs/<hash>) in the same push, then remove the temporary Starting point row (the base then holds idb records after every push). Original text of 461.3: upload, manual button 'Sync now' (push only): builds sync/mcq-sync.json with item times, device id (key mcq_sync_dev) and deletion marks; Contents API PUT with the previous sha; status line; blobs as separate files. First sync on a new device = pull first (461.4) so it never overwrites.
+[x] 461.4a DONE (same script block; Sync now = receive + merge + apply + send; window.SYN.merge = mergeDocs(L,R,b,o); 3 way merge per item with the rules of 461.4; first sync of a device = GitHub wins conflicts; localStorage wins are applied here and the page reloads after about 1.6 s when something was received (461.5 can make this smarter); the old values of every overwritten or deleted key are kept in base record 'prev' (not yet shown in the UI); IndexedDB items are merged in the FILE only: GitHub's version is kept in the file and NOT applied here until 461.4b (base keeps the old state, the count stays right); a fast path skips the download when GitHub still has the sha this device wrote last AND nothing from GitHub was left unapplied (base meta.dfr = 0; dfr counts GitHub wins that could not be applied here). KNOWN LIMIT: this device's item time is the sync time, so two edits on two devices before a sync go to the device that syncs last)
+[x] 461.4b DONE (same script block; Sync now also applies GitHub's IndexedDB items here: tags decoded, sync/blobs files downloaded with Accept application/vnd.github.raw+json, put with the keyPath or the key, delete when GitHub deleted; ALL decoding and downloads happen BEFORE anything is written; old values of overwritten or deleted items go into base record prev together with the localStorage ones; a database or store that does not exist on this device is NEVER created: its items stay deferred (meta.dfr = 1) and arrive in a later sync once the app has made the store. LEFT OVER: a key that was a Date or other object comes back as its JSON form; the page still reloads after receiving (461.5 can be smarter); prev is not shown in the UI yet) apply GitHub's IndexedDB items here (decode the tags, download sync/blobs files with Accept application/vnd.github.raw+json, put with the key or the keyPath), set o.can true for idb ids, store prev for them too. Original text of 461.4: download + 3 way merge, manual: newest item wins, delete wins only if not changed later; apply to localStorage and IndexedDB; reload only if the open screen needs it; 'Sync now' = pull, merge, push.
+[x] 461.5a DONE (same script block; automatic PULL + merge when the app opens (5 s after start) and when it comes back to the front or the network returns (not more often than every 30 s); runs only after a first manual Sync now (the base has a starting point) and with a GitHub connection, never on a new device by itself; cheap check first: If-None-Match with the ETag of the sync file (key mcq_sync_et, never synced), 304 = nothing is done; push(true) is the quiet mode (no status text, no Counting pass); it does NOT write a commit when nothing changed here and nothing was received; toast 'Synced from GitHub' only when something was received, then the page reloads as in 4a. LEFT OVER: pushing local changes automatically is 461.5b, until then a change made here goes up with the next manual Sync now; the quiet run still reads and hashes every local item when GitHub has something new or the ETag is not known yet (heavy on a phone with many pictures: 5b should keep a 'dirty' flag); errors in the quiet mode are silent)
+[x] 461.5b DONE (same script block; replaces the 5a auto(); a change on this device is noticed by wrapping Storage.setItem/removeItem/clear (only keys that mine() accepts and only when the value really changes) and IDBObjectStore put/add/delete/clear and IDBCursor update/delete (only the IDBS databases); it sets the flag key mcq_sync_dirty (never synced, survives closing the app) and starts a timer: push 20 s after the FIRST unsynced change (not reset by later ones, so a chatty timer key cannot hold it back), at least 60 s after the last push; kick(force) = quiet push(true); the 304 shortcut is NOT used while dirty; push sets POK, done() stores mcq_sync_ok (time), clears the flag only if no change came during the run; hidden / pagehide with a dirty flag = start a push at once (best effort); offline = wait, the online event runs it; a failed run retries after 30 s, 60 s ... up to 5 min; chip #syChip (class syChip, CSS end of uiCss block v461.5b) under the Sync now button in the card: Synced 2 min ago / Waiting to sync / Syncing / Offline / Could not sync. LEFT OVER: no keepalive (the sync file is far bigger than the 64 KB keepalive limit, so a push started while the page is being closed may not finish; the dirty flag makes the next open push it); the chip lives in the Settings card only (461.6 moves it); changes the app made before this script started are not noticed until the next change) push about 20 s after the last change, best effort push when hidden (keepalive), retry when offline, status chip. Original text of 461.5: automatic: pull + merge when the app opens and when it returns to the front (cheap check of the remote sha first, If-None-Match), push about 20 s after the last change, best effort push when hidden (keepalive for small changes), retry later when offline, one small status chip (Synced 2 min ago), toast 'Synced from GitHub'.
+[x] 461.6a DONE (HTML: the sync section moved to the TOP of Settings > Backup and storage, above #bpCard, heading 'Sync between devices'; ONE switch #syAuto 'Keep my devices in sync' (role switch, qg-sw) with the status text in #syChipTxt (the chip now writes there; plain words: Off on this device, Offline, Syncing, Synced 2 min ago, Waiting to sync, GitHub token is wrong or expired (401), token cannot write or a limit was hit (403), repo or branch not found (404)); the Sync now row stays; Check and Changes rows are folded under 'Details' (same ids); a quiet heading 'Backups' (class bp-q) now sits above Back up now, Back up online, Automatic and Restore, nothing removed. Script: key mcq_sync_auto ('1'/'0', device only, never synced; when missing the default is ON only if this device has synced before = key mcq_sync_dev exists); kick() does nothing while off; switching ON without a GitHub connection shows 'Add your GitHub details first'; switching ON on a device that never synced runs the first Sync now (GitHub wins conflicts, as in 4a). LEFT OVER: 'Stays on each device' list = 461.6b, GitHub history list = 461.6c)
+[x] 461.6b DONE (HTML: heading 'Stays on each device' with 3 switches data-stay=look (mcq_look, mcq_qlook, mcq_fs, mcq_fsauto, mcq_fswant, mcq_myfont), reader (prefixes mcq_rd and mcq_rc, except the kept mcq_rdpr_q/w), tips (mcq_mgHint, mcq_rsmsg, prefix mcq_exitask); ON = stays on this device (default, as before), OFF = that group syncs. A fixed note lists what always stays: layout, GitHub and Google Drive connections, PDF files and folder links, reader marks, backup status. v461.1 script: grpOf(k), devOnly() obeys the device-only key mcq_sync_stay {look:0|1,...} (never synced); window.SYF.grpOf. mergeDocs: a key that is NOT mine on this device is skipped completely (the file keeps GitHub's copy, no tombstone, no apply, no dfr), so flipping a group back to 'stays' never deletes the value on other devices. Flipping a switch marks the device dirty so a push follows. LEFT OVER: layout keys (mcq_laptop etc.), mcq_home, mcq_scr*, mcq_auto* and backup status are not switchable on purpose; 461.6c still open) a list 'Stays on each device' with a switch per group (SY_NO / mine() decide today; a switch writes a device-only key and mine() obeys it).
+[x] 461.6c DONE (HTML: folded 'Earlier versions' under Details: button #syHist 'Show', list #syHistList, text #syHistTxt. Script (5b block): histLoad = GET /commits?path=<folder>/sync/mcq-sync.json&sha=<branch>&per_page=5, rows built with textContent (date, Latest, From this device / another device); 'Restore this one' needs a second tap within 4 s; histRestore downloads that commit's file (Accept raw) and calls push(false,doc). push(au,rst): with rst the current GitHub file is downloaded in full (no fast path), the old version's items are laid over it (items whose hash differs get t=now so they beat other devices' older edits), then the merge runs with an EMPTY base and first=true: the old values win where both exist, items made since are kept, nothing is deleted, everything else as a normal Sync now (old values of replaced items go to base record prev, reload after receiving). LEFT OVER: prev (the undo copy) has no button yet; the history shows commits of the sync file only, 5 at a time) the last 5 remote versions (GitHub history of sync/mcq-sync.json) with a 'Restore this one' button (receive that version as a normal merge, never a blind replace).
+[x] (original text of 461.6, DONE as 461.6a, 461.6b, 461.6c) Settings redesign: ONE switch 'Keep my devices in sync' with the chip and plain error words (offline, token, repo, limit); a list 'Stays on each device' with switches so the user can decide per group; the old Auto backup and From GitHub rows moved under a quiet 'Backups' heading, nothing removed; the last 5 remote versions (GitHub history) with a Restore this one.
+[x] 461.7a DONE (audit part 1, localStorage only; harness /home/claude/t7a.js is NOT in the file, rebuild it from this note: node Playwright, TWO browser contexts = two devices (A phone 390x844, B laptop 1280x800, isMobile false, hasTouch true), app opened from file://, FAKE GitHub with ctx.route('https://api.github.com/**'): OPTIONS 204 with CORS (allow-headers authorization,content-type,accept,x-github-api-version,if-none-match; expose-headers etag), GET contents (JSON with sha and base64, Accept raw = plain body, ETag and 304 on If-None-Match, 404 when missing, ?ref=<commit> = old version), PUT contents (missing sha on an existing file = 422, wrong sha = 409, else 200/201), GET commits?path= (newest first); connection = localStorage mcq_gh {u,r,b:'main',f:'mcqbak',t}; remote file = mcqbak/sync/mcq-sync.json. Seed with page.evaluate then reload (NOT addInitScript), press Sync now with a script click on #syNow, wait about 4.5 s plus the reload (the page reloads about 1.6 s after something is received, the status text is lost then, so check the STATE: localStorage and the fake remote). CHECKED, 22 checks, 0 page errors: A first sync creates the file (qtsubs, fnotes); the token, mcq_sync* keys and the device only look key are never uploaded; a new device B takes A's data on its first sync and keeps its own look; an edit on B reaches A; a delete on A reaches B (tombstone in dels); the same key edited on both devices before a sync: both converge after sync B, A, B (the device that syncs last wins, as noted in 461.4a); a forced 409 says 'Another device wrote at the same moment (409). Nothing was lost.', keeps the local data and the next Sync now uploads it. ONE TINY FIX (found by the test): a manual Sync now with nothing to send and nothing received still wrote a commit (only the quiet auto run skipped it), so pressing Sync now a few times would push real restore points out of the 5 version history; now the skip applies to a manual run too (not to Restore this one, rst) and the status says 'Done. Everything is already in sync.'; one condition and one say() in push(). LEFT FOR 7b and 7c: IndexedDB items and blobs, every key class, offline and auto mode, big data, history restore, widths.)
+[x] 461.7b DONE (NO code changed, only this note; same harness as 7a plus page side helpers window.__t = has, mk, put, get, del, keys that rebuild Blob and Date values and check Blob bytes; schemas: mcq_qt v1 stores sets and sess (keys outside), mcq_pics v1 store pics (value {b:Blob,f,w,h,s}), mcq_anki cards keyPath id, mcq_notes parts keyPath id, mcq_feed posts keyPath id, mcq_books pdfs; key mcq_sync_auto '0' on both devices so the 20 s timer cannot interfere; Sync now is waited for by watching mcq_sync_ok change, then 2.3 s for the reload after a receive). 36 checks, 0 failed, 0 page errors. CHECKED: remote items 'idb:<db>:<store>:<key>' for all 5 stores (an odd key with \u0001 and \u0003 too); a 200 KB picture = ONE sync/blobs file, a new 300 KB picture = exactly ONE new blob PUT and never sent again; bytes, size and type of both pictures right on the other device; a Date inside a note comes back a Date; edits of two DIFFERENT items on two devices are both kept; delete on one device + a later edit of the same card on the other: the edit survives on both; a delete of an untouched card reaches the other device; the same item edited on both devices converges (the device that syncs last wins); a database that does not exist on the new device is NEVER created by a sync (B lacked mcq_pics and mcq_notes at start) and its items arrived after the store was made; mcq_books (PDFs) never uploaded and not received; Stays on each device: by default the look, reader, tips and mark keys stay (mcq_fs, mcq_rdtest, mcq_mgHint, a key with 'marks'), the kept reader prompt mcq_rdpr_q syncs; switch OFF on one device only = the key goes up, the other device does not take it; both OFF = the value converges; both back to stays = the value stays in the file and on both devices. FOR THE USER TO DECIDE (NOT changed): when a group is switched on on a SECOND device that already holds its own value for a key, that value counts as new and, because newest wins, can replace the first device's value (test: A look 3, B look 1, both ended at 1). If the user wants the other device's value to win there, treat a key that was never synced on this device as GitHub wins (like the first sync). LEFT FOR 7c.) FINAL AUDIT part 2 (plan text kept): IndexedDB stores mcq_qt, mcq_pics, mcq_anki, mcq_notes, mcq_feed (add, edit on both sides, delete, a picture Blob as sync/blobs file sent once, a store the new device does not have yet = deferred), the 'Stays on each device' switches (look, reader, tips) and reader marks left out, mcq_books and mcq_dir never touched; same harness as 7a.
+[x] 461.7c1 DONE (audit part 3a: the AUTOMATIC mode; same harness as 7a/7b, 7 scenarios, each with its own fake GitHub and its own devices, run in parallel with one browser, about 2.5 min; 77 checks, 0 failed, 0 page errors. NEW HARNESS TRICKS (rebuild from this note): hidden/visible = Object.defineProperty on document.visibilityState and document.hidden, then dispatch a 'visibilitychange' Event; pagehide = dispatch a 'pagehide' Event; offline = ctx.setOffline(true/false) (the page gets the offline / online events); a toast is seen with an addInitScript that, on DOMContentLoaded, puts a MutationObserver on documentElement and writes a flag to sessionStorage (observe() before the document exists throws); the fake GitHub also answers GET commits?path= and has rules to force a status once (e.g. PUT 500, GET 401, PUT 409). TIMING FACTS the tests depend on: the app runs its own check 5 s after every page load (kick(false)) and kick sets LP = now even when it sends nothing, so an edit made within 60 s after ANY check waits until LP + 60 s; the plain '20 s after the first change' timer only shows when the last check is 40 s or more old (the test waits 42 s after the load); a page reload after a receive starts a new page (new 5 s check, the 30 s rule counts from it); a failed push retries after 30 s, 60 s ... only when no other timer is pending; the first open after this device's OWN push does one full GET (new sha, ETag not known yet), later opens are 304; a GET 404 alone means 'the file is not there yet' (the push then creates it), so 'repo or branch not found' must be forced on GET and PUT. CHECKED: edit = flag mcq_sync_dirty and chip 'Waiting to sync' at once; push 19 to 24 s after the FIRST change even with an edit every 3 s, ONE commit for the whole burst, the last edit is in it; a change 5 s after a push waits to 60 s after that push; hidden with a flag = push within 4 s, hidden or visible without a flag = nothing; pagehide with a flag = push; no second push from the old timer; opening with nothing new = only a 304 and no PUT; opening with something new = pulled, toast 'Synced from GitHub', not dirty afterwards; coming back to the front twice within 30 s = no request, after 30 s = pull; offline: flag, chip 'Offline. Will sync when you are back', not one request in 26 s, flag survives closing and reopening offline, back online = ONE push with all edits within 6 s, chip Synced; 500 = chip 'Could not sync. Will try again', data kept, retried by itself after about 30 s; 401, 403, 404 = the plain words, data kept; 409 = chip 'Another device wrote...', data kept, next try delivers; the other device wrote first = the auto push merged both keys and A received B's key; switch: OFF = nothing sent (not after hidden, not after 20 s), ON = the waiting change goes up at once, OFF survives a reload, ON without GitHub = plain words and stays OFF; a device that never synced makes ZERO requests (even after an edit); 70 s idle with Settings open = no PUT, not dirty, chip not stale. TWO FIXES (both found by the test, both reproduced on the 7b file first): (1) the switch #syAuto stayed OFF after the FIRST sync of a device (the default turns ON when mcq_sync_dev exists, but swSet() ran only at start and on a click); chip() now calls swSet(); (2) a receive-only run (this device had nothing to send) still wrote a commit, so every device that received made one more commit and the 5 version history filled with copies; new function sameDoc(m,R) next to basePush and one block in push() before the PUT: when the merge equals GitHub's file (same items, hashes, times, deletion marks) and it is not a restore, no PUT, the base keeps GitHub's sha, then the same done / toast / reload tail. NOT CHANGED, noted: (a) LP also moves on a check that sent nothing (see timing facts), the worst case is a 60 s wait after opening, hidden / pagehide still push at once; (b) after a receive the page reloads about 1.6 s later even in auto mode, so the user can lose the open screen (quiz, reader): ask the user before making it smarter (proposed 461.7d, see below); (c) the 7b point 'second device with its own value, newest wins' is still for the USER TO DECIDE)
+[x] 461.7c2 DONE (audit part 3b: big data and the first start with both sides; harness as 7c1 plus page helpers window.__t added with addInitScript = put, putMany, get, del, count (open the DB without a version, add a missing store with version+1), sha(string), blobSha(db,store,key) = sha:size:type, str(n,seed) and bytes(n,seed) = big test data; 4 scenarios in parallel, about 1 min; 46 checks, 0 failed, 0 page errors; the 7c1 suite (77 checks) was run again on this file, 0 failed. CHECKED: BULK = 2000 localStorage keys + 1500 cards + 30 pictures (120 KB): one first push in about 5 s, ONE sync file commit (939 KB, 3531 items) + exactly 30 blob files; Sync now again with nothing changed = no commit and no blob; a new device receives everything in about 3 s, 3 pictures byte for byte equal (sha, size, type); a 2 item edit = ONE commit and no blob, the other device gets exactly it and sends nothing. LARGE = a 5 MB text note, a 3 MB typed array, a 20 MB picture, a 2 million letter localStorage value: all sent once (3 blob files s-, a-, b-), nothing re-sent on the next Sync now, all identical on the new device (sha); the stores that the new device does not have yet (mcq_pics, mcq_notes) are NOT created by the sync, everything else arrived, and after the store exists (the harness makes it like the app does on first use) the next Sync now brings the big items. HUGE = a picture over 25 MB. BOTH = first start on a new device that already has its own data: the switch click starts the first sync; where both have the key GitHub wins (key and card), A's other items arrive, B's own items stay AND go up, a key that is the same stays, the device-only look key is untouched and never uploaded, the values B lost are in the undo copy (base record prev: 'ls:key' and 'idb:db:store:key'), A then gets B's items and keeps its own values, the next round writes no commit. ONE FIX (found by the test, reproduced on the 7c1 file first): ONE new file over 25 MB stopped the WHOLE sync for ever (clear text, but not even a normal key went up, and every auto run retried and logged an error). Now in push() the encode of an IndexedDB item is in a try: a 'big' error on an item that is NOT in the base and NOT on GitHub means the item is left out (ctx.big counts them) and everything else syncs; text added by bigTxt(ctx): '1 file is bigger than 25 MB and stays on this device.' in the manual Done lines; an item that GitHub already has and that grew over 25 MB still stops the run with the old text (rare). The 50 MB limit of the sync file ('Too big for one file') was NOT tested: big strings, typed arrays and Blobs always go out as separate files, localStorage is limited by the browser, so only a huge number of small items could reach it. NOTED, NOT CHANGED, for the user to decide: (a) a store the new device has not made yet stays deferred until the app makes it (first picture, first note part, Memebook): on a brand new phone the first sync brings keys and flashcards, the pictures come with the first sync after that store exists; the sync could create the 5 stores itself with the app's exact v1 schemas (mcq_qt sets+sess, mcq_pics pics, mcq_anki cards keyPath id, mcq_notes parts keyPath id, mcq_feed posts keyPath id) but 4b said NEVER create, so ask first (candidate 461.7e); (b) a key that A deleted and that a never-synced device still holds is NOT deleted there and comes back on A (nothing is lost, first sync of a device = its own items count as new))
+[x] 461.7c3 DONE (audit part 3c, the last audit build; harness rebuilt from the notes, it is NOT in the file: node Playwright, fake GitHub through ctx.route that keeps file bytes as Buffers (a first version of the fake decoded the blob files as UTF-8 text and corrupted pictures: that was the harness, not the app), two devices (A phone 390x844, B laptop 1280x800), page helpers window.__t via addInitScript (open the 5 databases at v1 with the app's schemas, put / get / del, a picture from seeded bytes and its byte signature), rules to force a status once and an 'abort' rule for a lost connection (ctx.setOffline alone does NOT stop requests that are answered by ctx.route), real mouse clicks on the Restore buttons; 62 history checks and 51 layout checks, 0 failed, 0 page errors. CHECKED, Earlier versions: the list = last 5 commits of the sync file, the top row 'Latest.' without a button, 'From this device' / 'From another device', dates; Restore this one needs a second tap within 4 s (one tap, or a second tap after 4 s, sends nothing); a restore = exactly ONE download of the old commit and ONE new commit; the old values come back (a localStorage key, a flashcard, a picture byte for byte, the blob file is reused: no new upload); keys made since are kept, also a key the OTHER device pushed after the list was loaded; a key that was deleted and is not in the old version stays deleted, a key that IS in the old version comes back and its deletion mark is removed; the other device receives the restore and writes no commit; Sync now after a restore = no commit (twice); a later edit on the other device still reaches this one; plain words for 404 on the old version, a version file in a format the app does not know (nothing changed, no PUT), 401 on the list and a lost connection on the list. CHECKED, layout of the Settings sync card at 390, 320, 1024, 1280 and 1280 in Laptop mode, in the states switch on, list loaded + a row armed, the 403 text under Sync now, switch off: no sideways scroll, nothing cut off or overlapping, buttons at least 36 px high. THREE FIXES (found by the test, all only in the Earlier versions list; screenshots looked at): (1) after the second tap the label stayed 'Tap again to restore' for up to 4 s although the button was no longer armed, and that old timer could un-arm a LATER first tap too early (reproduced on the 7c2 file first): one timer per button (var tm, clearTimeout on every tap), the label goes back at once; (2) the armed label was wider than 'Restore this one', so at 390 the date broke into 'Dec 12, 05:07 / AM' and the row grew when tapped, at 320 the date broke into 4 lines: the armed label is now 'Confirm restore' (same width, filled button), the date never breaks (white-space:nowrap) and the button drops under the text only where both cannot sit side by side (320 px); (3) the dividers between the rows started 52 px in (that inset is made for rows with an icon) and the list touched the card above it: dividers now from the left edge, 10 px gap. CSS = block v461.7c3 at the end of uiCss (all rules start with .bp #syHistList); JS = the click handler of the row button in the v461.6c part. NOTED, NOT CHANGED: (a) the FIRST Sync now of a second device whose data equals GitHub's writes one commit with the same items (only dev and t differ) because the receive-only shortcut needs a base: it uses one of the 5 history slots, harmless; (b) after a restore the page reloads like after every receive, so the open Settings screen closes (see 461.7d); (c) from reading the code, not tested: when a restore changes nothing on this device the list is not redrawn (tap Show again), and a restore tapped while an automatic sync runs says 'A sync is running. Try again in a moment.'; (d) widths other than the five above and big font sizes were not run). Original text of 461.7c3: FINAL AUDIT part 3c: Earlier versions list and Restore this one (second tap within 4 s, items made since are kept, nothing deleted, no empty commits now), the Settings card at 1280 and 390 (#syAuto, #syChipTxt, Details, Stays on each device, nothing cut off or overlapping, no page errors), then tick the original 461.7c line and PROJECT COMPLETE.
+[ ] 461.7d PROPOSED, ONLY IF THE USER SAYS YES (ask once): smarter apply in auto mode: do not reload the page while a quiz, the reader or an editor is open; write the received values and show 'Synced. Tap to refresh' (or reload when the app is back on Home).
+[ ] 461.7e PROPOSED, ONLY IF THE USER SAYS YES (ask once): let the sync make a missing store with the app's own v1 schema (see 7c2 note (a)) so a brand new device gets pictures, notes and Memebook posts in its FIRST sync; test: new device without those stores, first sync, the stores exist with the same schema and the app still opens them (open with the app's own code, version 1).
+[x] (original text of 461.7c, DONE as 461.7c1, 461.7c2 and 461.7c3) FINAL AUDIT part 3: offline then online (auto mode, dirty flag, 20 s timer, hidden = best effort push, retry), big data (many items, a 5 MB value, a picture over 25 MB is refused with a clear text), Earlier versions list and Restore this one, first start on a new device when BOTH sides have data, the Settings card at 1280 and 390 (#syAuto, #syChipTxt, Details), no page errors; then tick the line below and PROJECT COMPLETE. (7c1 = offline, auto, timer, hidden, retry; 7c2 = big data and first start with both sides; 7c3 = versions, Settings widths)
+[x] (original text of 461.7, DONE as 461.7a, 461.7b and 461.7c) FINAL AUDIT with two fake devices (two Playwright contexts, fake GitHub through ctx.route): every key class and store, delete, edit on both sides, offline then online, big data, a first start on a new device, 1280 and phone widths, no page errors; then tick PROJECT COMPLETE and the NEXT BOX below is the running plan again.
+[x] v461 PROJECT COMPLETE (461.1 to 461.7 ticked). 461.7d and 461.7e above are only PROPOSALS and stay open until the user says yes (ask ONCE, then build only what he says yes to); with no yes the NEXT BOX below is the running plan again.
+TEST TIPS: Laptop mode = localStorage mcq_laptop '1' then reload (seed with page.evaluate after the first load, NOT addInitScript on a reload). Start a quiz: click #importBtn by script, fill #src and #lname, click #imSaveStart, then #qgGo if shown. Settings = #setBtn, then the details.sgrp 'Backup and storage'. Animations off before checking.
+##### END OF THE v461 BOX #####
+<!-- ##### v460 BOX: PDF READER SELECTION BAR (READ THIS BOX FIRST; it wins over the NEXT BOX below) #####
+USER RULES: free plan, 6 hour wait if the limit is hit. On "Next": build ONLY the first [ ] build below (split it smaller if big), short replies, never read the whole file (4 MB; use str.find, never a regex over the whole file), never break anything, never touch the PROTECTED draw tool, never rename ids or storage keys, search a class name before using it for something new. Then tick it, update this box (keep ALL future builds listed) and send index_v460_<build>.html. Quality bar: like an official premium app, clean, practical, no bugs. Unfinished middle builds are fine, the final one matters.
+VISION (PDF reader, dark bar #rdSelPop = Copy, Highlight, Underline, Read aloud, Web search, shown when text is selected):
+(1) the bar always sits inside the part of the page that is on screen (the zoomed area), never outside it.
+(2) long press (0.4 s) or right click on Web search opens the pill (class rdpk rdws): Google is REMOVED from the pill and replaced by a PROMPT button; pill = Prompt, ChatGPT, Claude, Gemini. The user writes the prompt in an editor (EMPTY by default). A tap on a logo sends: prompt + blank line + selected text (no prompt = only the text). A plain TAP on Web search still searches Google with the selected text only (unchanged).
+(3) long press or right click on Copy opens the same kind of pill (Prompt, ChatGPT, Claude, Gemini). Its prompt is a SEPARATE saved prompt whose DEFAULT text tells the AI to make questions from the selected paragraph so the student gets deep understanding; editable, with Reset to default. A plain TAP on Copy still copies. The user selects a whole paragraph for this.
+BUILDS:
+[x] 460.1 DONE: bar position. Only selPopPlace changed (JS): the bar is clamped to the visible band of #rdScroll (below the top bar #rdTop, above #rdBot) and to its visible width using the real bar width, it is hidden while the whole selection is scrolled out of sight and comes back when scrolled back (SPV, selPopFollow with a passive scroll listener on #rdScroll added in selPopMk, plus two late tries 300 and 1000 ms after the scroll because a page far away is dropped from memory and drawn again late). NOT changed: look, selection, handles. LEFT OVER: the colour pill and the logo pill open below the bar when the bar is near the top (class bl) but are not checked against the bottom panel when the bar sits at the very bottom edge.
+[x] 460.2a DONE (prOpen('w') is a temporary window.prompt until 460.2b; prGet(k), prSet(k,v) exist and are final; a small accent dot (class pon) shows on the Prompt button when a prompt is saved): Search pill: in wsOpen replace the Google button by a Prompt button (round white circle like the logos, a small pencil drawing, a small accent dot when a prompt is saved); WS_E becomes prompt, chatgpt, claude, gemini; wsGo builds full = prompt.trim() + blank line + text (text spaces cleaned, cut at 6000 letters); ALWAYS copy full to the clipboard (selCopy), open ChatGPT / Claude with ?q=full only when the encoded text is 6000 letters or less, else open the site without q (user pastes); Gemini copies and opens https://gemini.google.com/app. Prompt storage: localStorage key mcq_rdpr_w (missing = empty). The tap on the Prompt button calls a function prOpen('w') that 460.2b fills (in 460.2a it may do nothing). A plain tap on Web search = Google, unchanged (the data-a=web click code in selPopMk).
+[x] 460.2b DONE (editor = #rdPrEd built by prOpen(k); style id rdPrCss; Back closes it first; prDef(k) returns '' now and the Reset button already calls it: 460.3 must make prDef('q') return the default questions text and prGet('q') use it when the key is missing; an EMPTY Save of the q prompt removes the key = back to the default; labels already switch: 'Prompt for questions' and 'Reset to default' for k=q): function prOpen(k) builds ONE bottom sheet inside #rd (new ids/classes starting rdpr, new style element id rdPrCss right after style id rdWsCss, selectors prefixed #rd so they win over uiCss): title 'Prompt for web search' or 'Prompt for questions', a small hint 'Sent before the selected text. Leave empty to send only the text.', a textarea (text 16px, about 8 lines, max 4000 letters), buttons Cancel, Save and a text button Clear (k=w) or Reset to default (k=q). Save writes mcq_rdpr_w or mcq_rdpr_q. Esc and a tap on the dark scrim close it; keep the selection alive while it is open. Look like the Customise sheet #rdCust (rdsbox, rdseg buttons 44px).
+[x] 460.3 DONE (wsOpen(m), wsGo(k,m), wsWire handle both Web search = m 'w' and Copy = m 'q'; PR_Q is the default text, prDef('q') returns it, prGet('q') uses it when the key is missing, saving the default or an empty box removes the key, the dot on Prompt shows only for a saved own text (prHas)). Copy pill: long press / right click on Copy (data-a=copy) opens the same pill via the same code (give wsOpen/wsGo a mode argument: 'w' or 'q'); prompt storage key mcq_rdpr_q (missing = DEFAULT_Q text: ask for 8 to 12 questions from the selected paragraph that test understanding (why, how, what if, application) from easy to hard, no answers first, then the answers and a short explanation after a divider; simple English; stay inside the paragraph); a plain tap on Copy still copies (no accidental pill: reuse the WS.skip idea). Check that Copy tap, Web search tap and Highlight colour pill are unchanged.
+[x] 460.4 DONE: the two saved prompts are in Back up everything (file and GitHub) as settings.rdprw (key mcq_rdpr_w) and settings.rdprq (key mcq_rdpr_q); written in bakExtra, read back in rsAllApply; only a saved own text goes in (the default questions text is not stored); on restore a prompt already saved on the device is kept.
+[x] 460.5 DONE (user asked): Laptop quiz layout, window 1100px or more. Choices Wide (default now) / One column / Side by side / Old / My own, left side width 40 to 80, move parts by drag or arrows: all at the top of the Quiz look panel, which is a right side panel in Laptop mode, opened by the new #qlayOpen button on the quiz screen (or Index > Quiz look as before). Key mcq_qlay (not in the backup, like Quiz look; Reset quiz look clears it). CSS end of uiCss (block v460.5), script after v283. A new element added to #quiz joins the block before it unless blockOf() names it.
+[x] 460.6 DONE (user asked, "Next" after 460.5): drag the parts directly on the quiz screen (Laptop). Quiz look > button #qmvGo 'Drag parts on the quiz' (disabled with the note #qmvNote when no quiz is on screen) closes the panel and turns on move mode (html[data-qmove], class qmv-p on every part, dashed outlines, bar #qmvBar with Done). Drag a part: blue line #qmvLine shows where it lands, tip #qmvTip shows its name, box #qmvZone 'Drop a part here' shows over an EMPTY side (one column layout) and is display:none otherwise (it first showed at the top left over Home: base CSS is display:none, only .on shows it, and its place is set before it is shown). A drop uses own() (same as the arrows, key mcq_qlay), a drop where it was changes nothing. Leave move mode: Done, Esc, or the phone/browser Back button (hbCloseTop calls window.mcqQMove.off() after the windows and before Memebook, so Back stays on the quiz). While it is on, quiz keys (A-E, 1-5, Enter, arrows) do nothing and the parts cannot be clicked. Code: end of the v460.5 script (own try/catch, log v460.6), CSS end of uiCss (block v460.6).
+[x] v460 PROJECT COMPLETE (460.1, 460.2a, 460.2b, 460.3, 460.4, 460.5, 460.6 ticked); after it the NEXT BOX below is the running plan again (files go back to index_v458_<id>.html). NOW: the USER tests on the real phone; each report = one tiny build, a reported bug goes FIRST.
+FACTS: reader script functions (search by name): selPopMk (bar + its click code), pkWire/pkOpen (colour pill), wsLogo, wsOpen, wsGo, wsWire (Web search pill, WS = {tm, skip, el}), selCopy(t,btn), selText(), selPopPlace. CSS of the bar = style ids rdSelCss, rdWsCss, rdHdCss (not uiCss). The bar is absolute inside #rdScroll with transform translate(-50%,-100%) (class dn = below). TEST TIP: READER TIP in the NEXT BOX below (make a PDF with reportlab, window.mcqBkMemSet then window.mcqReader.open). Select text with real pointer events.
+##### END OF THE v460 BOX #####
 <!-- ##### NEXT BOX (READ ONLY THIS BOX FIRST. It wins over every older NEXT / STATUS line below.) #####
 USER RULES: free plan (6 hour wait if the limit is hit). On "Next": do ONLY the first [ ] build below, split it smaller if it is big, keep replies short, never read the whole file (3.8 MB), never break anything, never touch the PROTECTED draw tool, never rename ids or storage keys, new CSS at the end of style id uiCss. Then tick it, update this box (keep ALL future builds listed here) and send the file index_v458_<build>.html.
-DONE LAST: 40b9g4i2c: Google Drive audit part 3 (Sync now #gdSync and Get removed books back #gdBack) with the FAKE Google, Laptop mode at 1280x800 and 1024x700, normal mode at 1280x800 for the main cases. 217 checks passed, 0 real fails, 0 page errors (2 first-run fails were my own wrong test numbers, fixed in the test). NO CODE CHANGED, only this box. Checked: cloud only books are downloaded ('Done. Downloaded 2, uploaded 0. (time)', both stored in IndexedDB at the right size, sync record m = u = cloud time), a device only book is uploaded with POST while a cloud only one comes down ('Downloaded 1, uploaded 1'), nothing to do ('Everything is in sync.', 0 calls), a book removed on this device stays in the cloud on Sync now ('1 removed from this device stay in the cloud.', no download) and comes back with Get removed books back, a newer cloud copy replaces the device copy, both sides changed with the cloud newer is left alone ('1 changed on two devices and were left alone.'), device change newer than the cloud goes up as PATCH, download errors: 403 ('failed 2. Google refused (403)...', the next book is still tried), 404, 401 once (token cleared, Google sign-in again, retried, 'Done. Downloaded 1'), 500 for ever (6 tries, about 25 s, 'The connection kept failing.'), store failure ('This device could not store the book (not enough space?).'), too little space ('Not enough space on this device for A.pdf.', no download started), Stop in the middle ('Stopped. Downloaded 0, uploaded 0. Press Sync now to continue.'), download progress text ('Downloading 1 of 1: B.pdf - 5x% (0.x MB of 1.1 MB)'), bar and Stop hidden after every run, messages inside the pane at 1024. FOR THE USER TO DECIDE (NOT changed, words only): (1) when a DOWNLOAD fails 6 times the text says 'Press Upload books now to continue.' (the same text as the upload; Sync now would be the right button); (2) a 404 on a book file during a download says 'Google cannot find the folder (404). Press Check cloud again.' (it is the book, not the folder); (3) the message 'size' (wrong size download) cannot really happen, the parts always add up, so it is untested. TEST TIPS: seed books FIRST then mcq_bsync; mock download = GET with alt=media in the address and a Range header, answer 206 with a body of exactly end-start+1 bytes; the fake sign-in script on accounts.google.com is needed for the 401 retry; to fail the book store wrap IDBObjectStore.prototype.put in addInitScript and throw when a window flag is set (set it AFTER seeding); for 'not enough space' override navigator.storage.estimate to a tiny quota; the download progress needs a fake x.onprogress call (patch XMLHttpRequest.prototype.send for responseType blob). NEXT is 40b9g4i2d.
-DONE BEFORE (40b9g4i2b2, still valid):  Google Drive audit part 2b (the rest of Upload books now) with the FAKE Google, Laptop mode at 1280x800 and 1024x700 plus normal mode at 1280x800 for the main cases. 122 checks, 0 real fails, 0 page errors (the one fail seen was a late fake progress event of my own test, it passed on 2 reruns). NO CODE CHANGED, only this box. Checked: message 'nobook' ('Uploaded 1 of 2. A book could not be read from this device.', made by deleting the 2nd book from IndexedDB when the 1st start call arrives), offline in the middle (chunk answers 500, status check answers 308: after 6 tries 'The connection kept failing. Press Upload books now to continue.', 11 PUT calls, about 25 s), progress text and bar (20 MB book in 3 chunks: 'Uploading 1 of 1: big20.pdf - 20% (4.0 MB of 19 MB)' up to 100%, bar width moves, small book shows '15 KB of 29 KB' then '29 KB of 29 KB', so the mb() KB fix works on screen; bar and Stop hidden again after), a book changed on the device (sync m newer than u, cloud older: PATCH to files/r1, 'Done. Uploaded 1 book(s).'), the cloud copy newer than the device change (no upload, 'Done. Nothing to upload. 1 book(s) differ from the cloud copy and are left alone for now.'), a book already synced (m = u = cloud m: 'Done. Nothing to upload. Everything on this device is already in the cloud.', 0 calls). The 'already in the cloud' mystery from 40b9g4i2b1 is explained, NOT a bug in the compare: right after books are put into IndexedDB, mcq_bsync gets {m: now} for each book with no u, so the app treats them as changed on the device; a book with the same name and size in the cloud but no sync record is then sent again as a PATCH (safe, only wasteful; for a real user a book from Sync now gets its u saved). TEST TIPS: seed the books FIRST, then write mcq_bsync (seeding the books overwrites m); the browser does not fire upload progress for answers made by Playwright, so a test patches XMLHttpRequest.prototype.send to call x.upload.onprogress itself (a late fake event after Done can leave a busy line, test only); the app's Upload start uses PATCH when the cloud already has the file, POST for a new one. In normal mode Settings = #setBtn, then open the details.sgrp whose summary says 'Backup and storage'. NEXT is 40b9g4i2c.
+DONE LAST: 40b9g4i2d2: Google Drive audit part 5 = the LAST LOOK at the whole box #gdBox (Client ID, #gdConnect #gdCheck #gdSync #gdBack #gdUp #gdStop, #gdAuto, #gdBig, #gdBar, #gdMsg) with the FAKE Google, at 1280x800 and 1024x700, normal mode AND Laptop mode (4 states). 952 checks passed, 0 fails, 0 page errors, 2 full runs after the fix (before the fix 4 fails, one per state, all the same bug below). ONE TINY CSS FIX (end of uiCss, block 'v458.d2', ONLY #gdMsg{overflow-wrap:anywhere;word-break:break-word}): a book name with no spaces (about 55 letters and more, for example Robbins_and_Cotran_Pathologic_Basis_of_Disease_10th_Edition.pdf) made the green/grey progress line 'Downloading 2 of 2: <name> - 16%...' run out to the right and be cut at the pane edge; now the name breaks inside the line (looked at in a picture, Laptop 1024x700 and normal 1280x800). No code, no markup, no ids changed. Checked in each of the 4 states: idle, after Check cloud, while Sync now is running (Stop and the bar shown, text 'Downloading 1 of 2: Anatomy.pdf - 25% (0.5 MB of 2.0 MB)'), the long name line, after the run ('Done. Downloaded 2, uploaded 0.', Stop and bar hidden again), and after a reload. In every state each control exists, is shown, and sits inside the box, inside the pane and inside the window; the page is not wider than the window; the pane has no sideways scroll; the messages are not cut. Sizes: Client ID field and both drop downs 52 to 57 px high, buttons 46 px, text 15 to 17 px (selects and field 17 px, so no phone zoom); in normal mode the box is 474 px wide at both window sizes, in Laptop mode 684 px (1280) and 636 px (1024). #gdAuto and #gdBig take a choice with a click and #gdAuto also with the keyboard (arrow key), the choice is written to mcq_gd at once, and Wi-Fi + 50 MB are shown again after a reload in all 4 states (Laptop mode too). TEST HARNESS LESSON (also explains the 'one time test flake' written in 40b9g4i2d1): do NOT seed localStorage with addInitScript in a test that reloads. With that init script the browser lost ALL localStorage on reload in 6 of 6 runs (even an unrelated key) and the app looked like it forgot its settings; the app alone kept it in 16 of 16 runs, a blank page too. The app is fine: seed with page.evaluate(localStorage.setItem...) after the first load and then reload. TEST TIPS: Laptop mode = localStorage mcq_laptop '1' (set it, then reload); Laptop path = [data-ln="set"] then #lapSetNav button[data-i="9"], then open #gdBox > summary; a fake Google answer sends no progress events, so patch XMLHttpRequest.prototype.send (blob) to call x.onprogress({loaded:524288,total:1048576,lengthComputable:true}) after 700 ms to see the bar and the 'Downloading' text; keep #gdAuto Off while testing Sync now, or switching to Wi-Fi/On starts a background run at the next 4 s timer; Without any progress event the text stays 'Checking Google Drive...' during a download start (test only, a real network sends progress quickly). THE GOOGLE DRIVE AUDIT IS FINISHED (parts 1, 2a, 2b, 3, 4, 5). STILL OPEN FOR THE USER TO DECIDE (words only, nothing changed): from 40b9g4i2c (1) a failed DOWNLOAD says 'Press Upload books now to continue.' but Sync now is the right button, (2) a 404 on a book during a download says 'Google cannot find the folder (404). Press Check cloud again.' (it is the book); from 40b9g4i2d1 (1) 'Done. Everything is in sync. 1 big book(s) wait for Sync now.' sounds odd, (2) 'Only on Wi-Fi' needs navigator.connection (Safari on iPhone and Firefox have none, so it acts like On), so test it on the real phone. NEXT: only the real phone test by the USER remains; each report = one tiny build, a reported bug goes FIRST.
+DONE BEFORE (40b9g4i2d1, still valid): Google Drive audit part 4 (AUTOMATIC sync: #gdAuto On / Only on Wi-Fi / Off and #gdBig) with the FAKE Google, normal mode at 1280x800 (Laptop mode and 1024x700 are in 40b9g4i2d2). 53 checks passed, 0 real fails, 0 page errors (first run had 2 fails: one was my own test counting the first page load, the other, 'Off + 300 MB shown after the 2nd reload', did NOT come back in 4 more full runs and I could not see its values, so treat it as a one time test flake). NO CODE CHANGED, only this box. Checked: Off = no Google call at all (timer, visibility, interval); On with a valid sign-in and a cloud only book = list once, one download, book in IndexedDB at the right size, 'Done. Downloaded 1, uploaded 0.', no Google window and no sign-in script; sign-in older than 1 hour = nothing runs, no Google call, no window (the 'signin' rule works); no Client ID, no folder, or never pressed Sync now by hand (mcq_gd.on missing) = nothing runs; Only on Wi-Fi: connection type cellular = no run, saveData = no run, wifi and ethernet = run, no navigator.connection = runs; On ignores the connection; #gdBig 50 MB with a 60 MB cloud book = the small book comes down, the big one waits ('1 big book(s) wait for Sync now.'), and a cloud with only the big book downloads nothing; a 401 in the background = one list call only, token cleared, 'The Google sign-in ended...' text, no Google window, no retry loop; choices saved with the real controls (Settings > Backup and storage > open #gdBox) are written to mcq_gd as a and b without losing c f on t e, and are shown again after 2 reloads (Wi-Fi + 100 MB, then Off + 300 MB); with Off no call 6 s after a reload; timers with a fake clock: first run at 4 s, visibilitychange before 2 min = no run, after 2 min = run, the 60 s interval only runs after 10 min, nothing in between, a book put into IndexedDB starts a run 20 s later (not before), Off stops all triggers, offline = no run. FOR THE USER TO DECIDE (NOT changed, words only): (1) with a full cloud of big books only, the green text says 'Done. Everything is in sync. 1 big book(s) wait for Sync now.' which sounds odd (in sync, but not); (2) 'Only on Wi-Fi' needs navigator.connection.type: where the browser has no such thing (as far as I know Safari on iPhone and Firefox) it acts like On, and a browser that says 'unknown' is treated as not Wi-Fi; a web page cannot fix this, so the real phone is the only true test; (3) opening the #gdBox box only loads the Google sign-in script (no window opens), that is fine; (4) the #gdBig limit is read from the code to be for automatic runs only (Sync now ignores it), not run on screen. TEST TIPS: seed mcq_gd with addInitScript but only once (guard with a localStorage flag, or every reload re-seeds); in normal mode open Settings (#setBtn), then details.sgrp 'Backup and storage', then ALSO the details#gdBox inside it, or #gdAuto is not visible; install the fake clock BEFORE goto (page.clock.install), then page.clock.runFor(4500) for the 4 s start, and wait about 1 s of real time for each fake network answer; use a counter before and after (the first page load also makes a run when a is not set). NEXT is 40b9g4i2d2.
+DONE EARLIER (40b9g4i2c, still valid): Google Drive audit part 3 (Sync now #gdSync and Get removed books back #gdBack) with the FAKE Google, Laptop mode at 1280x800 and 1024x700, normal mode at 1280x800 for the main cases. 217 checks passed, 0 real fails, 0 page errors (2 first-run fails were my own wrong test numbers, fixed in the test). NO CODE CHANGED, only this box. Checked: cloud only books are downloaded ('Done. Downloaded 2, uploaded 0. (time)', both stored in IndexedDB at the right size, sync record m = u = cloud time), a device only book is uploaded with POST while a cloud only one comes down ('Downloaded 1, uploaded 1'), nothing to do ('Everything is in sync.', 0 calls), a book removed on this device stays in the cloud on Sync now ('1 removed from this device stay in the cloud.', no download) and comes back with Get removed books back, a newer cloud copy replaces the device copy, both sides changed with the cloud newer is left alone ('1 changed on two devices and were left alone.'), device change newer than the cloud goes up as PATCH, download errors: 403 ('failed 2. Google refused (403)...', the next book is still tried), 404, 401 once (token cleared, Google sign-in again, retried, 'Done. Downloaded 1'), 500 for ever (6 tries, about 25 s, 'The connection kept failing.'), store failure ('This device could not store the book (not enough space?).'), too little space ('Not enough space on this device for A.pdf.', no download started), Stop in the middle ('Stopped. Downloaded 0, uploaded 0. Press Sync now to continue.'), download progress text ('Downloading 1 of 1: B.pdf - 5x% (0.x MB of 1.1 MB)'), bar and Stop hidden after every run, messages inside the pane at 1024. FOR THE USER TO DECIDE (NOT changed, words only): (1) when a DOWNLOAD fails 6 times the text says 'Press Upload books now to continue.' (the same text as the upload; Sync now would be the right button); (2) a 404 on a book file during a download says 'Google cannot find the folder (404). Press Check cloud again.' (it is the book, not the folder); (3) the message 'size' (wrong size download) cannot really happen, the parts always add up, so it is untested. TEST TIPS: seed books FIRST then mcq_bsync; mock download = GET with alt=media in the address and a Range header, answer 206 with a body of exactly end-start+1 bytes; the fake sign-in script on accounts.google.com is needed for the 401 retry; to fail the book store wrap IDBObjectStore.prototype.put in addInitScript and throw when a window flag is set (set it AFTER seeding); for 'not enough space' override navigator.storage.estimate to a tiny quota; the download progress needs a fake x.onprogress call (patch XMLHttpRequest.prototype.send for responseType blob). NEXT is 40b9g4i2d.
+DONE EARLIER (40b9g4i2b2, still valid):  Google Drive audit part 2b (the rest of Upload books now) with the FAKE Google, Laptop mode at 1280x800 and 1024x700 plus normal mode at 1280x800 for the main cases. 122 checks, 0 real fails, 0 page errors (the one fail seen was a late fake progress event of my own test, it passed on 2 reruns). NO CODE CHANGED, only this box. Checked: message 'nobook' ('Uploaded 1 of 2. A book could not be read from this device.', made by deleting the 2nd book from IndexedDB when the 1st start call arrives), offline in the middle (chunk answers 500, status check answers 308: after 6 tries 'The connection kept failing. Press Upload books now to continue.', 11 PUT calls, about 25 s), progress text and bar (20 MB book in 3 chunks: 'Uploading 1 of 1: big20.pdf - 20% (4.0 MB of 19 MB)' up to 100%, bar width moves, small book shows '15 KB of 29 KB' then '29 KB of 29 KB', so the mb() KB fix works on screen; bar and Stop hidden again after), a book changed on the device (sync m newer than u, cloud older: PATCH to files/r1, 'Done. Uploaded 1 book(s).'), the cloud copy newer than the device change (no upload, 'Done. Nothing to upload. 1 book(s) differ from the cloud copy and are left alone for now.'), a book already synced (m = u = cloud m: 'Done. Nothing to upload. Everything on this device is already in the cloud.', 0 calls). The 'already in the cloud' mystery from 40b9g4i2b1 is explained, NOT a bug in the compare: right after books are put into IndexedDB, mcq_bsync gets {m: now} for each book with no u, so the app treats them as changed on the device; a book with the same name and size in the cloud but no sync record is then sent again as a PATCH (safe, only wasteful; for a real user a book from Sync now gets its u saved). TEST TIPS: seed the books FIRST, then write mcq_bsync (seeding the books overwrites m); the browser does not fire upload progress for answers made by Playwright, so a test patches XMLHttpRequest.prototype.send to call x.upload.onprogress itself (a late fake event after Done can leave a busy line, test only); the app's Upload start uses PATCH when the cloud already has the file, POST for a new one. In normal mode Settings = #setBtn, then open the details.sgrp whose summary says 'Backup and storage'. NEXT is 40b9g4i2c.
 DONE EARLIER (40b9g4i2b1, still valid):  Google Drive audit part 2a (Upload books now + Stop) in Laptop mode at 1280x800 and 1024x700 with the FAKE Google (Playwright ctx.route, resumable upload mocked: first POST answers a Location header, then the PUT). 92 checks, 0 fails, 0 page errors. Device books were seeded straight into IndexedDB mcq_books (open version 1 with onupgradeneeded creating store pdfs, put key=file name, value=Blob); do NOT use mcqBkMemSet for this, it only fills memory and local() then sees no books. Checked: normal upload of 2 books ('Done. Uploaded 2 book(s).', bar and Stop hidden again after), start POST 401 ('The Google sign-in ended. Press Connect Google Drive again.'), 403 ('Google refused (403). Turn on Google Drive API...'), 500 ('Google Drive error 500.'), no Location header ('Google gave no upload address...'), PUT 404 (each book restarts once, then 'Google dropped the upload. Press Upload books now again.'), PUT connection aborted (same message after the retries), Stop in the middle ('Stopped. Uploaded 0 of 2. Press Upload books now to continue where it stopped.'), messages stay inside the pane at 1024. ONE tiny fix in code: mb() now shows KB under 100 KB (0 KB, 1 KB, 29 KB, 100 KB, then 0.1 MB, 1.1 MB), same idea as ghSz. OPEN, NOT changed: (1) the 'already in the cloud' case: with the cloud list holding both names with the SAME sizes and no sync record, Upload books now still uploaded both books (2 uploads); not yet known if the app stamps a change time on books it sees, or if it is a real gap; first thing in 40b9g4i2b2: print mcq_bsync BEFORE pressing Upload. (2) After a 403 or 500 on the first book the second book is still tried (2 start calls), which is fine but worth knowing. NOT covered yet (go to 40b9g4i2b2): normal mode (not Laptop), message 'nobook', offline in the middle giving the 'net' text, the progress text and bar while sending (needs a slow PUT with many chunks, a book over 8 MB), a book changed on the device. NEXT is 40b9g4i2b2.
 DONE EARLIER (40b9g4i2a, still valid):  Google Drive audit part 1 (Connect Google Drive + Check cloud) at 1280x800 normal, 1280x800 Laptop and 1024x700 Laptop, with a FAKE Google: accounts.google.com/gsi/client was answered with a fake sign-in script and www.googleapis.com/drive/v3 by Playwright (ctx.route, CORS headers, OPTIONS 204); no real login. NO CODE CHANGED, only this box. 117 checks, 0 fails, 0 page errors. Checked: empty Client ID (Connect and Check cloud both say 'Paste your Client ID first.', nothing saved), sign-in script cannot load ('Could not load Google sign-in...', then works on retry), sign-in answers denied / window closed / pop-up blocked / unknown error (each shows its own message), Connect with no folder yet (folder made once, then 'Done. Cloud has 0 books...', mcq_gd keeps c t f e), busy texts ('Opening Google...', 'Checking Google Drive...') then ok, counts (cloud 2 books 8.0 MB, device books, 'Not in the cloud yet' and 'Not on this device yet'), Check cloud with 401 (token cleared, Connect again works), 403, 500, offline, list 404 (recovers by itself), folder 404 ('Google cannot find the folder (404)...'), a changed Client ID resets the old token and folder, a 200 character Client ID and long messages stay inside the pane at 1024. Small thing seen, NOT changed yet: mb() shows '0.0 MB' for files under about 50 KB (same as the old GitHub one; ghSz fixed that for GitHub). It is planned inside 40b9g4i2b. NEXT is 40b9g4i2b.
 DONE EARLIER (40b9g4i1, still valid): GitHub actions audit at 1280x800 and 1024x700 (Laptop mode), with a FAKE logged in account: api.github.com was answered by Playwright (page.route, with CORS headers) so no real login or token was used; the real login stays a phone test for the user. Checked: empty fields (Back up, Test, Restore, Download, 2-step all say what to fill, the GitHub box opens), Save, Test connection (pass, 401, 403, 404 repo, 500, branch 404, branch 403, no write rights, offline), Back up (new file, replace with sha, 401, 403, 409, 422, offline; 'Last GitHub backup' only moves on success), Download (ok, 404, 401, 403, offline), Restore (confirm, a bad file gives 'This is not a backup file from this app.', a good round trip file restores with no errors and keeps the data), long names and long messages wrap inside the pane at 1024; 0 page errors. ONE tiny fix: a small backup showed '0.0 MB' in the upload and download messages; new function ghSz shows KB under 100 KB. FOR THE USER TO DECIDE (not changed): the red top card in Settings > Backup and storage says 'Never backed up' when only GitHub backups were made, because it counts only the on-device backup (bpCard uses mcq_lastbak; the line under it does say 'GitHub N days ago'). If he wants it, a tiny build: let bpCard use the newest of mcq_lastbak and mcq_ghlast for the head, and also bakUi. NEXT is the Google Drive audit (40b9g4i2).
@@ -25,7 +75,8 @@ FUTURE BUILDS, in order (all 1280x800, normal AND Laptop mode = localStorage mcq
 [x] 40b9g4i2b1 DONE (Upload and Stop, normal upload and error cases in Laptop mode, plus the mb() KB fix, see DONE LAST)
 [x] 40b9g4i2b2 DONE (the rest of Upload books now, see DONE LAST)
 [x] 40b9g4i2c DONE (Sync now and Get removed books back, see DONE LAST)
-[ ] 40b9g4i2d Google Drive: automatic sync (#gdAuto On / Only on Wi-Fi / Off, #gdBig limits), a background sync never opens the Google window (message 'signin'), the choices are remembered after a reload, and a last look at the whole box at 1024x700 and 1280x800 in both modes.
+[x] 40b9g4i2d1 DONE (Google Drive AUTOMATIC sync: #gdAuto, #gdBig, no Google window in the background, choices remembered after reload, timers; see DONE LAST)
+[x] 40b9g4i2d2 DONE (Google Drive last look at 1024x700 and 1280x800, normal AND Laptop mode, one tiny CSS fix for a long book name in #gdMsg; see DONE LAST). THE GOOGLE DRIVE AUDIT IS FINISHED.
 [ ] v457.12 and up: the USER tests on the real phone; each report = one tiny build. A bug the user reports always goes FIRST.
 TEST TIP: node Playwright works (require('playwright')). The app code is inside an IIFE, so qcOpen() etc. are NOT global: drive the real buttons. Seed localStorage mcq_qtsubs = [{id:'s1',name:'Anatomy',ch:[{id:'c1',name:'Brachial plexus'}]}] with addInitScript, then click [data-a="tg"] (open subject), [data-a="cm"] (chapter More), then #qcActs [data-a="fnote"|"cmap"|"msyl"]. A tall .mbox (850 to 1100 px) is normal: the .modal scrolls (overflow-y auto) and the Close button is reachable. Turn animations and transitions off before checking or taking pictures, or windows are caught mid fade-in and hidden controls are skipped. TRACKER TIP (found in 40b9g4e2): the hub tab buttons are hidden, so open the Tracker from Home with [data-tool="tracker"] (normal) or the side bar button [data-ln="tracker"] (Laptop mode); the frame is page.waitForSelector('iframe.hubframe:not(.hidden)') then .contentFrame(). Seed localStorage tracker_v1 = {v:1,myYear:1,years:[{n:1,subjects:[{id:'ts1',name:'Anatomy',chapters:[{id:'tc1',name:'Brachial plexus',hours:6,done:0}]}]},{n:2,subjects:[]},{n:3,subjects:[]},{n:4,subjects:[]},{n:5,subjects:[]}],days:{},tasks:[],timer:null} next to mcq_qtsubs. Delete of a notes part uses the native confirm(): handle it with page.on('dialog'). The notes parts live in IndexedDB mcq_notes (works in headless file://). From inside the frame the Tracker buttons call window.parent.mcqTrk.open(...). READER TIP (found in 40b9g4f): make a 12 page PDF with reportlab, then in the page: await window.mcqBkMemSet('test12.pdf', new Blob([bytes],{type:'application/pdf'})); window.mcqReader.open('test12.pdf',3); wait until #rdBadge shows 'N / 12', then wait 1.5 s more (a click straight away can fail). Details = #rdInfo (top bar), Customise = #bbMore then #rdMCust, close buttons #rdDetClose and #rdCustClose; Details rows are plain divs '#rdDetList .rdrow'. WARNING: the id cmClose exists TWICE (the More window #cmModal and the Chapter map panel #cmBox): always use '#cmBox #cmClose'. The Chapter map and Micro syllabus panels are full screen layers (z-index 5000) that block clicks on the reader until closed. #rcDzIn is a number box: use keyboard.type, not fill, for letters. THEORY TIP (found in 40b9g4g): written question = '1. text', Type=short, Point: lines, Marks=, Topic= (problem-based adds 'Part 1: ... [4]' lines and 'Point: Part 1: ...'); start with #mkMenuBtn, [data-mk=tpaper], #tpGo; Mark window #tpMarkSkip / #tpMarkSave; time up = page.clock.install() then page.clock.fastForward (runFor over 3 hours is too slow). LAPTOP TIP (found in 40b9g4h1): these layers cover the side bar, so close them before clicking it again: Memebook = #mfBack then #dlgOk (it asks 'Do you want to exit Memebook?'); Flashcards = #akBackBtn; Start mock test = #mkCancel; PDF extractor = #pxClose; Settings = Escape. Never press Escape while Memebook is open (it opens the exit question). Side bar buttons: [data-ln] = home, mf, ak, mock, tracker, timer, papers, pdfx, set; hide #lapNavTog, show #lapNavOpen. TRACKER TAB TIP (found in 40b9g4h2): inside the Tracker frame the three tabs are plain buttons, click them with f.click('button:has-text("Chapters")') (Routine, Chapters, Notes); Change year = button:has-text("Change year"). In Laptop mode the highlighted side bar button has aria-current, not only a class. SETTINGS TIP (found in 40b9g4h3): in Laptop mode the left list of Settings is #lapSetNav with buttons button[data-i="0"] to [data-i="9"] (the details.sgrp summaries are hidden, clicking them fails); the Laptop options are [data-lo="side:left|side:right"] and [data-lo="size:names|size:icons"]; Escape closes Settings. The .sgb boxes show a 4 px scrollWidth with nothing sticking out: ignore it. FAKE LOGIN TIP (found in 40b9g4i1): to test an online service without a real login, answer its web address with page.route (return the CORS headers access-control-allow-origin, -headers, -methods and answer OPTIONS with 204 first). GitHub box = Settings (side bar [data-ln="set"]) > #lapSetNav button[data-i="9"] (Backup and storage) > #ghBox > summary; fields #ghUser #ghRepo #ghTok, buttons #ghSave #ghTest #ghUp #ghDown #ghSaveCopy, the 2-step button #ghTwo sits inside a closed details (open its summary first); messages #ghMsg #ghTestMsg #ghDownMsg; the restore confirm uses #dlgOk. FAKE GOOGLE TIP (found in 40b9g4i2a): the Drive box = Settings > Backup and storage > #gdBox > summary. In normal mode the box sits inside the closed group 'Backup and storage': open details.sgrp whose summary says that first (the #gdBox summary is not visible before). In Laptop mode use side bar [data-ln="set"] then #lapSetNav button[data-i="9"]. Fake sign-in: ctx.route('https://accounts.google.com/**') answering a script that sets window.google={accounts:{oauth2:{initTokenClient:function(o){return{requestAccessToken:function(){...o.callback({access_token:'tok1',expires_in:3600}) or o.error_callback({type:'popup_closed'})...}}}}}}; make the answer depend on a window variable so one page can test every sign-in result. Fake Drive: ctx.route('https://www.googleapis.com/**'): OPTIONS = 204 with CORS first; a GET whose address holds 'application/vnd.google-apps.folder' is the folder search ({files:[{id:'F1'}]} or {files:[]}); a POST is the folder make ({id:'F1'}); a GET holding "'F1' in parents" is the book list ({files:[{id,name,size}]}). Fields: #gdCid #gdConnect #gdCheck #gdSync #gdBack #gdAuto #gdBig #gdUp #gdStop #gdBar #gdMsg (classes ok / bad / busy). Storage key mcq_gd = {c client id, f folder id, t token, e expiry, a auto, b big}. Never wait for a text with a pattern like /Google/: the busy text 'Checking Google Drive...' holds that word.
 ##### END OF THE NEXT BOX #####
@@ -2395,6 +2446,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
   <div class="meta">
     <div class="strip" id="stripTop" aria-label="Question numbers"></div>
     <button class="indexbtn" id="indexBtn" type="button" aria-label="Open question index">Index</button>
+    <button class="indexbtn" id="qlayOpen" type="button">Quiz look</button>
     <button id="tm" class="tm" type="button" aria-pressed="false" title="Click to freeze the timer on screen" aria-label="Time on this question. Click to freeze or show the timer.">0s</button>
   </div>
   <div class="cd" id="cd" aria-label="Time left in the exam"></div>
@@ -2441,6 +2493,16 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
   <button type="button" id="flagBtn" aria-pressed="false"><span class="fsz" aria-hidden="true">Help</span><span class="flb">Review later</span></button>
   </div>
   <div class="qlsheet hidden" id="qlBox" role="dialog" aria-label="Quiz look"><div class="qlsh"><b>Quiz look</b><button class="btn ghost sm" id="qlClose" type="button">Done</button></div><div class="qlsb" id="qlBody">
+    <div id="qlayGroup">
+    <h4 class="sh">Screen layout</h4>
+    <div class="lkrow"><button class="qg-chip" type="button" data-lay="wide" aria-pressed="false">Wide</button><button class="qg-chip" type="button" data-lay="one" aria-pressed="false">One column</button><button class="qg-chip" type="button" data-lay="side" aria-pressed="false">Side by side</button><button class="qg-chip" type="button" data-lay="classic" aria-pressed="false">Old</button><button class="qg-chip" type="button" data-lay="own" aria-pressed="false">My own</button></div>
+    <label class="qlayw" for="qlayR"><span>Left side width</span><output id="qlayRv"></output></label>
+    <input type="range" id="qlayR" min="40" max="80" step="1">
+    <p class="hint">Move any part: drag it, or use its arrows. The quiz changes while you do it, and gets wider again when you press Done.</p>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="qmvGo" type="button">Drag parts on the quiz</button></div>
+    <p class="hint hidden" id="qmvNote">Start a quiz to drag its parts on the screen.</p>
+    <div id="qlayBoard"><b>Left side</b><div class="qlaylist" data-col="L"></div><b>Right side</b><div class="qlaylist" data-col="R"></div></div>
+    </div>
     <h4 class="sh">Font</h4>
     <div class="lkrow"><button class="qg-chip" type="button" data-fo="system" aria-pressed="false">System</button><button class="qg-chip" type="button" data-fo="serif" aria-pressed="false">Serif</button><button class="qg-chip" type="button" data-fo="readable" aria-pressed="false">Readable</button><button class="qg-chip" type="button" data-fo="mono" aria-pressed="false">Mono</button><button class="qg-chip" type="button" data-fo="humanist" aria-pressed="false">Soft sans</button><button class="qg-chip" type="button" data-fo="book" aria-pressed="false">Book serif</button><button class="qg-chip" type="button" data-fo="classic" aria-pressed="false">Classic serif</button><button class="qg-chip" type="button" data-fo="round" aria-pressed="false">Rounded</button><button class="qg-chip" type="button" data-fo="clear" aria-pressed="false">Extra clear</button><button class="qg-chip" type="button" data-fo="dyslexic" aria-pressed="false">Dyslexia friendly</button><button class="qg-chip" type="button" id="lkMyFo" aria-pressed="false">My own font</button></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="lkMyPick" type="button">Choose font file</button><button class="btn ghost sm hidden" id="lkMyDel" type="button">Remove my font</button><input type="file" id="lkMyFile" class="hidden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"></div>
@@ -3391,6 +3453,32 @@ Why A: Why A is wrong.</pre>
 #stLine{--c:var(--accent)}#stPic{--c:#7c3aed}#stQt{--c:#d97706}
 @keyframes bpPulse{50%{opacity:.25}}
 </style>
+    <div class="bp-h" role="heading" aria-level="4">Sync between devices</div>
+    <div class="bp-grp" id="syBox">
+      <div class="bp-row"><i class="bp-ri" style="--c:#0d9488"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></i><span><b>Keep my devices in sync</b><small id="syChipTxt" role="status">Checking...</small></span><button class="qg-sw" id="syAuto" type="button" role="switch" aria-checked="false" aria-label="Keep my devices in sync"><i></i></button></div>
+      <div class="bp-row"><i class="bp-ri" style="--c:#2563eb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i><span><b>Sync now</b><small id="syNowTxt">Receives changes from your other devices, then sends this device.</small></span><button class="btn ghost sm" id="syNow" type="button">Sync</button></div>
+    </div>
+    <details class="hintmore"><summary>Details</summary>
+    <div class="bp-grp">
+      <div class="bp-row"><i class="bp-ri" style="--c:#0d9488"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></i><span><b>Check what would sync</b><small>Only looks. Nothing is uploaded or changed.</small></span><button class="btn ghost sm" id="syCheck" type="button">Check</button></div>
+      <div class="bp-row"><i class="bp-ri" style="--c:#d97706"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7"/></svg></i><span><b>Changes on this device</b><small id="syWaitTxt">Tap Count to see what changed.</small></span><button class="btn ghost sm" id="syWait" type="button">Count</button></div>
+    </div>
+    </details>
+    <details class="hintmore"><summary>Earlier versions</summary>
+    <div class="bp-grp">
+      <div class="bp-row"><i class="bp-ri" style="--c:#7c3aed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7"/></svg></i><span><b>Last 5 versions on GitHub</b><small id="syHistTxt">Putting one back restores its old values. Items made since are kept and nothing is deleted.</small></span><button class="btn ghost sm" id="syHist" type="button">Show</button></div>
+    </div>
+    <div class="bp-grp hidden" id="syHistList"></div>
+    </details>
+    <div class="sy-out" id="syOut" role="status" aria-live="polite"></div>
+    <div class="bp-h" role="heading" aria-level="4">Stays on each device</div>
+    <div class="bp-grp" id="syStay">
+      <div class="bp-row"><i class="bp-ri" style="--c:#7c3aed"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></i><span><b>Look and font size</b><small data-stayt="look"></small></span><button class="qg-sw" type="button" role="switch" data-stay="look" aria-checked="true" aria-label="Look and font size stays on this device"><i></i></button></div>
+      <div class="bp-row"><i class="bp-ri" style="--c:#0ea5e9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></i><span><b>Reader display</b><small data-stayt="reader"></small></span><button class="qg-sw" type="button" role="switch" data-stay="reader" aria-checked="true" aria-label="Reader display stays on this device"><i></i></button></div>
+      <div class="bp-row"><i class="bp-ri" style="--c:#d97706"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg></i><span><b>Tips and messages</b><small data-stayt="tips"></small></span><button class="qg-sw" type="button" role="switch" data-stay="tips" aria-checked="true" aria-label="Tips and messages stay on this device"><i></i></button></div>
+    </div>
+    <p class="hint">Always stays on this device: layout, the GitHub and Google Drive connections, PDF files and folder links, reader marks (underline, highlight, bookmarks, drawings) and backup status.</p>
+    <div class="bp-h bp-q" role="heading" aria-level="4">Backups</div>
     <div class="bp-card" id="bpCard">
       <div class="bp-top"><i class="bp-ic"><svg class="s-good" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><svg class="s-warn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><svg class="s-bad" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg></i><div class="bp-tx"><p class="setline bp-head" id="bakLine"></p>
       <p class="hint bp-where" id="bpWhere"></p></div></div>
@@ -6635,6 +6723,7 @@ function bakExtra(all,ob,tr,tm){
   try{ var msx=msMap(); if(Object.keys(msx).length) st.msyl=msx; var mdx=JSON.parse(sget('mcq_msdone')||'{}'); if(mdx&&Object.keys(mdx).length) st.msdone=mdx; }catch(e){}
   var bfn=sget('mcq_bkfolder'); if(bfn) st.bkfolder=bfn;
   try{ var npp=sget('mcq_npprompt'); if(npp&&npp.trim()) st.npprompt=npp; }catch(e){}
+  try{ var rpw=sget('mcq_rdpr_w'), rpq=sget('mcq_rdpr_q'); if(rpw&&rpw.trim()) st.rdprw=rpw; if(rpq&&rpq.trim()) st.rdprq=rpq; }catch(e){} /* v460.4: the saved Web search and Copy prompts */
   var ak=sget('mcq_askai'); if(ak) st.askai=ak;
   try{ var ghx=JSON.parse(sget('mcq_gh')||'null'); if(ghx&&typeof ghx==='object'&&(ghx.u||ghx.r||ghx.t)) st.gh=ghx; }catch(e){}
   try{ var gdx=JSON.parse(sget('mcq_gd')||'null'); if(gdx&&typeof gdx==='object'&&!Array.isArray(gdx)&&Object.keys(gdx).length) st.gd=gdx; }catch(e){} /* v430.4: Google Drive */
@@ -7716,6 +7805,7 @@ function rsAllApply(tr,tm,st){
     if(rsIsObj(st.gd)){ try{ sn+=rsGd(st.gd); }catch(x){} } /* v430.4 */
     if(typeof st.pdfopen==='string' && /^(view|reader|share|save)$/.test(st.pdfopen) && !sget('mcq_pdfopen')){ if(sset('mcq_pdfopen',st.pdfopen)) sn++; }
     if(typeof st.npprompt==='string' && st.npprompt.trim() && st.npprompt.length<=60000 && !sget('mcq_npprompt')){ if(sset('mcq_npprompt',st.npprompt)) sn++; }
+    [['rdprw','mcq_rdpr_w'],['rdprq','mcq_rdpr_q']].forEach(function(p){ var v=st[p[0]]; if(typeof v==='string' && v.trim() && v.length<=4000 && !sget(p[1])){ if(sset(p[1],v)) sn++; } }); /* v460.4 */
     if(typeof st.bkfolder==='string' && st.bkfolder && !sget('mcq_bkfolder')){ if(sset('mcq_bkfolder',st.bkfolder.slice(0,120))) sn++; }
     if(rsIsObj(st.aks)){ try{ if(rsIsObj(st.aks.o)&&!sget('mcq_aks')&&sset('mcq_aks',JSON.stringify(akClean(st.aks.o)))) sn++; var nmv=parseInt(st.aks.nm,10); if(nmv>=0&&nmv<=9999&&sget('mcq_aknewmax')===null&&sset('mcq_aknewmax',String(nmv))) sn++; }catch(x){} }
     if(rsIsObj(st.akprog)){ try{ var apc=akProgGet(), apd=false; Object.keys(st.akprog).forEach(function(k){ var v=parseInt(st.akprog[k],10); if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v>0&&v<100000&&(parseInt(apc[k],10)||0)<v){ apc[k]=v; apd=true; } }); if(apd&&sset('mcq_akprog',JSON.stringify(apc))) sn++; }catch(x){} }
@@ -12428,6 +12518,7 @@ function hbCloseTop(){
   if(vis($('rd'))){
     try{ if(window.mcqBadgeCancel&&window.mcqBadgeCancel()) return true; }catch(e){} /* v348 */
     if(vis($('rdBusy'))) return true;
+    if(vis($('rdPrEd'))){ $('rdPrEdCancel').click(); return true; } /* v460.2b: Back closes the prompt editor first */
     if(vis($('rdMg'))){ $('rdMgClose').click(); return true; } /* v438.1: Back closes Manage first */
     if(vis($('rdSheet'))){ $('rdSheetClose').click(); return true; }
     if(vis($('rdDet'))){ $('rdDetClose').click(); return true; } if(vis($('rdCust'))){ $('rdCustClose').click(); return true; } /* v408 */
@@ -12443,6 +12534,7 @@ function hbCloseTop(){
     if(!window.mcqStep && !vis($('dlgModal')) && !m.classList.contains('hidden')){ m.classList.add('hidden'); } /* v383: a step back inside the same window keeps it open */
     return true;
   }
+  if(window.mcqQMove&&window.mcqQMove.on()){ window.mcqQMove.off(); return true; } /* v460.6: Back leaves the move mode first and stays on the quiz */
   /* v249: Memebook screen. Back closes its small popups first, then Memebook itself (goes to Home, not out of the app). */
   if(vis($('mfFeed'))){
     if(vis($('mfPick'))||vis($('mfMenu'))){ $('mfPick').classList.add('hidden'); $('mfMenu').classList.add('hidden'); return true; }
@@ -13930,7 +14022,7 @@ window.hubSync=function(id){
 <style id="rdPbpCss">.rd.rdh #rdOv{touch-action:pan-x pan-y}</style>
 <style id="rdBadgeEdCss">#rdBadge{pointer-events:auto;cursor:pointer;padding:8px 14px}#rdBadge.ed{padding:5px 12px}#rdBadge input{width:4.4ch;min-width:44px;background:transparent;color:inherit;border:0;border-bottom:2px solid #fff;border-radius:0;outline:none;font:inherit;text-align:center;padding:0;margin:0;-moz-appearance:textfield;appearance:textfield}#rdBadge input::-webkit-outer-spin-button,#rdBadge input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}</style>
 <style id="rdEgCss">.rdeg{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-sizing:border-box;touch-action:none;z-index:4;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.rdeg::after{content:"";position:absolute;inset:-9px}.rdeg svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>
-<style id="rdSel2Css">@media (hover:hover) and (pointer:fine){.rd:not(.cdraw) #rdCont{cursor:text}}</style><style id="rdSelCss">#rdCont{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop{position:absolute;z-index:6;width:max-content;transform:translate(-50%,-100%);background:#2b2f36;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:2px;display:flex;animation:rdFade .16s ease-out}#rdSelPop.dn{transform:translate(-50%,0)}#rdSelPop button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;border-radius:12px;padding:0;display:inline-flex;align-items:center;justify-content:center}#rdSelPop svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#rdSelPop{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop [data-a=hl],#rdSelPop [data-a=ul]{position:relative}#rdSelPop [data-a=hl]::after,#rdSelPop [data-a=ul]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:3px;border-radius:2px;background:var(--mk,transparent);box-shadow:0 0 0 1px rgba(255,255,255,.5)}#rdSelPop .rdpk{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;background:#2b2f36;border-radius:24px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#rdSelPop.dn .rdpk,#rdSelPop .rdpk.bl{bottom:auto;top:calc(100% + 8px)}#rdSelPop .rdpk button{min-width:36px;min-height:36px;border-radius:50%}#rdSelPop .rdpk .no{background:linear-gradient(to top right,transparent 45%,#fff 45%,#fff 55%,transparent 55%)}#rdSelPop .rdpk i{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}#rdSelPop .rdpk .on i{border:3px solid #fff}</style><style id="rdWsCss">/* v457.10a1: logo pill of Web search */#rdSelPop .rdpk.rdws button{min-width:40px;min-height:40px}#rdSelPop .rdpk.rdws i{width:32px;height:32px;border:0;background:#fff;display:flex;align-items:center;justify-content:center}#rdSelPop .rdws svg{width:20px;height:20px;fill:none;stroke:none}#rdSelPop .rdws button:active i{transform:scale(.92)}</style><style id="rdHdCss">/* v457.10a5 (SL3): the two round finger handles of a selection */.rdselh{position:absolute;width:40px;height:44px;margin:0 0 0 -20px;z-index:6;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}.rdselh::after{content:"";position:absolute;left:10px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--accent,#2b6cb0);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}.rdselh:active::after{transform:scale(1.15)}</style>
+<style id="rdSel2Css">@media (hover:hover) and (pointer:fine){.rd:not(.cdraw) #rdCont{cursor:text}}</style><style id="rdSelCss">#rdCont{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop{position:absolute;z-index:6;width:max-content;transform:translate(-50%,-100%);background:#2b2f36;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:2px;display:flex;animation:rdFade .16s ease-out}#rdSelPop.dn{transform:translate(-50%,0)}#rdSelPop button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;border-radius:12px;padding:0;display:inline-flex;align-items:center;justify-content:center}#rdSelPop svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#rdSelPop{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#rdSelPop [data-a=hl],#rdSelPop [data-a=ul]{position:relative}#rdSelPop [data-a=hl]::after,#rdSelPop [data-a=ul]::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:3px;border-radius:2px;background:var(--mk,transparent);box-shadow:0 0 0 1px rgba(255,255,255,.5)}#rdSelPop .rdpk{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;background:#2b2f36;border-radius:24px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#rdSelPop.dn .rdpk,#rdSelPop .rdpk.bl{bottom:auto;top:calc(100% + 8px)}#rdSelPop .rdpk button{min-width:36px;min-height:36px;border-radius:50%}#rdSelPop .rdpk .no{background:linear-gradient(to top right,transparent 45%,#fff 45%,#fff 55%,transparent 55%)}#rdSelPop .rdpk i{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}#rdSelPop .rdpk .on i{border:3px solid #fff}</style><style id="rdWsCss">/* v457.10a1: logo pill of Web search */#rdSelPop .rdpk.rdws button{min-width:40px;min-height:40px}#rdSelPop .rdpk.rdws i{width:32px;height:32px;border:0;background:#fff;display:flex;align-items:center;justify-content:center}#rdSelPop .rdws svg{width:20px;height:20px;fill:none;stroke:none}#rdSelPop .rdws button:active i{transform:scale(.92)}#rdSelPop .rdws .pon{position:relative}#rdSelPop .rdws .pon::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--accent,#2b6cb0);border:2px solid #2b2f36}</style><style id="rdPrCss">/* v460.2b: the prompt editor sheet */#rd #rdPrEd{z-index:40;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 64px) 14px 14px;box-sizing:border-box;animation:rdScrimIn .18s ease-out}#rdPrEd .rdsbox{border-radius:22px;padding:16px;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-height:100%;overflow-y:auto}#rdPrEd .rdsbox>*{flex:none}#rdPrEd .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}#rdPrEd .rdstitle{font-size:19px;font-weight:700;margin:0}#rdPrEd .rdpredh{margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}#rdPrEdTa{display:block;width:100%;box-sizing:border-box;min-height:180px;max-height:50vh;padding:12px;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;resize:vertical;-webkit-user-select:text;user-select:text}#rdPrEdTa:focus{outline:0;border-color:var(--accent)}#rdPrEd .rdpredm{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 2px 0}#rdPrEd .rdpredm span{font-size:12px;color:var(--ink-2)}#rdPrEd .rdpredt{min-height:40px;margin-left:-6px;padding:0 6px;border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}#rdPrEd .rdpredb{display:flex;gap:10px}#rdPrEd .rdpredb button{flex:1;min-height:46px;border:0;border-radius:23px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}#rdPrEd .rdpredg{background:rgba(127,127,127,.2);color:var(--ink)}#rdPrEd .rdpredp{background:var(--accent);color:#fff}#rdPrEd button:active{opacity:.8}@media (max-height:520px){#rd #rdPrEd{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}#rdPrEdTa{min-height:90px}}</style><style id="rdHdCss">/* v457.10a5 (SL3): the two round finger handles of a selection */.rdselh{position:absolute;width:40px;height:44px;margin:0 0 0 -20px;z-index:6;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}.rdselh::after{content:"";position:absolute;left:10px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--accent,#2b6cb0);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}.rdselh:active::after{transform:scale(1.15)}</style>
 <style id="rdDrawCss">.rd.cdraw .rdcp>canvas{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}.rd.cdraw.cpara .rdcp>canvas{touch-action:pan-x pan-y}.rd.cdraw.cpara.csel .rdcp>canvas{touch-action:none}</style>
 <style id="rdCustCss">#rdCust .rdseg{display:flex;gap:10px}#rdCust .rdseg button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#rdCust .rdseg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}#rd #rdCust{bottom:var(--rdbb,0px)}#rdCust .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}#rdCust .rdsbox>*{flex:none}#rdCust .rdsbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#rdCust:not(.hidden){animation:rdScrimIn .18s ease-out}#rdCust .rdsbox{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px));gap:4px;border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;box-shadow:0 -6px 24px rgba(0,0,0,.35)}#rdCust:not(.hidden) .rdsbox{animation:rdSheetUp .22s ease-out}#rdCust h4{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 8px}#rdCust .rdseg{gap:0;padding:3px;border-radius:12px;background:rgba(127,127,127,.2)}#rdCust .rdseg button{border:0;border-radius:10px;min-height:42px;background:none;color:var(--ink-2);font-size:15px;font-weight:500}#rdCust .rdseg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}#rdCust .rdwk{min-height:54px;font-size:15px;border-top:1px solid var(--line-soft)}#rdCust .rdwk input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:14px;background:rgba(127,127,127,.4);transition:background .15s;cursor:pointer}#rdCust .rdwk input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}#rdCust .rdwk input:checked{background:var(--accent)}#rdCust .rdwk input:checked::after{transform:translateX(18px)}#rdCustClose{min-height:48px;border-radius:24px;margin-top:10px;font-size:15px}#rdCust .rdsbox{padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;gap:0}#rdCust .rdsbox{padding-bottom:14px}#rdCust .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}#rdCust .rdstitle{font-size:21px;font-weight:700;margin:0}#rdCustClose{min-height:36px;margin:0;border-radius:50%;font-size:inherit}#rdCust h4{margin:18px 6px 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}#rdCust .rdgrp .rdseg{margin:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.22)}#rdCust .rdseg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15px}#rdCust .rdseg svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdCust .rdgrp .rdwk{padding:8px 16px;min-height:62px;font-size:16px;border-top:1px solid var(--line-soft);margin:0}#rdCust .rdgrp>.rdwk:first-child{border-top:0}#rdCust .rdgrp .rdseg+.rdwk{border-top:1px solid var(--line-soft)}#rdCust .rdwk span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}#rdCust .rdwk small{font-size:13px;line-height:1.3;font-weight:400;color:var(--ink-2)}#rdCust #rdBgs{padding:16px 10px 14px}#rdCust #rdBgs button{gap:8px;font-size:13px}#rdCust #rdBgs button i{position:relative;width:56px;height:56px}#rdCust #rdBgs button[aria-pressed="true"] i::after{content:"";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}.rd.nobadge #rdBadgeW{display:none}#rdDim{position:absolute;z-index:4;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}#rd .rdcp{margin-bottom:var(--rcgap,8px)}#rd #rdCont.h .rdcp{margin:0 var(--rcgap,8px) 0 0}#rdCust #rcReset{width:100%;min-height:46px;margin:16px 0 4px}</style><style id="rdMenuCss">@keyframes rdMenuIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}#rdMenu{top:auto;left:auto;right:10px;bottom:84px;width:min(290px,calc(100vw - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:6px 0;gap:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);transform-origin:100% 100%;animation:rdMenuIn .14s ease-out}#rdMenu .rdb{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:50px;padding:6px 18px;border:0;border-radius:0;background:none;font-size:15px;font-weight:500;line-height:1.25;text-align:left;white-space:normal;color:var(--ink)}#rdMenu .rdb:active{background:rgba(127,127,127,.2)}#rdMenu .rdb.dng{color:#e5534b}#rdMenu .rdb.hidden{display:none}#rdMenu .rdb::before{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.85;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#rdMMerge{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M9 15l2 2 4-4'/%3E%3C/svg%3E")}#rdMExport{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11 M7 11l5 5 5-5 M5 20h14'/%3E%3C/svg%3E")}#rdMSave{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v5h7V3 M8 21v-7h8v7'/%3E%3C/svg%3E")}#rdMClear{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6'/%3E%3C/svg%3E")}#rdMRestore{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E")}#rdMSave:not(.hidden)~#rdMClear,#rdMSave:not(.hidden)~#rdMRestore,#rdMMerge:not(.hidden)~#rdMClear,#rdMMerge:not(.hidden)~#rdMRestore,#rdMSave:not(.hidden)~#rdMMerge{border-top:1px solid var(--line)!important}#rdMClear:not(.hidden)+#rdMRestore{border-top:0!important}#rdMenu p{margin:4px 0 0;padding:10px 18px 6px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink-2)}</style>
 <style id="rdSheetFixCss">html:has(#rd:not(.hidden)),html:has(#rd:not(.hidden)) body{overscroll-behavior-y:none}#rd,#rdScroll{overscroll-behavior:contain}.rdsheet{touch-action:none;overscroll-behavior:contain}.rdsbox{touch-action:pan-y;overscroll-behavior:contain}#rd #rdSheet,#rd #rdDet{bottom:var(--rdbb,0px)}#rdSheet .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}.rdgrab{height:36px}.rdgrab::before{top:14px}</style><style id="rdSheetFix356">#rdSheet .rdsbox>*,#rdDet .rdsbox>*{flex:none}#rdSheet .rdsbox,#rdDet .rdsbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><style id="rdSheetCss">@keyframes rdSheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes rdScrimIn{from{opacity:0}to{opacity:1}}#rdSheet:not(.hidden),#rdDet:not(.hidden){animation:rdScrimIn .18s ease-out}#rdSheet .rdsbox,#rdDet .rdsbox{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px));gap:4px;border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;box-shadow:0 -6px 24px rgba(0,0,0,.35)}#rdSheet:not(.hidden) .rdsbox,#rdDet:not(.hidden) .rdsbox{animation:rdSheetUp .22s ease-out}.rdgrab{display:block;flex:none;width:100%;height:30px;position:relative;touch-action:none}.rdgrab::before{content:"";position:absolute;left:50%;top:11px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(127,127,127,.55)}.rdstitle,#rdDet h4{font-size:19px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 6px}#rdSheet h4{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 8px}#rdDirs{gap:0;padding:3px;border-radius:12px;background:rgba(127,127,127,.2)}#rdDirs button{border:0;border-radius:10px;min-height:42px;background:none;color:var(--ink-2);font-size:15px;font-weight:500}#rdDirs button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}#rdBgs{padding:2px 0 6px}#rdSheet .rdwk{min-height:54px;font-size:15px;border-top:1px solid var(--line-soft)}#rdSheet .rdwk input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:14px;background:rgba(127,127,127,.4);transition:background .15s;cursor:pointer}#rdSheet .rdwk input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}#rdSheet .rdwk input:checked{background:var(--accent)}#rdSheet .rdwk input:checked::after{transform:translateX(18px)}#rdSheetClose,#rdDetClose{min-height:48px;border-radius:24px;margin-top:10px;font-size:15px}#rdDetList .rdrow{padding:13px 0;font-size:15px}#rdDetList .rdrow:last-child{border-bottom:0}#rdDetList .rdrow b{font-weight:500;color:var(--ink-2)}#rdDetList .rdrow span{color:var(--ink);font-weight:500}</style><style id="rdSheetV345Css">#rdDet{align-items:flex-end;padding:0}#rdSheet .rdsbox,#rdDet .rdsbox{padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;gap:0}#rdSheet .rdsbox{padding-bottom:14px}#rdSheet .rdhd,#rdDet .rdhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 4px}#rdSheet .rdstitle,#rdDet .rdstitle{font-size:21px;font-weight:700;margin:0}#rdSheetClose,#rdDetClose{min-height:36px;margin:0;border-radius:50%;font-size:inherit}.rdx{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;box-sizing:border-box;padding:0;border:0;border-radius:50%;background:rgba(127,127,127,.2);color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.rdx:active{background:rgba(127,127,127,.38)}.rdx svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}#rdSheet h4{margin:18px 6px 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}.rdgrp{background:rgba(127,127,127,.13);border-radius:16px;overflow:hidden}#rdSheet .rdgrp #rdDirs{margin:12px;padding:3px;border-radius:12px;background:rgba(127,127,127,.22)}#rdSheet #rdDirs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15px}#rdSheet #rdDirs svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdSheet .rdgrp .rdwk{padding:8px 16px;min-height:62px;font-size:16px;border-top:1px solid var(--line-soft);margin:0}#rdSheet .rdgrp>.rdwk:first-child{border-top:0}#rdSheet .rdgrp #rdDirs+.rdwk{border-top:1px solid var(--line-soft)}#rdSheet .rdwk span{display:flex;flex-direction:column;gap:2px;color:var(--ink)}#rdSheet .rdwk small{font-size:13px;line-height:1.3;font-weight:400;color:var(--ink-2)}#rdSheet #rdBgs{padding:16px 10px 14px}#rdSheet #rdBgs button{gap:8px;font-size:13px}#rdSheet #rdBgs button i{position:relative;width:56px;height:56px}#rdSheet #rdBgs button[aria-pressed="true"] i::after{content:"";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}#rdDet #rdDetList{margin:8px 0 4px}#rdDet #rdDetList .rdrow{padding:15px 16px;font-size:15px;border-bottom:1px solid var(--line-soft);gap:16px}#rdDet #rdDetList .rdrow:last-child{border-bottom:0}@media (prefers-reduced-motion:reduce){#rdSheet:not(.hidden),#rdDet:not(.hidden),#rdSheet:not(.hidden) .rdsbox,#rdDet:not(.hidden) .rdsbox{animation:none}}</style>
@@ -16229,6 +16321,7 @@ function selPopMk(){
     else{ try{ window.open('https://www.google.com/search?q='+encodeURIComponent(t.replace(/\s+/g,' ').slice(0,300)),'_blank','noopener'); }catch(x){} }
   });
   pkWire(SP); wsWire(SP); /* v457.10a1 */
+  try{ $('rdScroll').addEventListener('scroll',selPopFollow,{passive:true}); }catch(x){} /* v460.1: the bar follows the visible area */
   return SP;
 }
 /* v410: long-press (0.4 s) on Highlight or Underline opens a small colour picker; a tap on a colour marks the selection with it and keeps it as the default (saved as rd_pk_hl / rd_pk_ul, colours from AP). */
@@ -16260,9 +16353,10 @@ function pkWire(P){
 }
 /* v457.10a1 (SM1): long-press (0.4 s) or right-click on Web search opens a pill of 4 round logos (Google, ChatGPT, Claude, Gemini). A plain tap on Web search still searches Google. Same way as the colour picker above. */
 var WS={tm:0,skip:false,el:null};
-var WS_E=[['google','Google'],['chatgpt','ChatGPT'],['claude','Claude'],['gemini','Gemini']];
+var WS_E=[['prompt','Prompt'],['chatgpt','ChatGPT'],['claude','Claude'],['gemini','Gemini']]; /* v460.2a: Google is not in the pill any more (a plain tap on Web search is Google); the first button edits the prompt */
 function wsLogo(k){
   var b='<svg viewBox="0 0 24 24" aria-hidden="true">';
+  if(k==='prompt') return b+'<g fill="none" stroke="#2b2f36" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.2L16.6 4.2a2.1 2.1 0 0 1 3 3L8.7 18.5z"/><path d="M14.6 6.2l3.2 3.2"/></g></svg>';
   if(k==='google') return b+'<path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>';
   if(k==='chatgpt') return b+'<g fill="none" stroke="#10a37f" stroke-width="1.7" stroke-linejoin="round"><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(60 12 12)"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(120 12 12)"/></g></svg>';
   if(k==='claude'){ var d='', i, a, l; for(i=0;i<12;i++){ a=i*Math.PI/6; l=i%2?7.6:10; d+='M'+(12+3*Math.cos(a)).toFixed(1)+' '+(12+3*Math.sin(a)).toFixed(1)+'L'+(12+l*Math.cos(a)).toFixed(1)+' '+(12+l*Math.sin(a)).toFixed(1); } return b+'<path d="'+d+'" fill="none" stroke="#d97757" stroke-width="2.3" stroke-linecap="round"/></svg>'; }
@@ -16270,30 +16364,72 @@ function wsLogo(k){
 }
 function wsAway(e){ if(!e.target.closest('.rdws')) wsHide(); }
 function wsHide(){ clearTimeout(WS.tm); if(WS.el){ WS.el.remove(); WS.el=null; } document.removeEventListener('pointerdown',wsAway,true); }
-function wsOpen(){
-  wsHide(); pkHide(); var P=selPopMk(), d=document.createElement('div'); d.className='rdpk rdws'; d.setAttribute('role','group'); d.setAttribute('aria-label','Search with');
-  d.innerHTML=WS_E.map(function(x){ return '<button type="button" data-ws="'+x[0]+'" aria-label="Search with '+x[1]+'" title="'+x[1]+'"><i>'+wsLogo(x[0])+'</i></button>'; }).join('');
+function wsOpen(m){
+  m=m==='q'?'q':'w'; wsHide(); pkHide(); var P=selPopMk(), d=document.createElement('div'); WS.m=m; d.className='rdpk rdws'; d.setAttribute('role','group'); d.setAttribute('aria-label',m==='q'?'Generate questions with':'Search with'); /* v460.3: m = 'w' (long press on Web search) or 'q' (long press on Copy) */
+  d.innerHTML=WS_E.map(function(x){ var pr=x[0]==='prompt'; return '<button type="button" data-ws="'+x[0]+'" aria-label="'+(pr?'Edit prompt':(m==='q'?'Generate questions with ':'Search with ')+x[1])+'" title="'+(pr?'Prompt':x[1])+'"'+(pr&&prHas(m)?' class="pon"':'')+'><i>'+wsLogo(x[0])+'</i></button>'; }).join('');
   if(P.getBoundingClientRect().top-$('rdScroll').getBoundingClientRect().top<64) d.className+=' bl';
   P.appendChild(d); WS.el=d; document.addEventListener('pointerdown',wsAway,true);
 }
-function wsGo(k){
-  var t=selText(); if(!t) return; var q=encodeURIComponent(t.replace(/\s+/g,' ').slice(0,300)), u;
-  if(k==='chatgpt') u='https://chatgpt.com/?q='+q;
-  else if(k==='claude'){ u='https://claude.ai/new?q='+q; selCopy(t,selPopMk().querySelector('[data-a="copy"]')); } /* the web link was reported to stop filling the box at times: also copy, so the user can paste */
-  else if(k==='gemini'){ u='https://gemini.google.com/app'; selCopy(t,selPopMk().querySelector('[data-a="copy"]')); } /* Gemini cannot take the text in its link: copy it, the user pastes */
-  else u='https://www.google.com/search?q='+q;
+/* v460.2a: the saved prompts. k = 'w' (Web search pill, key mcq_rdpr_w, empty by default) or 'q' (Copy pill, key mcq_rdpr_q, 460.3). prOpen is the editor: a temporary window.prompt until 460.2b builds the real sheet. */
+function prGet(k){ try{ var v=localStorage.getItem(k==='q'?'mcq_rdpr_q':'mcq_rdpr_w'); return v===null&&k==='q'?prDef('q'):(v||'').slice(0,4000); }catch(e){ return k==='q'?prDef('q'):''; } }
+function prHas(k){ try{ return localStorage.getItem(k==='q'?'mcq_rdpr_q':'mcq_rdpr_w')!==null; }catch(e){ return false; } } /* true = the user saved his own text (the dot on the Prompt button) */
+function prSet(k,v){ try{ v=String(v||'').slice(0,4000); if(v.trim()&&!(k==='q'&&v.trim()===prDef('q').trim())) localStorage.setItem(k==='q'?'mcq_rdpr_q':'mcq_rdpr_w',v); else localStorage.removeItem(k==='q'?'mcq_rdpr_q':'mcq_rdpr_w'); }catch(e){} }
+/* v460.2b: the prompt editor = ONE sheet #rdPrEd built on first use, a child of #rd (class rdsheet like Customise, but a card near the top so the phone keyboard does not cover the box). Save writes the key; Cancel, X, Esc and the phone Back discard; a tap on the dark area closes only when nothing was typed. prDef(k) = the text that Reset puts back ('' for the Web search prompt; 460.3 gives the questions prompt its default). */
+var PRK='w', PRM=null;
+/* v460.3: the default questions prompt (key mcq_rdpr_q missing = this text; saving it unchanged or an empty box removes the key) */
+var PR_Q=['Act as an expert teacher. Read the paragraph below and write questions that help me understand it deeply, not just memorise it.','','1. Write 10 questions in a logical order, from easy to hard, so that each question builds on the one before.','2. Mix the types: why, how, what happens if it changes or fails, compare and contrast, and 2 questions that apply the idea to a real situation.','3. Use only what the paragraph says and what is needed to understand it. Use simple English and keep the correct technical terms.','4. Do not give the answers yet. Write all the questions first. Then add a line with --- and give a short model answer for each question, with the reason behind it.','','Paragraph:'].join('\n');
+function prDef(k){ return k==='q'?PR_Q:''; }
+function prClose(){ if(PRM){ PRM.classList.add('hidden'); try{ if(document.activeElement) document.activeElement.blur(); }catch(e){} } }
+function prOpen(k){
+  PRK=k==='q'?'q':'w';
+  if(!PRM){
+    var d=document.createElement('div'); d.id='rdPrEd'; d.className='rdsheet hidden'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','rdPrEdTitle');
+    d.innerHTML='<div class="rdsbox"><div class="rdhd"><div class="rdstitle" id="rdPrEdTitle"></div><button class="rdx" id="rdPrEdX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="rdpredh" id="rdPrEdHint"></p><textarea id="rdPrEdTa" maxlength="4000" rows="8" autocapitalize="sentences" aria-label="Prompt"></textarea><div class="rdpredm"><button type="button" class="rdpredt" id="rdPrEdReset"></button><span id="rdPrEdCount"></span></div><div class="rdpredb"><button type="button" class="rdpredg" id="rdPrEdCancel">Cancel</button><button type="button" class="rdpredp" id="rdPrEdSave">Save</button></div></div>';
+    var ta=d.querySelector('#rdPrEdTa'), cn=d.querySelector('#rdPrEdCount');
+    function cu(){ cn.textContent=ta.value.length+' / 4000'; }
+    ta.addEventListener('input',cu);
+    ['keydown','keyup','keypress'].forEach(function(n){ ta.addEventListener(n,function(e){ e.stopPropagation(); if(n==='keydown'&&e.key==='Escape'){ e.preventDefault(); prClose(); } }); }); /* typing must never reach the reader's keys (zoom, page) */
+    d.querySelector('#rdPrEdX').addEventListener('click',prClose);
+    d.querySelector('#rdPrEdCancel').addEventListener('click',prClose);
+    d.querySelector('#rdPrEdSave').addEventListener('click',function(){ prSet(PRK,ta.value); prClose(); });
+    d.querySelector('#rdPrEdReset').addEventListener('click',function(){ ta.value=prDef(PRK); cu(); ta.focus(); });
+    d.addEventListener('click',function(e){ if(e.target===d&&ta.value===d._v0) prClose(); });
+    $('rd').appendChild(d); PRM=d;
+  }
+  var ta2=PRM.querySelector('#rdPrEdTa'), v=prGet(PRK);
+  PRM.querySelector('#rdPrEdTitle').textContent=PRK==='q'?'Prompt for questions':'Prompt for web search';
+  PRM.querySelector('#rdPrEdHint').textContent=PRK==='q'?'Sent before the selected paragraph. Edit it to change what the AI should do.':'Sent before the selected text. Leave empty to send only the text.';
+  PRM.querySelector('#rdPrEdReset').textContent=PRK==='q'?'Reset to default':'Clear';
+  ta2.value=v; PRM._v0=v; PRM.querySelector('#rdPrEdCount').textContent=v.length+' / 4000';
+  PRM.classList.remove('hidden');
+  setTimeout(function(){ try{ var e0=v.length>200?0:v.length; ta2.focus(); ta2.setSelectionRange(e0,e0); if(!e0) ta2.scrollTop=0; }catch(e){} },60); /* a long prompt opens at its start, a short one with the caret at its end */
+}
+/* v460.2a: a logo sends prompt + blank line + the selected text (spaces cleaned, 6000 letters at most). The full text is ALWAYS copied too; ChatGPT and Claude get it in the link only when the link stays short (6000 letters encoded), else the site opens empty and the user pastes. Gemini cannot take text in a link: copy + open. */
+function wsGo(k,m){
+  m=m==='q'?'q':'w';
+  if(k==='prompt'){ prOpen(m); return; }
+  /* v461.2c: the clipboard always gets the WHOLE selection (no cut, same text as Copy, spaces cleaned). ChatGPT and Claude get it in the link only when the link is short (2000 letters encoded; their ?q= takes only short text and a long one arrives cut or fails). Longer: the site opens empty and the toast says to paste. */
+  var t=selText(); if(!t) return; t=t.replace(/\s+/g,' ').trim(); if(!t) return;
+  var p=prGet(m).trim(), full=p?p+'\n\n'+t:t, q=encodeURIComponent(full), ok=q.length<=2000, u;
+  if(k==='chatgpt') u='https://chatgpt.com/'+(ok?'?q='+q:'');
+  else if(k==='claude') u='https://claude.ai/new'+(ok?'?q='+q:'');
+  else if(k==='gemini'){ u='https://gemini.google.com/app'; ok=false; }
+  else return;
+  selCopy(full,selPopMk().querySelector('[data-a="copy"]'));
+  if(!ok){ try{ if(typeof qToast==='function') qToast('Copied. Paste it in the chat.'); }catch(x){} }
   try{ window.open(u,'_blank','noopener'); }catch(x){}
 }
 function wsWire(P){
+  var SEL='[data-a="web"],[data-a="copy"]', md=function(b){ return b.getAttribute('data-a')==='copy'?'q':'w'; }; /* v460.3: Copy opens the same pill in mode q */
   P.addEventListener('pointerdown',function(e){
-    WS.skip=false; clearTimeout(WS.tm); var b=e.target.closest('[data-a="web"]'); if(!b||(e.pointerType==='mouse'&&e.button!==0)) return;
-    WS.tm=setTimeout(function(){ if(S&&S.sx){ WS.skip=true; wsOpen(); } },400);
+    WS.skip=false; clearTimeout(WS.tm); var b=e.target.closest(SEL); if(!b||(e.pointerType==='mouse'&&e.button!==0)) return;
+    var m=md(b); WS.tm=setTimeout(function(){ if(S&&S.sx){ WS.skip=true; wsOpen(m); } },400);
   });
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){ P.addEventListener(n,function(){ clearTimeout(WS.tm); }); });
-  P.addEventListener('contextmenu',function(e){ if(!e.target.closest('[data-a="web"]')) return; e.preventDefault(); if(S&&S.sx&&!WS.el) wsOpen(); });
+  P.addEventListener('contextmenu',function(e){ var b=e.target.closest(SEL); if(!b) return; e.preventDefault(); if(S&&S.sx&&(!WS.el||WS.m!==md(b))) wsOpen(md(b)); });
   P.addEventListener('click',function(e){
     var c=e.target.closest('[data-ws]');
-    if(c){ e.stopPropagation(); var k=c.getAttribute('data-ws'); wsHide(); if(S&&S.sx) wsGo(k); return; }
+    if(c){ e.stopPropagation(); var k=c.getAttribute('data-ws'), m=WS.m; wsHide(); if(S&&S.sx) wsGo(k,m); return; }
     if(WS.skip){ WS.skip=false; e.stopPropagation(); }
   },true);
 }
@@ -16308,9 +16444,12 @@ function selUnmark(t){
     act(function(){ var a=pageItems(q.n); rm.forEach(function(r){ var j=a.indexOf(r.it); if(j>=0) a.splice(j,1); }); },function(){ var a=pageItems(q.n); rm.forEach(function(r){ if(a.indexOf(r.it)<0) a.splice(Math.min(r.i,a.length),0,r.it); }); }); }
   selClear();
 }
+/* v460.1: SPV = the bar should be shown (it may be hidden only because the selection is scrolled out of sight); selPopFollow puts it back in place while the page scrolls */
+var SPV=false, SPF=0, SPT=0;
+function selPopFollow(){ if(!SPV) return; function pl(){ if(SPV&&S&&S.sx) selPopPlace(true); } if(!SPF) SPF=requestAnimationFrame(function(){ SPF=0; pl(); }); clearTimeout(SPT); SPT=setTimeout(function(){ pl(); SPT=setTimeout(pl,700); },300); } /* two late tries: a page that was dropped from memory is drawn again a little after the scroll */
 function selPopPlace(show){
   var P=selPopMk(), q=S&&S.sx, r=q&&S.cp&&S.cp[q.n];
-  if(!show||!q||!r||!r.d||!r.k){ P.style.display='none'; pkHide(); wsHide(); selHdPlace(null); return; }
+  if(!show||!q||!r||!r.d||!r.k){ SPV=!!(show&&q); P.style.display='none'; pkHide(); wsHide(); selHdPlace(null); return; }
   var host=$('rdScroll'); if(P.parentNode!==host) host.appendChild(P);
   var css=r.d.offsetWidth/(r.pc.width/r.k), pr=r.d.getBoundingClientRect(), sr=host.getBoundingClientRect(), ox=pr.left-sr.left+host.scrollLeft, oy=pr.top-sr.top+host.scrollTop;
   var a=q.fl[q.i0], z=q.fl[q.i1], xs=selX(a,q.c0), xe=selX(a,q.i0===q.i1?q.c1:a.s.length), y0=(a.by-0.9*a.z)*css-10;
@@ -16318,7 +16457,16 @@ function selPopPlace(show){
   var bar=$('rdTop').getBoundingClientRect().bottom, bb=$('rdBot').getBoundingClientRect(), bot=Math.min(bb.height?bb.top:innerHeight,innerHeight);
   var dn=y0<56||pr.top+y0-52<bar, yb=(z.by+0.3*z.z)*css+(q.fh?48:10), ya=(z.by-0.9*z.z)*css-10, y=dn?yb:y0;
   if(dn&&pr.top+yb+52>bot&&pr.top+ya-52>=bar){ dn=false; y=ya; }
-  P.classList.toggle('dn',dn); P.style.left=(ox+Math.max(132,Math.min(pr.width-132,(xs+xe)/2*css)))+'px'; P.style.top=(oy+y)+'px'; P.style.display='flex'; pkDots(); /* v410 */ selHdPlace(q,r,css); /* v457.10a5 */
+  /* v460.1: keep the bar inside the part of the reading area that is on screen (zoomed in, long selection, selection partly scrolled away); hide it while the whole selection is out of sight */
+  var vt=Math.max(sr.top,bar)+6-sr.top+host.scrollTop, vb=Math.min(sr.bottom,bot)-6-sr.top+host.scrollTop;
+  SPV=true;
+  if(oy+(a.by-0.9*a.z)*css>vb||oy+(z.by+0.3*z.z)*css<vt){ P.style.display='none'; pkHide(); wsHide(); selHdPlace(q,r,css); return; }
+  P.classList.toggle('dn',dn); P.style.display='flex';
+  var bw=P.offsetWidth||264, bh=P.offsetHeight||48, hl=host.scrollLeft+6+bw/2, hr=host.scrollLeft+host.clientWidth-6-bw/2;
+  var cx=ox+Math.max(132,Math.min(pr.width-132,(xs+xe)/2*css)), cy=oy+y;
+  cx=hr<hl?host.scrollLeft+host.clientWidth/2:Math.max(hl,Math.min(hr,cx));
+  if(vb-vt>=bh) cy=dn?Math.max(vt,Math.min(vb-bh,cy)):Math.max(vt+bh,Math.min(vb,cy));
+  P.style.left=cx+'px'; P.style.top=cy+'px'; pkDots(); /* v410 */ selHdPlace(q,r,css); /* v457.10a5 */
 }
 /* v457.10a5 (SL3 finger handles): HD = the two round handles (children of the page div r.d), HG = the handle drag in progress. selHdPlace puts them under the two ends of the selection (only a finger selection has them: S.sx.fh); selPopPlace calls it, so selClear and a zoom change hide them. A drag moves that end by letters (by words in Words mode); the other end stays; the two may cross. */
 var HD=[null,null], HG=null;
@@ -19182,6 +19330,646 @@ $('mfBack').addEventListener('click',function(){ var ask=true; try{ ask=localSto
 }catch(err){ console.error('v283',err); } })();
 </script>
 <script>
+/* v460.5: Laptop quiz layout. Saved on this device only: mcq_qlay = {p:'wide'|'one'|'side'|'classic'|'own', r:left side %, o:{L:[],R:[],r} = own arrangement}. No key = wide.
+   Blocks: top (.meta .cd), q (#chk #qt #qpic #opicWarn), opts (.navw), ans (#fb #ex), next (.nextwrap), more (.morerow). Nothing is moved in the page: a grid places them (2px rows, each block spans its own height). */
+(function(){ try{
+  var KEY='mcq_qlay', de=document.documentElement, qz=document.getElementById('quiz'), grp=document.getElementById('qlayGroup'), rg=document.getElementById('qlayR'), rv=document.getElementById('qlayRv'), board=document.getElementById('qlayBoard');
+  if(!qz||!grp||!rg||!board||!window.ResizeObserver||!window.matchMedia) return;
+  var NAMES={top:'Top bar',q:'Question',opts:'Options',ans:'Answer and explanation',next:'Next buttons',more:'More and Review later'}, KEYS=Object.keys(NAMES);
+  var PRE={wide:{L:['top','q','opts'],R:['next','ans','more'],r:68},
+    one:{L:['top','q','opts','next','ans','more'],R:[],r:68},
+    side:{L:['top','q','ans'],R:['next','opts','more'],r:50},
+    classic:{L:['top','q','opts'],R:['ans','next','more'],r:50}};
+  var mq=window.matchMedia('(min-width:1100px)');
+  function valid(a){ if(!a||!Array.isArray(a.L)||!Array.isArray(a.R)) return false; var all=a.L.concat(a.R); return all.length===KEYS.length&&KEYS.every(function(k){ return all.indexOf(k)>=0; }); }
+  function load(){
+    var o={}; try{ o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ o={}; }
+    var own=valid(o.o)?o.o:null, p=(o.p==='own'&&own)?'own':(PRE.hasOwnProperty(o.p)?o.p:'wide'), r=parseInt(o.r,10);
+    if(!(r>=40&&r<=80)) r=(PRE[p]||PRE.wide).r;
+    return {p:p,r:r,o:own};
+  }
+  function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
+  function cols(s){ return s.p==='own'?s.o:PRE[s.p]; }
+  function blockOf(el){
+    var c=el.classList, id=el.id;
+    if(c.contains('meta')||c.contains('cd')) return 'top';
+    if(id==='chk'||id==='qt'||id==='qpic'||id==='opicWarn') return 'q';
+    if(c.contains('navw')) return 'opts';
+    if(id==='fb'||id==='ex') return 'ans';
+    if(c.contains('nextwrap')) return 'next';
+    if(c.contains('morerow')) return 'more';
+    return null;
+  }
+  function parts(){ return Array.prototype.filter.call(qz.children,function(el){ return el.id!=='cv'&&el.id!=='tools'&&el.id!=='qlBox'; }); } /* these three float over the page */
+  function measure(){
+    if(!de.hasAttribute('data-qlay')||qz.classList.contains('hidden')) return;
+    parts().forEach(function(el){
+      var cs=getComputedStyle(el); if(cs.display==='none') return;
+      var h=el.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom), v='span '+Math.max(1,Math.ceil(h/2));
+      if(el.style.gridRowEnd!==v) el.style.gridRowEnd=v;
+    });
+  }
+  function apply(){
+    var s=load(), c=cols(s), two=c.L.length>0&&c.R.length>0, on=de.classList.contains('lap')&&mq.matches&&s.p!=='classic';
+    if(!on){ de.removeAttribute('data-qlay'); parts().forEach(function(el){ el.style.gridColumn=''; el.style.gridRowEnd=''; el.style.order=''; el.classList.remove('qlay-g'); }); return; }
+    de.setAttribute('data-qlay',two?'2':'1');
+    de.style.setProperty('--qlay-a',s.r+'fr'); de.style.setProperty('--qlay-b',(100-s.r)+'fr');
+    var last='top', all=c.L.concat(c.R);
+    parts().forEach(function(el){
+      var b=blockOf(el)||last, i=c.L.indexOf(b); last=b;
+      el.style.gridColumn=(!two||i>=0)?'1':'2';
+      el.style.order=String(!two?all.indexOf(b):(i>=0?i:c.R.indexOf(b)));
+      var own=two?(i>=0?c.L:c.R):all, prev=own[own.indexOf(b)-1];
+      el.classList.toggle('qlay-g',!!prev&&prev!=='top'&&prev!=='q');
+    });
+    measure();
+  }
+  /* the controls */
+  function btn(txt,label,mv,off){ return '<button type="button" data-mv="'+mv+'" aria-label="'+label+'" title="'+label+'"'+(off?' disabled':'')+'>'+txt+'</button>'; }
+  function ui(){
+    var s=load(), c=cols(s), two=c.L.length>0&&c.R.length>0;
+    Array.prototype.forEach.call(grp.querySelectorAll('[data-lay]'),function(b){ var p=b.getAttribute('data-lay'); b.setAttribute('aria-pressed',p===s.p?'true':'false'); if(p==='own') b.classList.toggle('hidden',!s.o); });
+    rg.value=String(s.r); rg.disabled=!two; rv.textContent=two?s.r+'%':'one column';
+    ['L','R'].forEach(function(col){
+      board.querySelector('[data-col="'+col+'"]').innerHTML=c[col].map(function(k,i){
+        var n=NAMES[k], other=col==='L'?'right':'left';
+        return '<div class="qlayit" data-b="'+k+'"><span>'+n+'</span>'+btn('&#8593;','Move '+n+' up','up',i===0)+btn('&#8595;','Move '+n+' down','dn',i===c[col].length-1)+btn(col==='L'?'&#8594;':'&#8592;','Move '+n+' to the '+other+' side','x',false)+'</div>';
+      }).join('');
+    });
+  }
+  function own(L,R,r){ save({p:'own',r:r,o:{L:L,R:R,r:r}}); apply(); ui(); }
+  grp.addEventListener('click',function(e){
+    var t=e.target.closest('[data-lay]');
+    if(t){ var p=t.getAttribute('data-lay'), s=load(); if(p==='own'&&!s.o) return; save({p:p,r:p==='own'?s.o.r:PRE[p].r,o:s.o}); apply(); ui(); return; }
+    var m=e.target.closest('[data-mv]'); if(!m) return;
+    var k=m.parentNode.getAttribute('data-b'), how=m.getAttribute('data-mv'), st=load(), c=cols(st), L=c.L.slice(), R=c.R.slice();
+    var a=L.indexOf(k)>=0?L:R, i=a.indexOf(k);
+    if(how==='x'){ var to=a===L?R:L; a.splice(i,1); to.splice(Math.min(i,to.length),0,k); }
+    else { var j=how==='up'?i-1:i+1; if(j<0||j>=a.length) return; a.splice(i,1); a.splice(j,0,k); }
+    own(L,R,st.r);
+    var again=board.querySelector('[data-b="'+k+'"] [data-mv="'+how+'"]'); if(again&&!again.disabled) again.focus();
+  });
+  rg.addEventListener('input',function(){
+    var s=load(), r=parseInt(rg.value,10);
+    if(s.p==='classic'){ own(PRE.classic.L.slice(),PRE.classic.R.slice(),r); return; }
+    if(s.p==='own') s.o.r=r; s.r=r; save(s); apply(); rv.textContent=r+'%';
+  });
+  /* drag a part with the mouse or a finger */
+  board.addEventListener('pointerdown',function(e){
+    var it=e.target.closest('.qlayit'); if(!it||e.target.closest('button')||e.button>0) return;
+    e.preventDefault(); e.stopPropagation(); it.classList.add('drag'); var moved=false;
+    function move(ev){
+      var u=document.elementFromPoint(ev.clientX,ev.clientY), list=u&&u.closest('.qlaylist'); if(!list) return;
+      var before=null; Array.prototype.some.call(list.children,function(x){ if(x===it) return false; var b=x.getBoundingClientRect(); if(ev.clientY<b.top+b.height/2){ before=x; return true; } return false; });
+      if(it.parentNode===list&&it.nextElementSibling===before) return;
+      list.insertBefore(it,before); moved=true;
+    }
+    function end(ev){
+      document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end); document.removeEventListener('pointercancel',end); it.classList.remove('drag');
+      if(ev.type==='pointercancel'||!moved){ ui(); return; }
+      function read(col){ return Array.prototype.map.call(board.querySelector('[data-col="'+col+'"]').children,function(x){ return x.getAttribute('data-b'); }); }
+      own(read('L'),read('R'),load().r);
+    }
+    document.addEventListener('pointermove',move); document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  });
+  ['touchstart','touchmove','touchend'].forEach(function(n){ grp.addEventListener(n,function(e){ e.stopPropagation(); },{passive:true}); }); /* a drag here must not swipe the question */
+  var op=document.getElementById('qlOpen'), qo=document.getElementById('qlayOpen'), reset=document.getElementById('qlReset');
+  if(op) op.addEventListener('click',ui);
+  if(qo&&op) qo.addEventListener('click',function(){ op.click(); var sh=document.getElementById('qlBox'); if(sh) sh.scrollTop=0; });
+  if(reset) reset.addEventListener('click',function(){ try{ localStorage.removeItem(KEY); }catch(e){} apply(); ui(); });
+  var ro=new ResizeObserver(measure);
+  function watch(){ parts().forEach(function(el){ ro.observe(el,{box:'border-box'}); }); }
+  new MutationObserver(function(){ watch(); apply(); }).observe(qz,{childList:true});
+  new MutationObserver(apply).observe(qz,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){ apply(); ui(); }).observe(de,{attributes:true,attributeFilter:['class']}); /* Laptop mode switched */
+  if(mq.addEventListener) mq.addEventListener('change',apply); else mq.addListener(apply);
+  watch(); apply(); ui();
+  /* v460.6: drag the parts directly on the quiz screen (Laptop). Move mode = html[data-qmove]. In: #qmvGo (Quiz look). Out: Done, Esc or Back (window.mcqQMove). Nothing new is saved: a drop uses own() like the arrows do. The four helper boxes are made here and stay display:none until used. */
+  try{
+    var MVON=false, drag=null;
+    function mvMk(tag,id,html){ var e=document.createElement(tag); e.id=id; if(html) e.innerHTML=html; document.body.appendChild(e); return e; }
+    var mvBar=mvMk('div','qmvBar','<span>Drag a part to move it</span><button type="button" id="qmvDone">Done</button>'), mvLine=mvMk('div','qmvLine'), mvTip=mvMk('div','qmvTip'), mvZone=mvMk('div','qmvZone','Drop a part here');
+    var mvGo=document.getElementById('qmvGo'), mvNote=document.getElementById('qmvNote'), mvDone=document.getElementById('qmvDone');
+    function mvAvail(){ return de.classList.contains('lap')&&mq.matches&&!qz.classList.contains('hidden'); }
+    function mvBtn(){ var ok=mvAvail(); if(mvGo) mvGo.disabled=!ok; if(mvNote) mvNote.classList.toggle('hidden',ok); }
+    function mvGroups(){ var g={}, last='top'; parts().forEach(function(el){ var b=blockOf(el)||last; last=b; (g[b]=g[b]||[]).push(el); }); return g; }
+    function mvRect(els){
+      var t=1e9,b=-1e9,l=1e9,r=-1e9,any=false;
+      (els||[]).forEach(function(el){ if(getComputedStyle(el).display==='none') return; var q=el.getBoundingClientRect(); if(q.width<1&&q.height<1) return; any=true; if(q.top<t)t=q.top; if(q.bottom>b)b=q.bottom; if(q.left<l)l=q.left; if(q.right>r)r=q.right; });
+      return any?{top:t,bottom:b,left:l,right:r}:null;
+    }
+    function mvUnion(arr,g){ var u=null; arr.forEach(function(b){ var q=mvRect(g[b]); if(!q) return; u=u?{top:Math.min(u.top,q.top),bottom:Math.max(u.bottom,q.bottom),left:Math.min(u.left,q.left),right:Math.max(u.right,q.right)}:q; }); return u; }
+    function mvEdge(c,g){ /* x between the two sides */
+      var cs=getComputedStyle(qz);
+      if(cs.display==='grid'){ var t=cs.gridTemplateColumns.split(' '); if(t.length>=2&&parseFloat(t[0])>0) return qz.getBoundingClientRect().left+(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.borderLeftWidth)||0)+parseFloat(t[0])+(parseFloat(cs.columnGap)||0)/2; }
+      var a=mvUnion(c.L,g), b=mvUnion(c.R,g); if(a&&b) return (a.right+b.left)/2;
+      var q=qz.getBoundingClientRect(); return (q.left+q.right)/2;
+    }
+    function mvMark(){ parts().forEach(function(el){ el.classList.toggle('qmv-p',MVON); }); }
+    function mvHide(){ mvLine.classList.remove('on'); mvTip.classList.remove('on'); mvZone.classList.remove('on','act'); }
+    function mvZoneAt(side,act){ /* the dashed box over the empty side; its place is set BEFORE it is shown */
+      var q=qz.getBoundingClientRect(), w=Math.max(160,q.width*0.32), top=Math.max(q.top,60), bot=Math.min(q.bottom,window.innerHeight-80);
+      if(bot-top<140) bot=top+140;
+      mvZone.style.left=(side==='R'?q.right-w:q.left)+'px'; mvZone.style.top=top+'px'; mvZone.style.width=w+'px'; mvZone.style.height=(bot-top)+'px';
+      mvZone.classList.add('on'); mvZone.classList.toggle('act',!!act);
+      return {l:parseFloat(mvZone.style.left),w:w};
+    }
+    function mvStop(){
+      document.removeEventListener('pointermove',mvMove); document.removeEventListener('pointerup',mvEnd); document.removeEventListener('pointercancel',mvEnd);
+      if(drag) drag.els.forEach(function(el){ el.classList.remove('qmv-d'); });
+      drag=null; mvHide();
+    }
+    function mvSet(v){
+      v=!!v&&mvAvail(); if(v===MVON) return;
+      if(!v) mvStop();
+      MVON=v;
+      if(v){ de.setAttribute('data-qmove','1'); var sh=document.getElementById('qlBox'), cl=document.getElementById('qlClose'); if(sh&&cl&&!sh.classList.contains('hidden')) cl.click(); }
+      else de.removeAttribute('data-qmove');
+      mvMark();
+      if(v&&mvDone){ try{ mvDone.focus({preventScroll:true}); }catch(e){} }
+    }
+    function mvMove(ev){
+      if(!drag) return;
+      if(!drag.go){ if(Math.abs(ev.clientX-drag.x)<4&&Math.abs(ev.clientY-drag.y)<4) return; drag.go=true; drag.els.forEach(function(el){ el.classList.add('qmv-d'); }); mvTip.textContent=NAMES[drag.k]; }
+      var st=load(), c=cols(st), g=mvGroups(), k=drag.k, x=ev.clientX, y=ev.clientY, i, q, side, inZone=false, shown=false;
+      var empty=c.L.length===0?'L':(c.R.length===0?'R':null);
+      if(empty){ var z=mvZoneAt(empty,false); inZone=x>=z.l&&x<=z.l+z.w; side=inZone?empty:(empty==='R'?'L':'R'); mvZone.classList.toggle('act',inZone); shown=true; }
+      else { side=x<mvEdge(c,g)?'L':'R'; mvZone.classList.remove('on','act'); }
+      var arr=(side==='L'?c.L:c.R).filter(function(b){ return b!==k; }), at=inZone?0:arr.length;
+      if(!inZone) for(i=0;i<arr.length;i++){ q=mvRect(g[arr[i]]); if(q&&y<(q.top+q.bottom)/2){ at=i; break; } }
+      var ln=null, nb=null, pv=null, u=inZone?null:mvUnion(arr,g);
+      if(!inZone){
+        for(i=at;i<arr.length&&!nb;i++) nb=mvRect(g[arr[i]]);
+        if(nb) ln={y:nb.top-4};
+        else { for(i=at-1;i>=0&&!pv;i--) pv=mvRect(g[arr[i]]); if(pv) ln={y:pv.bottom+2}; }
+      }
+      if(ln&&u){ mvLine.style.left=u.left+'px'; mvLine.style.width=(u.right-u.left)+'px'; mvLine.style.top=ln.y+'px'; mvLine.classList.add('on'); }
+      else { mvLine.classList.remove('on'); if(!inZone&&!shown){ mvZoneAt(side,true); } } /* nothing visible on that side yet: the box shows where it will land */
+      mvTip.style.left=(x+16)+'px'; mvTip.style.top=(y+16)+'px'; mvTip.classList.add('on');
+      drag.side=side; drag.at=at;
+    }
+    function mvEnd(ev){
+      var d=drag; if(!d) return;
+      var go=d.go&&ev.type!=='pointercancel'&&d.side, side=d.side, at=d.at, k=d.k;
+      mvStop();
+      if(!go) return;
+      var st=load(), c=cols(st), L=c.L.filter(function(b){ return b!==k; }), R=c.R.filter(function(b){ return b!==k; }), tgt=side==='L'?L:R;
+      tgt.splice(Math.min(at,tgt.length),0,k);
+      if(JSON.stringify([L,R])===JSON.stringify([c.L,c.R])) return; /* dropped where it was: keep the look as it is */
+      own(L,R,st.r);
+    }
+    qz.addEventListener('pointerdown',function(e){
+      if(!MVON||drag||e.button>0) return;
+      var el=e.target; while(el&&el.parentNode!==qz) el=el.parentNode;
+      if(!el||parts().indexOf(el)<0) return;
+      var g=mvGroups(), k=null; Object.keys(g).some(function(b){ if(g[b].indexOf(el)>=0){ k=b; return true; } return false; });
+      if(!k) return;
+      e.preventDefault(); e.stopPropagation();
+      drag={k:k,els:g[k],x:e.clientX,y:e.clientY,go:false,side:null,at:0};
+      document.addEventListener('pointermove',mvMove); document.addEventListener('pointerup',mvEnd); document.addEventListener('pointercancel',mvEnd);
+    },true);
+    window.addEventListener('keydown',function(e){
+      if(!MVON) return;
+      if(e.key==='Escape'){ if(document.querySelector('.modal:not(.hidden)')) return; e.preventDefault(); e.stopPropagation(); if(drag) mvStop(); else mvSet(false); return; }
+      if(e.ctrlKey||e.metaKey||e.altKey) return;
+      if(/^[a-eA-E1-5]$/.test(e.key)||e.key==='Enter'||e.key==='ArrowLeft'||e.key==='ArrowRight') e.stopPropagation(); /* quiz keys do nothing while moving (a button still works: only the bubbling is stopped) */
+    },true);
+    if(mvGo) mvGo.addEventListener('click',function(){ mvSet(true); });
+    if(mvDone) mvDone.addEventListener('click',function(){ mvSet(false); });
+    function mvCheck(){ mvBtn(); if(MVON&&!mvAvail()) mvSet(false); }
+    new MutationObserver(mvCheck).observe(qz,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(mvCheck).observe(de,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(){ if(MVON) mvMark(); }).observe(qz,{childList:true});
+    if(mq.addEventListener) mq.addEventListener('change',mvCheck); else mq.addListener(mvCheck);
+    window.mcqQMove={on:function(){ return MVON; }, off:function(){ mvSet(false); }}; /* the Back button block calls these */
+    mvBtn();
+  }catch(err2){ console.error('v460.6',err2); }
+}catch(err){ console.error('v460.5',err); } })();
+</script>
+<script>
+/* v461.1: 'Check what would sync' (read only, no network, nothing written, no database created). SY_NO = first guess of what stays on each device; SY_MARKS = keys that may hold PDF reader marks or drawings (not synced by choice). Both lists are settled in 461.2a with the real result from the user's phone. */
+(function(){ try{
+  var btn=document.getElementById('syCheck'), out=document.getElementById('syOut'); if(!btn||!out) return;
+  var SY_NO=['mcq_laptop','mcq_lapnav','mcq_lapopt','mcq_qlay','mcq_look','mcq_qlook','mcq_fs','mcq_fsauto','mcq_fswant','mcq_myfont','mcq_gh','mcq_gd','mcq_bsync','mcq_ghlast','mcq_lastbak','mcq_scr','mcq_scrdeck','mcq_scrquiz','mcq_scrlast','mcq_pdfopen','mcq_pdfopen_v155','mcq_saveorig','mcq_saveorig_v434','mcq_bkfolder','mcq_mgHint','mcq_home','mcq_rsmsg'], SY_NO_PRE=['mcq_auto','mcq_exitask','mcq_rd','mcq_rc'], SY_KEEP=['mcq_rdpr_q','mcq_rdpr_w'], SY_MARKS=['mcq_draw','mcq_pdfedit'];
+  var IDBN={mcq_qt:'Question bank sets',mcq_pics:'Question pictures',mcq_anki:'Flashcards',mcq_notes:'Notes',mcq_feed:'Memebook posts'}, IDBNO={mcq_books:'PDF books (Google Drive sync)',mcq_dir:'Folder links (this device)'};
+  function sz(n){ return n<102400?(Math.max(1,Math.round(n/1024))+' KB'):((n/1048576).toFixed(1)+' MB'); }
+  var G_LOOK=['mcq_look','mcq_qlook','mcq_fs','mcq_fsauto','mcq_fswant','mcq_myfont'], G_TIPS=['mcq_mgHint','mcq_rsmsg'], scRaw=null, sc={};
+  function grpOf(k){ if(G_LOOK.indexOf(k)>=0) return 'look'; if(G_TIPS.indexOf(k)>=0||k.indexOf('mcq_exitask')===0) return 'tips'; if(k.indexOf('mcq_rd')===0||k.indexOf('mcq_rc')===0) return 'reader'; return ''; }
+  function stayOff(g){ try{ var r=localStorage.getItem('mcq_sync_stay'); if(r!==scRaw){ scRaw=r; try{ sc=JSON.parse(r||'{}')||{}; }catch(e){ sc={}; } } return sc[g]===0; }catch(e){ return false; } }
+  function devOnly(k){ if(SY_KEEP.indexOf(k)>=0) return false; var g=grpOf(k); if(g&&stayOff(g)) return false; return SY_NO.indexOf(k)>=0||SY_NO_PRE.some(function(p){ return k.indexOf(p)===0; }); }
+  function isMark(k){ return SY_MARKS.indexOf(k)>=0||/(mark|hilit|highlight|underline|bookm)/i.test(k); }
+  window.SYF={devOnly:devOnly,isMark:isMark,grpOf:grpOf};
+  function bytes(v){ try{ if(v instanceof Blob) return v.size; if(v instanceof ArrayBuffer) return v.byteLength; if(typeof v==='string') return v.length; if(v&&typeof v==='object'){ var t=0; for(var k in v){ var x=v[k]; if(x instanceof Blob) t+=x.size; else if(x instanceof ArrayBuffer) t+=x.byteLength; else if(typeof x==='string') t+=x.length; else if(x!=null) t+=8; } return t; } }catch(e){} return 8; }
+  function row(l,v){ var d=document.createElement('div'); d.className='sy-r'; var a=document.createElement('span'), b=document.createElement('b'); a.textContent=l; b.textContent=v; d.appendChild(a); d.appendChild(b); out.appendChild(d); }
+  function note(t){ var p=document.createElement('p'); p.className='sy-n'; p.textContent=t; out.appendChild(p); }
+  function scanDb(name){ return new Promise(function(res){
+    var r; try{ r=indexedDB.open(name); }catch(e){ res(null); return; }
+    r.onerror=function(){ res(null); }; r.onblocked=function(){ res(null); };
+    r.onsuccess=function(){
+      var db=r.result, names=Array.prototype.slice.call(db.objectStoreNames), o={n:0,b:0}, left=names.length;
+      if(!left){ db.close(); res(o); return; }
+      var tx; try{ tx=db.transaction(names,'readonly'); }catch(e){ db.close(); res(null); return; }
+      names.forEach(function(n){
+        var q=tx.objectStore(n).openCursor();
+        q.onsuccess=function(){ var c=q.result; if(c){ o.n++; o.b+=bytes(c.value); c.continue(); } else if(--left===0){ db.close(); res(o); } };
+        q.onerror=function(){ if(--left===0){ db.close(); res(o); } };
+      });
+    };
+  }); }
+  btn.addEventListener('click',function(){
+    btn.disabled=true; out.textContent=''; row('Checking','...');
+    var ls=[], i, k, v;
+    try{ for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); v=localStorage.getItem(k)||''; ls.push({k:k,b:k.length+v.length}); } }catch(e){}
+    var syn=ls.filter(function(x){ return !devOnly(x.k)&&!isMark(x.k); }), dev=ls.filter(function(x){ return devOnly(x.k); }), mk=ls.filter(function(x){ return isMark(x.k)&&!devOnly(x.k); });
+    var tot=syn.reduce(function(a,x){ return a+x.b; },0);
+    var big=syn.slice().sort(function(a,b){ return b.b-a.b; }).slice(0,4).map(function(x){ return x.k+' '+sz(x.b); }).join(', ');
+    var list=(indexedDB&&indexedDB.databases)?indexedDB.databases():Promise.resolve(null);
+    Promise.resolve(list).catch(function(){ return null; }).then(function(dbs){
+      var have=dbs?dbs.map(function(d){ return d.name; }):null, names=Object.keys(IDBN).filter(function(n){ return have&&have.indexOf(n)>=0; });
+      return Promise.all(names.map(scanDb)).then(function(rs){
+        out.textContent='';
+        row('Settings and data',syn.length+' items, '+sz(tot));
+        if(big) row('Largest',big);
+        names.forEach(function(n,j){ var r=rs[j]; row(IDBN[n],r?(r.n?(r.n+' items, '+sz(r.b)):'empty'):'could not read'); });
+        if(have) Object.keys(IDBNO).forEach(function(n){ if(have.indexOf(n)>=0) row(IDBNO[n],'not in this sync'); });
+        row('Stays on each device',dev.length+' items');
+        row('Reader marks (not synced)',mk.length?mk.map(function(x){ return x.k; }).join(', '):'none found in settings');
+        if(!have) note('This browser cannot list its databases, so the stores above are not counted.');
+        note('This is only a look. The real sync is built step by step: next the app learns what changed on this device.');
+        btn.disabled=false;
+      });
+    }).catch(function(e){ out.textContent=''; row('Could not check','Try again'); btn.disabled=false; console.error('v461.1',e); });
+  });
+}catch(err){ console.error('v461.1',err); } })();
+</script>
+<script>
+/* v461.2a: what changed on this device since the last sync (localStorage only, no network). Base = IndexedDB mcq_sync, store base ('ls:<key>' = hash, 'meta' = when the starting point was set; 461.2b adds 'idb:<store>:<id>' to the same store). window.SYN is for 461.2b to 461.5 to reuse. Lists come from window.SYF (v461.1 script). */
+(function(){ try{
+  var F=window.SYF, wb=document.getElementById('syWait'), tx=document.getElementById('syWaitTxt');
+  if(!F||!wb||!tx) return;
+  function cy(s){ var h1=0xdeadbeef, h2=0x41c6ce57, i, c; for(i=0;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)+'.'+s.length; }
+  function mine(k){ return k.indexOf('mcq_sync')!==0&&k!=='mcq_gh'&&k!=='mcq_gd'&&!F.devOnly(k)&&!F.isMark(k); } /* mcq_gh (GitHub token) and mcq_gd (Google Drive) are NEVER uploaded, whatever the lists say */
+  function lsSnap(){ var o={}, i, k, v; try{ for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(!mine(k)) continue; v=localStorage.getItem(k); o['ls:'+k]=cy(v==null?'':v); } }catch(e){} return o; }
+  var dbp=null;
+  function dbOpen(){ if(dbp) return dbp; dbp=new Promise(function(res,rej){ var r; try{ r=indexedDB.open('mcq_sync',1); }catch(e){ rej(e); return; } r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('base')) d.createObjectStore('base',{keyPath:'k'}); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; r.onblocked=function(){ rej(new Error('blocked')); }; }); dbp.catch(function(){ dbp=null; }); return dbp; }
+  function baseGet(){ return dbOpen().then(function(d){ return new Promise(function(res,rej){ var q=d.transaction('base','readonly').objectStore('base').getAll(); q.onsuccess=function(){ var o={}, meta=null, tm={}, dl={}, bl={}, pv=null; q.result.forEach(function(x){ if(x.k==='meta') meta=x; else if(x.k==='dels') dl=x.m||{}; else if(x.k==='blobs') bl=x.m||{}; else if(x.k==='prev') pv=x; else{ o[x.k]=x.h; tm[x.k]=x.t||0; } }); res({map:o,meta:meta,tm:tm,dels:dl,blobs:bl,prev:pv}); }; q.onerror=function(){ rej(q.error); }; }); }); }
+  function baseSet(snap,withIdb){ return baseGet().then(function(p){ return dbOpen().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('base','readwrite'), o=t.objectStore('base'), now=Date.now(), m=p.meta||{}; o.clear(); Object.keys(snap).forEach(function(k){ o.put({k:k,h:snap[k],t:(p.map[k]===snap[k]&&p.tm[k])?p.tm[k]:now}); }); o.put({k:'meta',t:now,idb:withIdb?1:0,sha:m.sha||'',dev:m.dev||'',st:m.st||0}); o.put({k:'dels',m:p.dels}); t.oncomplete=function(){ res(); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error); }; }); }); }); }
+  function diff(snap,base){ var a=0, c=0, d=0, k; for(k in snap){ if(!(k in base)) a++; else if(base[k]!==snap[k]) c++; } for(k in base){ if(!(k in snap)) d++; } return {a:a,c:c,d:d,n:a+c+d}; }
+  function when(t){ try{ return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+  function wait(){ return new Promise(function(r){ setTimeout(r,30); }); }
+  /* 461.2b: the IndexedDB databases mcq_qt, mcq_pics, mcq_anki, mcq_notes, mcq_feed (all stores in each; NOT mcq_books, NOT mcq_dir). One record per item: 'idb:<db>:<store>:<key>' = hash. Items are read 200 at a time so memory stays small. Blobs and buffers = size + hash of the first and last 64 KB. Without indexedDB.databases() nothing is opened (a missing database must never be created) and the result is null. */
+  var IDBS=['mcq_qt','mcq_pics','mcq_anki','mcq_notes','mcq_feed'];
+  function cyB(u){ var h1=0xdeadbeef, h2=0x41c6ce57, i, c; for(i=0;i<u.length;i++){ c=u[i]; h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); } h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(36); }
+  async function bh(get,n){ if(n<=131072) return n+':'+cyB(await get(0,n)); return n+':'+cyB(await get(0,65536))+'-'+cyB(await get(n-65536,n)); }
+  function blobGet(b){ return function(a,z){ return b.slice(a,z).arrayBuffer().then(function(x){ return new Uint8Array(x); }); }; }
+  function u8Get(u){ return function(a,z){ return Promise.resolve(u.subarray(a,z)); }; }
+  async function ser(v,d){
+    var t=typeof v, u, ks, out=[], i;
+    if(v===null||t==='undefined'||t==='boolean'||t==='number') return t+String(v);
+    if(t==='string') return 's'+cy(v);
+    if(t!=='object') return t;
+    if(d>8) return 'deep';
+    if(typeof Blob!=='undefined'&&v instanceof Blob) return 'B'+(v.type||'')+await bh(blobGet(v),v.size);
+    if(v instanceof ArrayBuffer){ u=new Uint8Array(v); return 'A'+await bh(u8Get(u),u.length); }
+    if(ArrayBuffer.isView(v)){ u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength); return 'V'+await bh(u8Get(u),u.length); }
+    if(v instanceof Date) return 'D'+v.getTime();
+    if(Array.isArray(v)){ for(i=0;i<v.length;i++) out.push(await ser(v[i],d+1)); return '['+out.join(',')+']'; }
+    ks=Object.keys(v).sort(); for(i=0;i<ks.length;i++) out.push(ks[i]+'='+await ser(v[ks[i]],d+1)); return '{'+out.join(',')+'}';
+  }
+  function kstr(k){ return typeof k==='string'?k:'~'+JSON.stringify(k); }
+  function req(r){ return new Promise(function(res,rej){ r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+  function dbList(){ if(!(window.indexedDB&&indexedDB.databases)) return Promise.resolve(null); return indexedDB.databases().then(function(l){ return l.map(function(x){ return x.name; }); }).catch(function(){ return null; }); }
+  function openRO(name){ return new Promise(function(res,rej){ var r=indexedDB.open(name); r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; r.onblocked=function(){ rej(new Error('blocked')); }; }); }
+  async function storeSnap(db,store,out,name){
+    var last=null, rng, keys, vals, i, rk, rv, os;
+    for(;;){
+      os=db.transaction(store,'readonly').objectStore(store); rng=last===null?null:IDBKeyRange.lowerBound(last,true);
+      rk=req(os.getAllKeys(rng,200)); rv=req(os.getAll(rng,200)); keys=await rk; vals=await rv;
+      if(!keys.length) break;
+      for(i=0;i<keys.length;i++) out['idb:'+name+':'+store+':'+kstr(keys[i])]=cy(await ser(vals[i],0));
+      last=keys[keys.length-1]; if(keys.length<200) break;
+    }
+  }
+  async function idbSnap(){
+    var have=await dbList(), out={}, i, j, db, names; if(!have) return null;
+    for(i=0;i<IDBS.length;i++){ if(have.indexOf(IDBS[i])<0) continue; db=await openRO(IDBS[i]);
+      try{ names=[].slice.call(db.objectStoreNames); for(j=0;j<names.length;j++) await storeSnap(db,names[j],out,IDBS[i]); }finally{ db.close(); } }
+    return out;
+  }
+  function allSnap(){ var ls=lsSnap(); return idbSnap().then(function(m){ var k; if(!m) return {snap:ls,idb:false}; for(k in m) ls[k]=m[k]; return {snap:ls,idb:true}; }); }
+  function lsOnly(o){ var r={}, k; for(k in o) if(k.indexOf('ls:')===0) r[k]=o[k]; return r; }
+
+  function show(){
+    wb.disabled=true; tx.textContent='Counting...';
+    return wait().then(allSnap).then(function(r){ var snap=r.snap; return baseGet().then(function(b){
+      var n=Object.keys(snap).length, x, p, more='';
+      if(!b.meta){ tx.textContent='No starting point yet. '+n+(n===1?' item':' items')+' would go up in the first sync.'; return; }
+      if(!b.meta.idb||!r.idb){ snap=lsOnly(snap); b.map=lsOnly(b.map); more=r.idb?' Tap Sync to include flashcards, notes and the rest.':' Flashcards, notes and the rest could not be counted here.'; }
+      x=diff(snap,b.map);
+      if(!x.n){ tx.textContent='Nothing waiting. Starting point: '+when(b.meta.t)+'.'+more; return; }
+      p=[]; if(x.a) p.push(x.a+' added'); if(x.c) p.push(x.c+' changed'); if(x.d) p.push(x.d+' deleted');
+      tx.textContent=x.n+(x.n===1?' change':' changes')+' waiting: '+p.join(', ')+'.'+more;
+    }); }).catch(function(e){ tx.textContent='Could not count. Try again.'; console.error('v461.2a',e); }).then(function(){ wb.disabled=false; });
+  }
+  wb.addEventListener('click',show);
+
+  /* 461.3a: Sync now = PUSH ONLY, localStorage items (IndexedDB items and blobs follow in 461.3b). Remote file <GitHub folder>/sync/mcq-sync.json = {v:1,dev,t,items:{'ls:<key>':{h,t,v}},dels:{'ls:<key>':{t,d}}}; t = when the item last changed on its device. It writes only when the remote file is missing or is still the one THIS device wrote last (its sha is kept in base meta); otherwise nothing is sent (the pull comes in 461.4), so it never overwrites. GitHub details come from key mcq_gh (u, r, b, f, t). Device id = key mcq_sync_dev. */
+  var nb=document.getElementById('syNow'), nt=document.getElementById('syNowTxt'), NBUSY=false;
+  var QUIET=false; function say(t){ if(nt&&!QUIET) nt.textContent=t; }
+  function ksz(n){ return n<102400?(Math.max(1,Math.round(n/1024))+' KB'):((n/1048576).toFixed(1)+' MB'); }
+  function devId(){ var d=''; try{ d=localStorage.getItem('mcq_sync_dev')||''; if(!d){ d='d'+Math.random().toString(36).slice(2,10); localStorage.setItem('mcq_sync_dev',d); } }catch(e){} return d||'d0'; }
+  function ghCfg(){ try{ var g=JSON.parse(localStorage.getItem('mcq_gh')||'null'); if(g&&g.u&&g.r&&g.t) return {u:g.u,r:g.r,b:g.b||'main',f:(g.f||'').replace(/^\/+|\/+$/g,''),t:g.t}; }catch(e){} return null; }
+  function ghHd(t,j){ var h={'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}; if(j) h['Content-Type']='application/json'; return h; }
+  function ghEr(s){ LASTST=s; return s===401?'GitHub says the token is wrong or expired (401).':s===403?'GitHub refused (403). The token needs Contents: Read and write on this repo, or a limit was hit.':s===404?'GitHub cannot find the repo or branch (404). Check the GitHub connection.':s===409?'Another device wrote at the same moment (409). Nothing was lost. Press Sync again.':s===422?'GitHub did not accept it (422). Check that the branch exists.':'GitHub error '+s+'.'; }
+  function b64(blob){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]||''); }; r.onerror=function(){ rej(new Error('read')); }; r.readAsDataURL(blob); }); }
+  function ghUrl(g,path){ return 'https://api.github.com/repos/'+encodeURIComponent(g.u)+'/'+encodeURIComponent(g.r)+'/contents/'+path.split('/').map(encodeURIComponent).join('/'); }
+  /* 461.3b: IndexedDB items go into the same file as 'idb:<db>:<store>:<key>':{h,t,k,v}; k = the key, v = the value with tags: {$t:'d'} Date, {$t:'u'} undefined, {$t:'n'} NaN/Infinity, {$t:'o'} object that had its own $t, and big parts are separate files sync/blobs/<name>: {$t:'b',n,m} Blob, {$t:'a',n} ArrayBuffer, {$t:'v',n,c} typed array, {$t:'s',n} string over 64K letters. Name = kind + size + hash of the first and last 64 KB (small ones whole). Uploaded names are remembered in base record 'blobs' so they are sent once; GitHub answering 422 = the file is already there. */
+  function bname(p,h){ return p+'-'+String(h).replace(/[^0-9a-z]+/gi,'-'); }
+  function kenc(k){ return (typeof k==='string'||typeof k==='number')?k:{$t:'j',v:JSON.parse(JSON.stringify(k))}; }
+  async function putBlob(nm,blob,ctx){
+    var e, r, g=ctx.g; if(ctx.ub[nm]) return;
+    if(blob.size>25*1048576){ e=new Error('big'); e.code='big'; throw e; }
+    r=await fetch(ghUrl(g,(g.f?g.f+'/':'')+'sync/blobs/'+nm),{method:'PUT',headers:ghHd(g.t,true),body:JSON.stringify({message:'MCQ file',content:await b64(blob),branch:g.b})});
+    if(r.status===200||r.status===201||r.status===422){ ctx.ub[nm]=1; ctx.nb++; return; }
+    e=new Error('http'); e.status=r.status; throw e;
+  }
+  async function enc(v,d,ctx){
+    var t=typeof v, u, nm, ks, i, out;
+    if(v===null||t==='boolean') return v;
+    if(t==='number') return isFinite(v)?v:{$t:'n',v:String(v)};
+    if(t==='undefined') return {$t:'u'};
+    if(t==='string'){ if(v.length<=65536) return v; nm=bname('s',cy(v)); await putBlob(nm,new Blob([v]),ctx); return {$t:'s',n:nm}; }
+    if(t!=='object'||d>8) return null;
+    if(v instanceof Blob){ nm=bname('b',await bh(blobGet(v),v.size)); await putBlob(nm,v,ctx); return {$t:'b',n:nm,m:v.type||''}; }
+    if(v instanceof ArrayBuffer){ u=new Uint8Array(v); nm=bname('a',await bh(u8Get(u),u.length)); await putBlob(nm,new Blob([u]),ctx); return {$t:'a',n:nm}; }
+    if(ArrayBuffer.isView(v)){ u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength); nm=bname('a',await bh(u8Get(u),u.length)); await putBlob(nm,new Blob([u]),ctx); return {$t:'v',n:nm,c:v.constructor.name}; }
+    if(v instanceof Date) return {$t:'d',v:v.getTime()};
+    if(Array.isArray(v)){ out=[]; for(i=0;i<v.length;i++) out.push(await enc(v[i],d+1,ctx)); return out; }
+    out={}; ks=Object.keys(v); for(i=0;i<ks.length;i++) out[ks[i]]=await enc(v[ks[i]],d+1,ctx);
+    return ('$t' in out)?{$t:'o',v:out}:out;
+  }
+  async function idbEach(fn){
+    var have=await dbList(), i, j, x, db, names, st, last, rng, keys, vals, rk, rv, os;
+    if(!have) return false;
+    for(i=0;i<IDBS.length;i++){ if(have.indexOf(IDBS[i])<0) continue; db=await openRO(IDBS[i]);
+      try{ names=[].slice.call(db.objectStoreNames);
+        for(j=0;j<names.length;j++){ st=names[j]; last=null;
+          for(;;){ os=db.transaction(st,'readonly').objectStore(st); rng=last===null?null:IDBKeyRange.lowerBound(last,true);
+            rk=req(os.getAllKeys(rng,200)); rv=req(os.getAll(rng,200)); keys=await rk; vals=await rv; if(!keys.length) break;
+            for(x=0;x<keys.length;x++) await fn(IDBS[i],st,keys[x],vals[x]);
+            last=keys[keys.length-1]; if(keys.length<200) break; } }
+      }finally{ db.close(); } }
+    return true;
+  }
+  function putRec(rec){ return dbOpen().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('base','readwrite'); t.objectStore('base').put(rec); t.oncomplete=function(){ res(); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error); }; }); }); }
+  /* 461.4a: 3 way merge per item. L = this device {id:{h,t,k,v}}, R = the file on GitHub, b = base (what both sides had at the last sync). Same hash = same. Only one side changed = that side wins. Both changed = the newer t wins (this device's t is the sync time); on the FIRST sync of a device the GitHub side wins. Local delete wins only if GitHub did not change the item; a delete from GitHub wins only if it was not changed here. o.can(id) = this build can apply a GitHub win here (localStorage only; IndexedDB items stay as they are here until 461.4b: the file keeps GitHub's version and the base keeps the old state). Returns the new file items and tombstones, the list to apply here and the new base. */
+  function mergeDocs(L,R,b,o){
+    var items={}, dels={}, ap=[], fin={}, ids={}, conf=0, dfr=0, id, l, r, bs, lCh, rCh, w, Ri=(R&&R.items)||{}, Rd=(R&&R.dels)||{};
+    for(id in b.map){ fin[id]={h:b.map[id],t:b.tm[id]||0}; ids[id]=1; }
+    for(id in L) ids[id]=1; for(id in Ri) ids[id]=1;
+    for(id in b.dels) dels[id]=b.dels[id]; for(id in Rd) if(!dels[id]||Rd[id].t>dels[id].t) dels[id]=Rd[id];
+    for(id in ids){
+      l=L[id]; r=Ri[id]; bs=b.map[id];
+      if(o.mine&&id.indexOf('ls:')===0&&!o.mine(id.slice(3))){ if(r) items[id]=r; delete fin[id]; continue; } /* 461.6b: stays on this device here: leave GitHub's copy alone */
+      if(id.indexOf('idb:')===0&&!o.idbOk){ if(r){ items[id]=r; dfr++; } continue; }
+      lCh=!!l&&(bs===undefined||bs!==l.h); rCh=!!r&&(bs===undefined||bs!==r.h);
+      if(l&&r){ if(l.h===r.h) w='S'; else if(lCh&&!rCh) w='L'; else if(rCh&&!lCh) w='R'; else{ conf++; w=(o.first||l.t<r.t)?'R':'L'; } }
+      else if(l) w=(bs===undefined||lCh)?'L':'D';
+      else if(r) w=(bs===undefined||rCh)?'R':'D';
+      else{ delete fin[id]; continue; }
+      if(w==='L'){ items[id]=l; fin[id]={h:l.h,t:l.t}; }
+      else if(w==='S'){ l.t=r.t; items[id]=l; fin[id]={h:l.h,t:l.t}; }
+      else if(w==='R'){ items[id]=r; if(o.can(id)){ ap.push({id:id,it:r}); fin[id]={h:r.h,t:r.t}; } else dfr++; }
+      else{ if(!l||!dels[id]) dels[id]={t:o.now,d:o.dev}; if(!l) delete fin[id]; else if(o.can(id)){ ap.push({id:id,it:null}); delete fin[id]; } else dfr++; }
+    }
+    for(id in items) delete dels[id];
+    return {items:items,dels:dels,ap:ap,fin:fin,conf:conf,dfr:dfr};
+  }
+  function bigTxt(ctx){ return ctx.big?' '+ctx.big+(ctx.big===1?' file is':' files are')+' bigger than 25 MB and '+(ctx.big===1?'stays':'stay')+' on this device.':''; } /* 461.7c2 */
+  function sameDoc(m,R){ var k, a, n1=0, n2=0, Ri=R.items||{}, Rd=R.dels||{}; /* 461.7c1: the merged file equals the one on GitHub (same items, hashes, times, deletion marks) */
+    for(k in m.items){ n1++; a=Ri[k]; if(!a||a.h!==m.items[k].h||a.t!==m.items[k].t) return false; } for(k in Ri) n2++; if(n1!==n2) return false;
+    n1=n2=0; for(k in m.dels){ n1++; a=Rd[k]; if(!a||a.t!==m.dels[k].t) return false; } for(k in Rd) n2++; return n1===n2; }
+  function basePush(fin,dels,sha,dev,now,b,idbOk,ub,dfr){ return dbOpen().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('base','readwrite'), o=t.objectStore('base'), k;
+    o.clear(); for(k in fin) o.put({k:k,h:fin[k].h,t:fin[k].t});
+    o.put({k:'meta',t:b.meta?b.meta.t:now,idb:idbOk?1:(b.meta?b.meta.idb:0),sha:sha,dev:dev,st:now,dfr:dfr?1:0}); o.put({k:'dels',m:dels}); o.put({k:'blobs',m:ub}); if(b.prev) o.put(b.prev);
+    t.oncomplete=function(){ res(); }; t.onerror=function(){ rej(t.error); }; t.onabort=function(){ rej(t.error); }; }); }); }
+  /* 461.4b: apply GitHub's IndexedDB items here. Order: decode + download everything (no writes), read the old values into prev, then write per database in one transaction. Never creates a database or store. */
+  var TA=/^(Big)?U?[Ii]nt(8|16|32|64)Array$|^Uint8ClampedArray$|^Float(32|64)Array$/;
+  function kdec(k){ return (k&&typeof k==='object'&&k.$t==='j')?k.v:k; }
+  function canI(id,M){ var p=id.split(':'); return !!(M[p[1]]&&(p[2] in M[p[1]])); }
+  async function idbMeta(){
+    var have=await dbList(), M={}, i, db, names, tx, n; if(!have) return M;
+    for(i=0;i<IDBS.length;i++){ if(have.indexOf(IDBS[i])<0) continue; n=IDBS[i]; db=await openRO(n);
+      try{ M[n]={}; names=[].slice.call(db.objectStoreNames); if(names.length){ tx=db.transaction(names,'readonly'); names.forEach(function(s){ M[n][s]=tx.objectStore(s).keyPath; }); } }finally{ db.close(); } }
+    return M;
+  }
+  async function getBlob(n,ctx){
+    var g=ctx.g, h=ghHd(g.t), r, e; h.Accept='application/vnd.github.raw+json';
+    r=await fetch(ghUrl(g,(g.f?g.f+'/':'')+'sync/blobs/'+n)+'?ref='+encodeURIComponent(g.b),{headers:h});
+    if(r.status!==200){ e=new Error('http'); e.status=r.status; throw e; }
+    ctx.ub[n]=1; return r.arrayBuffer();
+  }
+  async function dec(v,d,ctx){
+    var t, i, o, k;
+    if(v===null||typeof v!=='object') return v;
+    if(Array.isArray(v)){ o=[]; for(i=0;i<v.length;i++) o.push(await dec(v[i],d+1,ctx)); return o; }
+    t=v.$t;
+    if(t==='n') return Number(v.v);
+    if(t==='u') return undefined;
+    if(t==='d') return new Date(v.v);
+    if(t==='s') return new TextDecoder().decode(await getBlob(v.n,ctx));
+    if(t==='b') return new Blob([await getBlob(v.n,ctx)],{type:v.m||''});
+    if(t==='a') return await getBlob(v.n,ctx);
+    if(t==='v'){ if(!TA.test(String(v.c))) throw new Error('type'); return new self[v.c](await getBlob(v.n,ctx)); }
+    if(t==='o') v=v.v;
+    o={}; for(k in v) o[k]=await dec(v[k],d+1,ctx); return o;
+  }
+  async function idbOps(ia,ctx){
+    var ops=[], i, a, p, pre, rest, key;
+    for(i=0;i<ia.length;i++){ a=ia[i]; p=a.id.split(':'); pre='idb:'+p[1]+':'+p[2]+':';
+      if(a.it){ key=kdec(a.it.k); ops.push({id:a.id,db:p[1],st:p[2],key:key,val:await dec(a.it.v,0,ctx)}); }
+      else{ rest=a.id.slice(pre.length); key=rest.charAt(0)==='~'?JSON.parse(rest.slice(1)):rest; ops.push({id:a.id,db:p[1],st:p[2],key:key,del:1}); }
+    }
+    return ops;
+  }
+  async function idbRun(ops,mode,fn){
+    var by={}, n, db, L, tx, sts;
+    ops.forEach(function(o){ (by[o.db]=by[o.db]||[]).push(o); });
+    for(n in by){ L=by[n]; db=await openRO(n);
+      try{ sts=[]; L.forEach(function(o){ if(sts.indexOf(o.st)<0) sts.push(o.st); });
+        tx=db.transaction(sts,mode);
+        await new Promise(function(res,rej){ tx.oncomplete=res; tx.onerror=tx.onabort=function(){ rej(tx.error||new Error('idb')); };
+          try{ L.forEach(function(o){ fn(tx.objectStore(o.st),o); }); }catch(e){ try{ tx.abort(); }catch(x){} rej(e); } });
+      }finally{ db.close(); } }
+  }
+  async function push(au,rst){
+    var AU=au===true; if(NBUSY) return; var g=ghCfg();
+    if(!g){ say('Add your GitHub username, repo and token first (GitHub connection).'); return; }
+    NBUSY=true; QUIET=AU; POK=false; PV0=DV; LASTST=0; nb.disabled=true; var ctx={g:g,ub:{},nb:0};
+    try{
+      say('Checking GitHub...'); await wait();
+      var dev=devId(), now=Date.now(), b=await baseGet(), items={}, i, k, v, key, n=0, cnt=0, R=null, na=0;
+      var url=ghUrl(g,(g.f?g.f+'/':'')+'sync/mcq-sync.json');
+      var r1h=ghHd(g.t), et=null, sha='';
+      if(AU&&b.meta&&!b.meta.dfr&&!isDirty()){ try{ et=JSON.parse(localStorage.getItem('mcq_sync_et')||'null'); }catch(e){} if(et&&et.e&&et.s===b.meta.sha) r1h['If-None-Match']=et.e; }
+      var r1=await fetch(url+'?ref='+encodeURIComponent(g.b),{headers:r1h});
+      if(r1.status===304){ done(); return; }
+      if(r1.status===200){ sha=(await r1.json()).sha||''; try{ localStorage.setItem('mcq_sync_et',JSON.stringify({s:sha,e:r1.headers.get('ETag')||''})); }catch(e){} } else if(r1.status!==404){ say(ghEr(r1.status)); return; }
+      if(sha&&b.meta&&b.meta.sha===sha&&!b.meta.dfr&&!rst){ R={items:{},dels:b.dels}; for(key in b.map) R.items[key]={h:b.map[key],t:b.tm[key]||0}; }
+      else if(sha){
+        say('Receiving...');
+        var h3=ghHd(g.t); h3.Accept='application/vnd.github.raw+json';
+        var r3=await fetch(url+'?ref='+encodeURIComponent(g.b),{headers:h3});
+        if(r3.status!==200){ say(ghEr(r3.status)); return; }
+        R=JSON.parse(await r3.text()); if(!R||R.v!==1||typeof R.items!=='object'){ say('The sync file on GitHub is not in a format this version knows. Nothing was changed.'); return; }
+      }
+      if(rst){ var Re={v:1,items:{},dels:{}}, k2, it2; if(R){ for(k2 in R.items) Re.items[k2]=R.items[k2]; for(k2 in (R.dels||{})) Re.dels[k2]=R.dels[k2]; }
+        for(k2 in rst.items){ it2=Object.assign({},rst.items[k2]); if(!R||!R.items[k2]||R.items[k2].h!==it2.h) it2.t=now; Re.items[k2]=it2; delete Re.dels[k2]; } R=Re; } /* 461.6c restore: old version laid over the current file */
+      for(key in b.blobs) ctx.ub[key]=1;
+      say('Sending...');
+      for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(!mine(k)) continue; v=localStorage.getItem(k); if(v==null) v=''; key='ls:'+k; items[key]={v:v,h:cy(v)}; }
+      for(key in items) items[key].t=((key in b.map)&&b.map[key]===items[key].h&&b.tm[key])?b.tm[key]:now;
+      var idbOk=await idbEach(async function(db,st,kk,val){
+        var id='idb:'+db+':'+st+':'+kstr(kk), h=cy(await ser(val,0)), ev;
+        try{ ev=await enc(val,0,ctx); }catch(e){ if(e&&e.code==='big'&&!(id in b.map)&&!(R&&R.items&&R.items[id])){ ctx.big=(ctx.big||0)+1; return; } throw e; } /* 461.7c2: a NEW file over 25 MB stays on this device, the rest still syncs */
+        items[id]={h:h,t:((id in b.map)&&b.map[id]===h&&b.tm[id])?b.tm[id]:now,k:kenc(kk),v:ev};
+        if(++cnt%25===0){ say('Sending... '+cnt+' items read'); await wait(); }
+      });
+      if(!idbOk&&b.meta&&b.meta.idb){ say('This browser cannot read its databases now, so nothing was done.'); return; }
+      var M=idbOk?await idbMeta():{};
+      var m=mergeDocs(items,R,rst?{map:{},tm:{},dels:{}}:b,{now:now,dev:dev,first:!b.meta||!!rst,idbOk:idbOk,mine:mine,can:function(id){ return id.indexOf('ls:')===0?mine(id.slice(3)):canI(id,M); }});
+      if(m.ap.length){
+        APPLY=1; var prev={}, la=m.ap.filter(function(a){ return a.id.indexOf('ls:')===0; }), ops=await idbOps(m.ap.filter(function(a){ return a.id.indexOf('idb:')===0; }),ctx);
+        la.forEach(function(a){ var kk=a.id.slice(3), old=localStorage.getItem(kk); if(old!==null) prev[a.id]=old; });
+        if(ops.length) await idbRun(ops,'readonly',function(os,o){ var q=os.get(o.key); q.onsuccess=function(){ if(q.result!==undefined) prev[o.id]=q.result; }; });
+        b.prev={k:'prev',t:now,m:prev}; await putRec(b.prev); /* the old values stay in this browser (base record prev) until the next time something is received */
+        if(ops.length){ await idbRun(ops,'readwrite',function(os,o){ if(o.del) os.delete(o.key); else if(os.keyPath!==null&&os.keyPath!==undefined) os.put(o.val); else os.put(o.val,o.key); }); na+=ops.length; }
+        try{ la.forEach(function(a){ var kk=a.id.slice(3); if(a.it) localStorage.setItem(kk,a.it.v); else localStorage.removeItem(kk); na++; }); }
+        catch(e){ var qe=new Error('quota'); qe.code='quota'; throw qe; }
+      }
+      if((AU||!rst)&&sha&&b.meta&&!m.ap.length){ var lc=0; for(key in items) if(b.map[key]!==items[key].h) lc++; for(key in b.map) if(!(key in items)&&(idbOk||key.indexOf('ls:')===0)) lc++;
+        if(!lc){ if(!(sha===b.meta.sha&&!b.meta.dfr)) await basePush(m.fin,m.dels,sha,dev,now,b,idbOk,ctx.ub,m.dfr); done(); if(!AU) say('Done. Everything is already in sync.'+bigTxt(ctx)); return; } } /* 461.7a: also a manual run (not a restore), nothing to send and nothing received: no commit, so the 5 version history is not pushed out by empty commits */
+      if(!rst&&sha&&b.meta&&R&&m.ap.length&&sameDoc(m,R)){ await basePush(m.fin,m.dels,sha,dev,now,b,idbOk,ctx.ub,m.dfr); say('Done. Received '+na+(na===1?' change':' changes')+' at '+when(now)+'. Reloading...'); done(); if(!AU) show(); if(AU&&na) toastS('Synced from GitHub'); if(na) setTimeout(function(){ try{ location.reload(); }catch(e){} },1600); return; } /* 461.7c1: received only and the merge equals GitHub's file: no commit, so the 5 version history keeps real states */
+      for(key in m.items) n++;
+      var blob=new Blob([JSON.stringify({v:1,dev:dev,t:now,items:m.items,dels:m.dels})],{type:'application/json'});
+      if(blob.size>50*1048576){ say('Too big for one file ('+ksz(blob.size)+').'); return; }
+      var body={message:'MCQ sync '+new Date(now).toISOString().slice(0,16).replace('T',' ')+' '+dev,content:await b64(blob),branch:g.b}; if(sha) body.sha=sha;
+      var r2=await fetch(url,{method:'PUT',headers:ghHd(g.t,true),body:JSON.stringify(body)});
+      if(r2.status!==200&&r2.status!==201){ say(ghEr(r2.status)+(na?' (Received changes are already in place here.)':'')); return; }
+      await basePush(m.fin,m.dels,((await r2.json()).content||{}).sha||'',dev,now,b,idbOk,ctx.ub,m.dfr);
+      say('Done. '+(na?'Received '+na+(na===1?' change, ':' changes, '):'')+'sent '+n+(n===1?' item (':' items (')+ksz(blob.size)+(ctx.nb?', '+ctx.nb+(ctx.nb===1?' file':' files'):'')+') at '+when(now)+'.'+(m.conf?' '+m.conf+(m.conf===1?' item was':' items were')+' changed on two devices: the newer one was kept.':'')+bigTxt(ctx)+(na?' Reloading...':''));
+      done();
+      if(!AU) show();
+      if(AU&&na) toastS('Synced from GitHub');
+      if(na) setTimeout(function(){ try{ location.reload(); }catch(e){} },1600);
+    }catch(e){
+      say(e&&e.code==='big'?'A picture or file is bigger than 25 MB, so it cannot be sent.':e&&e.code==='quota'?'This device is out of storage space, so received changes could not be saved.':e&&e.status?ghEr(e.status)+' Press Sync again to continue.':navigator.onLine===false?'You are offline. Try again when you are online.':'Could not sync. Try again.'); console.error('v461.4a',e);
+    }
+    finally{ QUIET=false; APPLY=0; if(ctx.nb){ try{ await putRec({k:'blobs',m:ctx.ub}); }catch(e){} } NBUSY=false; nb.disabled=false; }
+  }
+  if(nb&&nt) nb.addEventListener('click',function(){ push(); });
+  /* 461.5a + 461.5b: automatic sync. Pull when the app opens, returns to the front or the network returns; push about 20 s after the first unsynced change. Needs a first manual Sync now (base meta) and a GitHub connection. */
+  var AUT=0, DV=0, DF=0, PV0=0, POK=false, APPLY=0, TM=0, LP=0, ERR=0, FAIL=0, so=Storage.prototype.setItem, sr=Storage.prototype.removeItem;
+  try{ DF=localStorage.getItem('mcq_sync_dirty')==='1'?1:0; }catch(e){}
+  var LASTST=0;
+  function isDirty(){ return DF===1; }
+  function autoOn(){ try{ var v=localStorage.getItem('mcq_sync_auto'); return v==='1'||(v!=='0'&&!!localStorage.getItem('mcq_sync_dev')); }catch(e){ return false; } }
+  function chipText(){ var ok=+localStorage.getItem('mcq_sync_ok')||0;
+    if(!autoOn()) return 'Off on this device';
+    if(navigator.onLine===false) return isDirty()?'Offline. Will sync when you are back':'Offline';
+    if(NBUSY&&QUIET) return 'Syncing...';
+    if(FAIL) return LASTST===401?'GitHub token is wrong or expired':LASTST===403?'GitHub token cannot write, or a limit was hit':LASTST===404?'GitHub repo or branch not found':LASTST===409?'Another device wrote at the same moment. Trying again':'Could not sync. Will try again';
+    return isDirty()?'Waiting to sync':ok?'Synced '+ago(ok):'Not synced yet'; }
+  function toastS(t){ try{ if(typeof window.mcqToast==='function') window.mcqToast(t); else if(typeof qToast==='function') qToast(t); }catch(x){} }
+  function ago(t){ var m=Math.round((Date.now()-t)/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':when(t); }
+  function chip(){ try{ swSet(); }catch(e){} try{ if(!nt||!nt.parentNode) return; var c=document.getElementById('syChipTxt')||document.getElementById('syChip'), t, ok=+localStorage.getItem('mcq_sync_ok')||0;
+    if(!c){ c=document.createElement('div'); c.id='syChip'; c.className='syChip'; c.setAttribute('role','status'); nt.parentNode.insertBefore(c,nt.nextSibling); }
+    t=chipText();
+    if(c.textContent!==t) c.textContent=t; }catch(e){} }
+  function done(){ POK=true; ERR=0; FAIL=0; try{ so.call(localStorage,'mcq_sync_ok',String(Date.now())); if(DV===PV0&&DF){ DF=0; sr.call(localStorage,'mcq_sync_dirty'); } }catch(e){} chip(); }
+  function dirt(){ DV++; if(!DF){ DF=1; try{ so.call(localStorage,'mcq_sync_dirty','1'); }catch(e){} chip(); }
+    if(!TM) TM=setTimeout(function(){ TM=0; kick(true); },Math.max(20000,LP+60000-Date.now())); }
+  async function kick(force){
+    if(!nb||!nt||!ghCfg()||!autoOn()) return;
+    if(NBUSY){ if(isDirty()&&!TM) TM=setTimeout(function(){ TM=0; kick(true); },5000); return; }
+    if(navigator.onLine===false){ chip(); return; }
+    if(!force&&Date.now()-AUT<30000) return; AUT=LP=Date.now();
+    try{ var b=await baseGet(); if(!b.meta) return; await push(true); }catch(e){ console.error('v461.5b',e); }
+    FAIL=POK?0:1;
+    if(!POK&&isDirty()&&!TM){ ERR++; TM=setTimeout(function(){ TM=0; kick(true); },Math.min(300000,15000*Math.pow(2,ERR))); }
+    else if(POK&&isDirty()&&!TM) TM=setTimeout(function(){ TM=0; kick(true); },20000);
+    chip();
+  }
+  /* change detection (only wraps, never changes what the app does) */
+  (function(){ var SP=Storage.prototype, rm=SP.removeItem, cl=SP.clear, ix;
+    SP.setItem=function(k,v){ try{ if(this===localStorage&&!APPLY&&mine(String(k))&&this.getItem(k)!==String(v)) dirt(); }catch(e){} return so.apply(this,arguments); };
+    SP.removeItem=function(k){ try{ if(this===localStorage&&!APPLY&&mine(String(k))&&this.getItem(k)!==null) dirt(); }catch(e){} return rm.apply(this,arguments); };
+    SP.clear=function(){ try{ if(this===localStorage&&!APPLY&&localStorage.length) dirt(); }catch(e){} return cl.apply(this,arguments); };
+    function nm(o){ try{ var st=o.source?(o.source.objectStore||o.source):o; return st.transaction.db.name; }catch(e){ return ''; } }
+    function wrap(P,list){ if(!P) return; list.forEach(function(m){ var f=P.prototype[m]; if(typeof f!=='function') return; P.prototype[m]=function(){ try{ if(!APPLY&&IDBS.indexOf(nm(this))>=0) dirt(); }catch(e){} return f.apply(this,arguments); }; }); }
+    wrap(window.IDBObjectStore,['put','add','delete','clear']); wrap(window.IDBCursor,['update','delete']);
+  })();
+  setTimeout(function(){ kick(false); },5000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') setTimeout(function(){ kick(false); },800); else if(isDirty()) kick(true); });
+  window.addEventListener('pagehide',function(){ if(isDirty()) kick(true); });
+  window.addEventListener('online',function(){ AUT=0; chip(); setTimeout(function(){ kick(false); },1500); });
+  window.addEventListener('offline',chip);
+  var sw=document.getElementById('syAuto');
+  function swSet(){ if(sw) sw.setAttribute('aria-checked',autoOn()?'true':'false'); }
+  if(sw){ swSet(); sw.addEventListener('click',function(){ var on=!autoOn(), c=document.getElementById('syChipTxt');
+    if(on&&!ghCfg()){ if(c) c.textContent='Add your GitHub details first (Back up online)'; return; }
+    try{ so.call(localStorage,'mcq_sync_auto',on?'1':'0'); }catch(e){}
+    swSet(); chip();
+    if(on) baseGet().then(function(b){ if(!b.meta) push(); else kick(true); }).catch(function(){}); }); }
+  var stRows=document.querySelectorAll('[data-stay]');
+  function stGet(){ try{ return JSON.parse(localStorage.getItem('mcq_sync_stay')||'{}')||{}; }catch(e){ return {}; } }
+  function stDraw(){ var o=stGet(); [].forEach.call(stRows,function(b){ var g=b.getAttribute('data-stay'), on=o[g]!==0, t=document.querySelector('[data-stayt="'+g+'"]'); b.setAttribute('aria-checked',on?'true':'false'); if(t) t.textContent=on?'Stays on this device':'Synced with your other devices'; }); }
+  [].forEach.call(stRows,function(b){ b.addEventListener('click',function(){ var o=stGet(), g=b.getAttribute('data-stay'); o[g]=(o[g]===0)?1:0; try{ so.call(localStorage,'mcq_sync_stay',JSON.stringify(o)); }catch(e){} stDraw(); dirt(); }); });
+  stDraw();
+  /* 461.6c: last 5 versions of the sync file and Restore this one (a merge where that version's values win; nothing is deleted). */
+  var hb=document.getElementById('syHist'), hl=document.getElementById('syHistList'), ht=document.getElementById('syHistTxt');
+  function hpath(g){ return (g.f?g.f+'/':'')+'sync/mcq-sync.json'; }
+  async function histRestore(c,btn){
+    var g=ghCfg(), h, r, d;
+    if(!g) return; if(NBUSY){ ht.textContent='A sync is running. Try again in a moment.'; return; }
+    ht.textContent='Downloading that version...'; btn.disabled=true;
+    try{ h=ghHd(g.t); h.Accept='application/vnd.github.raw+json';
+      r=await fetch(ghUrl(g,hpath(g))+'?ref='+encodeURIComponent(c),{headers:h});
+      if(r.status!==200){ ht.textContent=ghEr(r.status); return; }
+      d=JSON.parse(await r.text());
+      if(!d||d.v!==1||typeof d.items!=='object'||!d.items){ ht.textContent='That version is not in a format this app knows. Nothing was changed.'; return; }
+      ht.textContent='Restoring...'; await push(false,d);
+      ht.textContent=POK?'Done. That version is now the current one.':'Not finished. See the message under Sync now.';
+    }catch(e){ ht.textContent='Could not restore. Try again.'; console.error('v461.6c',e); }
+    finally{ btn.disabled=false; }
+  }
+  async function histLoad(){
+    var g=ghCfg(), r, a;
+    if(!g){ ht.textContent='Add your GitHub details first.'; return; }
+    hb.disabled=true; ht.textContent='Loading...';
+    try{ r=await fetch('https://api.github.com/repos/'+encodeURIComponent(g.u)+'/'+encodeURIComponent(g.r)+'/commits?path='+encodeURIComponent(hpath(g))+'&sha='+encodeURIComponent(g.b)+'&per_page=5',{headers:ghHd(g.t)});
+      if(r.status!==200){ ht.textContent=ghEr(r.status); return; }
+      a=await r.json(); hl.textContent='';
+      if(!a.length){ ht.textContent='No versions yet. Tap Sync first.'; hl.classList.add('hidden'); return; }
+      a.forEach(function(c,i){
+        var m=String((c.commit&&c.commit.message)||''), dv=m.split(' ').pop(), row=document.createElement('div'), sp=document.createElement('span'), b1=document.createElement('b'), s1=document.createElement('small'), bt, tm=0;
+        row.className='bp-row'; b1.textContent=when(Date.parse(c.commit.committer.date));
+        s1.textContent=(i===0?'Latest. ':'')+(dv===devId()?'From this device':dv.charAt(0)==='d'?'From another device':'');
+        sp.appendChild(b1); sp.appendChild(s1); row.appendChild(sp);
+        if(i>0){ bt=document.createElement('button'); bt.type='button'; bt.className='btn ghost sm'; bt.textContent='Restore this one';
+          bt.addEventListener('click',function(){ clearTimeout(tm); if(bt.getAttribute('data-c')!=='1'){ bt.setAttribute('data-c','1'); bt.textContent='Confirm restore'; tm=setTimeout(function(){ bt.removeAttribute('data-c'); bt.textContent='Restore this one'; },4000); return; } bt.removeAttribute('data-c'); bt.textContent='Restore this one'; histRestore(c.sha,bt); }); /* 461.7c3: label Confirm restore keeps the button the same width, one timer per button, the label goes back at once on the second tap */
+          row.appendChild(bt); }
+        hl.appendChild(row); });
+      hl.classList.remove('hidden'); ht.textContent='Pick a version to put back. Items made since stay.';
+    }catch(e){ ht.textContent=navigator.onLine===false?'You are offline.':'Could not load. Try again.'; console.error('v461.6c',e); }
+    finally{ hb.disabled=false; }
+  }
+  if(hb&&hl&&ht) hb.addEventListener('click',histLoad);
+  chip(); setInterval(chip,30000);
+  window.SYN={merge:mergeDocs,push:push,cy:cy,mine:mine,lsSnap:lsSnap,dbOpen:dbOpen,baseGet:baseGet,baseSet:baseSet,diff:diff,idbSnap:idbSnap,allSnap:allSnap,ser:ser};
+}catch(err){ console.error('v461.2a',err); } })();
+</script>
+<script>
 /* v303: a refresh keeps you where you are: Memebook, Flashcards (same deck) and the Quiz (same question). sessionStorage first; if the browser lost it, a copy in localStorage (mcq_scrlast) is used only when this load is a reload made less than 60 s after the last page change. A fresh start still opens Home. */
 (function(){ try{
   var SK='mcq_scr', DK='mcq_scrdeck', QK='mcq_scrquiz', LK='mcq_scrlast';
@@ -19909,6 +20697,10 @@ html.lap #dtBody{scrollbar-gutter:stable both-edges}
 html.lap .dti:hover,html.lap .dtib:hover{background:var(--line-soft)}
 html.lap .rdb:not(.on):not(.pri):not(:disabled):hover{background:var(--line-soft)}
 }
+/* v461.5b: sync status chip */
+.syChip{display:inline-block;margin:4px 0 2px;padding:2px 10px;border-radius:999px;font-size:12px;line-height:1.6;background:rgba(127,127,127,.16)}
+/* v461.6a: quiet heading */
+.bp .bp-h.bp-q{margin-top:calc(34px*var(--ds,1));font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 </style>
 <style id="lapOptCss">
 /* v400: Laptop mode options. The default choices add no class, so they change nothing. Every rule needs html.lap AND a wide window. */
@@ -22394,6 +23186,62 @@ html.lap #tpModal .mk-rule,html.lap #tpMarkModal .mk-rule{display:inline-flex}
 #cmModal.cmfs .mbox>#cmTools{flex-wrap:nowrap;gap:6px;overflow-x:auto}
 #cmModal.cmfs #cmTools .btn{flex:none;min-width:44px;padding-left:10px;padding-right:10px}
 #cmModal.cmfs .mbox>#cmMapBox{display:block!important;flex:1 1 0;min-height:0;max-height:none;margin:0;border:0;border-radius:0}
+/* v458.d2: a book name with no spaces (for example Robbins_and_Cotran_Pathologic_Basis_of_Disease_10th_Edition.pdf) ran out of the Drive message and was cut at the pane edge; now it breaks inside the line. ONLY #gdMsg. */
+#gdMsg{overflow-wrap:anywhere;word-break:break-word}
+/* v460.5: Laptop quiz layout (key mcq_qlay, script after v283). Only html.lap, window 1100px or more. html[data-qlay] = 2 (two sides) or 1 (one column) replaces the v392 half-and-half columns with a grid; the script places each block. No attribute = the old look. */
+#qlayGroup,#quiz .meta #qlayOpen{display:none}
+@media (min-width:1100px){
+html.lap #qlayGroup{display:block}
+html.lap #quiz .meta #qlayOpen{display:inline-flex;white-space:nowrap}
+html.lap[data-qlay] main.qwide{max-width:min(1500px,calc(100% - 2*(66px - 20px*var(--ds,1))))}
+html.lap[data-qlay="1"] main.qwide{max-width:min(1040px,calc(100% - 2*(66px - 20px*var(--ds,1))))}
+html.lap[data-qlay] #quiz:not(.hidden){display:grid;grid-template-columns:minmax(0,var(--qlay-a,68fr)) minmax(0,var(--qlay-b,32fr));column-gap:calc(32px*var(--ds,1));grid-auto-rows:2px;grid-auto-flow:row dense;align-items:start;align-content:start}
+html.lap[data-qlay="1"] #quiz:not(.hidden){grid-template-columns:minmax(0,1fr)}
+html.lap[data-qlay] #quiz>.meta.qlay-g,html.lap[data-qlay] #quiz>.navw.qlay-g,html.lap[data-qlay] #quiz>#qt.qlay-g{margin-top:calc(14px*var(--ds,1))}
+/* Quiz look is a side panel here, so the quiz stays in sight and changes live */
+html.lap #qlBox.qlsheet{left:auto;top:0;right:0;bottom:0;width:380px;max-width:none;max-height:none;margin:0;border-radius:0;border-width:0 0 0 1px}
+html.lap[data-qlopen] #quiz{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+html.lap[data-qlopen] main.qwide{margin-left:calc(66px - 20px*var(--ds,1));margin-right:384px;max-width:calc(100% - 384px - 66px + 20px*var(--ds,1))}
+}
+#qlayGroup .qlayw{display:flex;justify-content:space-between;margin:12px 0 2px;font-size:.875rem;font-weight:600}
+#qlayR{width:100%}
+#qlayBoard b{display:block;margin:10px 0 4px;font-size:.8125rem;color:var(--mute)}
+.qlaylist{min-height:44px;padding:4px;border:1px dashed var(--line);border-radius:calc(12px*var(--rs,1));display:flex;flex-direction:column;gap:4px}
+.qlaylist:empty::before{content:"Empty. Drag a part here.";font-size:.875rem;color:var(--mute);padding:8px}
+.qlayit{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:calc(10px*var(--rs,1));background:var(--card-2);font-size:.875rem;font-weight:600;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.qlayit span{flex:1;min-width:0}
+.qlayit button{flex:none;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:1rem;cursor:pointer}
+.qlayit button:hover{background:var(--line-soft)}
+.qlayit button:disabled{opacity:.25;cursor:default}
+.qlayit.drag{cursor:grabbing;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+/* v460.6: move mode = drag the parts directly on the quiz screen (Laptop, html[data-qmove]; script inside the v460.5 block). The four helper boxes are display:none until used (they must never show at the top left over Home). */
+#qmvBar,#qmvLine,#qmvTip,#qmvZone{display:none}
+html[data-qmove] #qmvBar{display:flex;align-items:center;gap:14px;position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:75;padding:8px 8px 8px 20px;border-radius:999px;background:var(--ink);color:var(--card);font-size:.9375rem;font-weight:600;box-shadow:var(--sh-3)}
+#qmvBar button{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+#qmvBar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html[data-qmove] #quiz>.qmv-p{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;outline:2px dashed var(--accent);outline-offset:2px}
+html[data-qmove] #quiz>.qmv-p *{pointer-events:none}
+html[data-qmove] #quiz>.qmv-p.qmv-d{opacity:.4;outline-style:solid;cursor:grabbing}
+#qmvLine.on{display:block;position:fixed;z-index:78;height:4px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 2px var(--card);pointer-events:none}
+#qmvZone.on{display:flex;align-items:center;justify-content:center;position:fixed;z-index:77;border:2px dashed var(--accent);border-radius:calc(14px*var(--rs,1));background:var(--card-2);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent);font-size:1rem;font-weight:700;pointer-events:none}
+#qmvZone.act{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+#qmvTip.on{display:block;position:fixed;z-index:79;padding:6px 12px;border-radius:10px;background:var(--ink);color:var(--card);font-size:.875rem;font-weight:600;box-shadow:var(--sh-3);pointer-events:none;white-space:nowrap}
+/* v461.1: the sync check card (read only) */
+.sy-out:empty{display:none}
+.sy-out{margin:8px 0 4px;padding:2px 14px;border:1px solid var(--line-soft);border-radius:calc(14px*var(--rs,1));background:var(--card)}
+.sy-out .sy-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:.9375rem;line-height:1.4}
+.sy-out .sy-r:first-child{border-top:0}
+.sy-out .sy-r span{flex:none;max-width:46%;color:var(--mute)}
+.sy-out .sy-r b{min-width:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.sy-out .sy-n{margin:0;padding:10px 0;border-top:1px solid var(--line-soft);font-size:.875rem;color:var(--mute)}
+/* v461.7c3: Earlier versions list (rows have no icon): divider from the left edge, 10px under the card above, the date never breaks, the button drops under the text only when both cannot sit side by side (320 px), Confirm restore is filled */
+.bp #syHistList{margin-top:calc(10px*var(--ds,1))}
+.bp #syHistList .bp-row{flex-wrap:wrap}
+.bp #syHistList .bp-row+.bp-row::before{left:0}
+.bp #syHistList .bp-row>span{flex:1 1 0;min-width:min-content}
+.bp #syHistList .bp-row b{white-space:nowrap}
+.bp #syHistList .bp-row .btn{flex:none;margin-left:auto;white-space:nowrap}
+.bp #syHistList .bp-row .btn[data-c="1"]{background:var(--accent);color:var(--accent-ink)}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
