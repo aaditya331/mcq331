@@ -36,11 +36,19 @@ PHASE 0 (the user's earlier request, still open):
 PHASE 1 SHELL AND HOME (F1, F3 to F7):
 [x] 464.1 DONE (Full screen button off by default; script hsDef/hsGet + 1 CSS rule at the end of uiCss): hsDef.hide is now ['sub','fs'], so a new user or Reset Home has no floating #fsBtn on Home, Tracker, Papers and the quiz. ONE time (new flag key mcq_fsmig='1') hsGet adds 'fs' to a SAVED mcq_home whose hide list lacked it and saves it; after that the Home switch 'Full screen button' (Settings > Home) shows the button again and it stays. #fsBtn, its code and its click handler are untouched (the side menu item and the F key still work, a click on the hidden button still runs). The quiz top corner: the closed pencil button moves to the corner when the button is off (body:has(#fsBtn.hs-off) #quiz .tools:not(.on){right:14px}, phones). Padding rules for Home header, hub bar and apphead already follow hs-off. TESTED in headless Chromium (phone 393x851 and laptop-width 1280x800): fresh user = no button on Home, Tracker, Papers, Timer, quiz corner tools at 14 px; a saved mcq_home {hide:['sub']} became ['sub','fs'] once and the Home switch showed OFF; switch ON shows the button (quiz tools back at 66 px), it stays after reload (hide list no longer has fs), switch OFF hides it again; the side menu item 'Full screen' still enters full screen (fsBtn gets class on, real full screen); Timer F key and double click still turn the Timer full screen on and off; 0 page errors. NOT tested: the quiz screen itself with a running quiz (only the computed CSS of the pencil button), a real phone. OPEN: 464.2. -- original line: Full screen button: remove the floating #fsBtn from Home, Tracker, Papers (keep #fsBtn and its code and storage key, hide it by default; the Home switch 'Full screen button' stays and still shows it for users who want it; the side menu item stays). Check that Timer double tap and F key still work.
 [x] 464.2 DONE (one tile style; hsDef/hsGet/hsApply/hsUi/click handler + 3 subtitles in the Tools row markup + 1 chip row in Settings > Home + CSS at the end of uiCss): the five tiles (Tracker, Timer, Papers in #toolTiles; Memebook, Flashcards in #qTiles) now share ONE look. New choice Settings > Home > 'Tile style' (chips data-ti): 'Icons and subtitle' (default: icon top left, title, 2 line subtitle) or 'Icons only' (icon over a centred label, no subtitle, both rows 3 columns so the tiles have the same width, 2 columns at 359 px and less). 'Tile size' (Compact, Large; data-ts) now applies to BOTH rows (class ts-l on #toolTiles and #qTiles; the old Memebook/Flashcards row look is gone, except for the one tile case #qTiles.one which keeps its row look with the chevron). Saved as mcq_home.ti 'sub'|'icon' (hsDef.ti 'sub'); Reset Home resets it; order and on/off switches untouched. New subtitles: Tracker 'Goals and routine', Timer 'Focus and breaks', Papers 'Practice papers' (change the text if a better one comes to mind). Classes: #toolTiles/#qTiles get ti-i (icons only) and ts-l. Laptop mode (html.lap) hides the Home tiles as before, nothing changed there. TESTED in headless Chromium: 393 and 320 wide, compact and large, both styles: no word breaks or overflow, same icon size and tap area of every tile (84 px and more), the style and size chips save and apply to both rows, Reset Home restores, one tile case, tiles still open Tracker, Memebook (mfFeed) and Flashcards (akScr) exactly as before, 1280 normal width, 0 page errors. NOT checked: a real phone, dark and AMOLED by eye (colours use the existing tokens). OPEN: 464.3. -- original line: Home tiles: one tile style for Tracker, Timer, Papers, Memebook, Flashcards; add a choice in Settings > Home (Icons only, Icons and subtitle), keep Compact or Large, keep order and on or off switches.
-[ ] 464.3 Home Subjects card: whole row opens the subject, drag handle only in a Reorder mode or on long press, kebab keeps the actions, one plus button, empty state keeps Add subject, the Search chapters box shows only when there are 6 or more subjects (or a switch). Move 'Delete old library sets' to Settings > Backup and sync > 'Old library' (hidden when there is none) and fix its text.
-[ ] 464.4 Home Mock test card: no dotted placeholder, one compact line (last score, questions answered) and the chart only when there are enough points.
+[x] 464.3a DONE (qrRender: Search chapters shows only with 6+ subjects or while a search is typed; #oldRow moved to end of Settings > Backup and sync, new text).
+[x] 464.3a1 DONE (phone bug, reader long press pill: AI logos use navigator.share on phones; Prompt opens without a selection and focuses inside the tap). NOT reproduced headless: wait for the user's phone report.
+[x] 464.3b DONE (qtRender/qtClick: whole subject row opens; subject and chapter handles only after Subjects menu > Reorder, Done ends it (no long press); header + hidden when the empty state shows Add subject).
+[x] 464.4 DONE (mkCardRender: #mkStat shown as one line, last score + questions answered; mkGraphRender: no placeholder, chart only with practice on 3+ days of the last 30; big number removed from the chart top).
+[x] 464.4a DONE (user request before 464.5: full screen mind map; JS block 'v464.4a' right after the Esc listener of block v458.40b9g4c2 + 3 small lines in cmFsEnter and cmFsExit, CSS block 'v464.4a' at the end of uiCss; no HTML, no ids, no storage keys). HOLD THE RIGHT MOUSE BUTTON AND DRAG = the map follows the mouse (up, down, left, right) in full screen only; mouse only (touch keeps its native scroll), left click still opens and closes a box, the browser menu is off on the map in full screen, no wheel scroll while the map is held, a grabbing hand shows while moving. Because Fit makes the map exactly as wide as the screen, mouse devices ((hover:hover) and (pointer:fine)) get room around the map in full screen: padding 50vh 50vw on the svg, so it can be moved in every direction at any zoom; full screen opens with the map at its old place and leaving restores the old scroll. The top bar shows 'Mind map . Hold the right mouse button and drag to move' on mouse devices. Classes cmpan, functions cmPanHome, var cmPanSave.)
 PHASE 2 NAVIGATION (F2, F8):
-[ ] 464.5 One top bar for Tracker, Timer, Papers, Memebook, Flashcards (menu or back on the left, title, a single actions area on the right), no floating round buttons.
-[ ] 464.6 Quiz top area: clean bar (Home, progress, Draw, More with Full screen inside), number strip scrolls with a fade and is never cut by the Index and timer pills, Laptop Quiz look pill kept (463.3 switch). Draw tool: CSS placement only.
+[x] 464.5a DONE (Flashcards top bar; ONE JS string, the Back button markup in the #akScr builder: svg arrow class akbi added, arrow glyph now in span akbg, text span akbw unchanged; plus CSS block 'v464.5a' at the end of uiCss). NEW TOKENS (= the numbers of the hub bar #appHead): --bar-h 56px, --bar-pad 12px, --bar-gap 8px, --ibtn 44px, --ibtn-r 12px: use them in 464.5b and 464.5c. WHAT (html:not(.lap) only, Laptop mode untouched): Back = 44 px icon button without text on every Flashcards screen; on every screen except Study, Browse cards and Select (they keep their own header until 464.21) .akhead is a sticky full width bar, 56 px with its 1 px line below and a bold --fs-head title, and the header buttons Add (accent), Statistics, Settings are 44 px square icon buttons in the same look as the Home header buttons (.btn.sm.ghost); at 360 px and below the gap is 4 px so 'Flashcards' fits at 320.
+[x] 464.5b DONE (Memebook top bar; CSS only, block 'v464.5b' at the end of uiCss, html:not(.lap) only, no HTML, id or JS change): .mftop = the bar numbers of 464.5a (56 px high including its 1 px line, 12 px sides, 8 px gap, 4 px at 360 px and below); Back, Refresh, Saved and Plus are 44 px rounded squares (--ibtn, --ibtn-r) with a soft border and the accent icon = the same look as the hub and Flashcards bars; they never shrink any more (at 320 px they were squeezed into ovals); the memebook wordmark is the title and takes the space that is left, size clamp(18px,6.2vw,24px) (it is a logo, so no token and no Text size scaling); the Saved button keeps its own blue when it is on (rule .mfib.on untouched, selectors use :not(.on)); chips row stays under the bar, now 12 px at the sides and 8 px above and below (was 10 px and 2 px), the sticky top is 113 px (was about 112). TESTED in headless Chromium: 320, 340, 360, 375, 393, 412 and 600 px x Text size default, 2 and 6 = bar 56 px, 4 buttons exactly 44x44, wordmark never clipped, no sideways scroll; light, dark and AMOLED look right; real taps: Refresh keeps the feed, Plus opens the Add posts sheet and its Cancel (#mfX) closes it, Saved turns blue and stays 44x44, Back asks 'Do you want to exit Memebook?' (#dlgNo keeps the feed, #dlgOk closes it); Laptop mode 1280 px top 210 px pixel for pixel the same as before; 0 console errors. NOT TESTED: a real phone, a global font file chosen by the user (the wordmark is clipped by about 20% only if a very wide font such as OpenDyslexic were forced onto it at 320 px; the Font choice is a quiz-page setting, so it should not reach it).
+[x] 464.5b1 DONE (Memebook post action row; CSS only, block 'v464.5b1' at the end of uiCss, phones max-width 600px and html:not(.lap) only, one rule: html:not(.lap) .mffeed .mfact button{flex:1 1 auto}): CAUSE = the three buttons were equal thirds (flex:1 = basis 0) and three equal columns need 3 x the width of the longest label, so 'Comment' wrapped at 320 px already at the normal text size. NOW each button is as wide as its label plus an equal share of the free space (the labels need about 232 px at the normal size, the row is 296 px at 320 px), buttons stay 48 px high; the widths now differ by up to about 40 px (Like 83, Comment 120, Share 94 at 320 px). MEASURED (real line count with a Range, NOT the button height: two lines still fit in the 48 px minimum, so the old height check missed the wrap): ONE LINE at 320 px for Text size 1 to 3, at 340, 360, 393 and 412 px for Text size 1 to 4; Text size 6 (175%) still wraps on every phone but now all three buttons wrap together (before only Comment did); wide windows and Laptop mode keep flex 1 1 0% (checked 700 and 1280 px). TESTED: light, dark, AMOLED, real taps (Like turns blue and keeps one line, Comment opens the comments sheet), 0 console errors. NOT TESTED: a real phone, a Share to a real app. HOW TO TEST WRAPS NEXT TIME: count line boxes with document.createRange().getClientRects() (distinct tops), never the element height.
+[x] 464.5c DONE (hub bar #appHead on Tracker, Timer, Papers; CSS only, block 'v464.5c' at the end of uiCss, html:not(.lap) only, no HTML, id or JS change): the Menu button #appBack (id kept) is now the 44 px rounded square (--ibtn, --ibtn-r) instead of 40 px, centred in the bar (y 5.5); its look (soft border, accent icon, 12 px radius) already was the reference look and is not touched; the bar now reads --bar-h, --bar-pad and --bar-gap (same values as before, so nothing moved: bar 56 px, the Tracker and Timer iframes still start at y 56) and has the 4 px gap at 360 px and below like the Memebook and Flashcards bars, so the title starts at the same place on every screen (x 64, or 60 at 360 px and below). The :has(#fsBtn...) rule that reserves 24 px + --hubh on the right while the Full screen button is on is more specific and still wins (checked: padding-right 74 px, Menu still at x 12). The Timer's own controller bar (APPS.timer, inside its iframe) was not touched. CHECKED: no round floating button is left on the three screens (#fsBtn is hidden, class hs-off; no small fixed element at all); the Tracker tab row (Routine, Chapters, Notes) sits clear below the bar. TESTED in headless Chromium: 320, 360, 393 and 412 px on all three screens (bar 56 px, button 44x44, no sideways scroll), light, dark and AMOLED (Tracker), real taps on the Menu button in the centre and at the new lower edge open the side menu on all three screens and mark the current screen, its Home item returns Home; pixel for pixel the same as before: Home, Laptop Home, Laptop Tracker (bar hidden), the Flashcards bar and the Memebook bar; 0 console errors. NOT TESTED: a real phone.
+[x] 464.5c1 DONE (Home header buttons; CSS only, block 'v464.5c1' at the end of uiCss, html:not(.lap) only, no HTML, id or JS change, .iconbtn itself untouched): Menu #hsMenuBtn, Search #sqBtn and Settings #setBtn are now 44x44 (--ibtn, --ibtn-r) instead of 40x40; their look is not touched. Their 4 px top margin is 0, so the header row stays 44 px high (y 28 to 72) and NOTHING below it moves. The gap Menu to title is 8 px (title still at x 72); at 360 px and below it is 4 px (same breakpoint and gap as the 464.5 bars, title at x 68) so the title stays on ONE line. TESTED in headless Chromium: sweep of every width 318 to 600 px = title on one line and no sideways scroll everywhere (the OLD file wrapped the title at 341 to 343 px, now fixed as a side effect); pixel compare of everything below y 80 = identical at 393 and 320 (light), 393 dark and AMOLED, 1280 not Laptop; LAPTOP MODE 1280x800 = identical over the whole page (search icon top right still 40 px at x 1208); points 2 to 4 px outside the old buttons now hit the buttons (elementFromPoint); real taps on the lower edge open the side menu, Search and Settings; switches checked at 320 and 393: Search off, Full screen button on, both; 0 console errors. NOT TESTED: a real phone. NEXT = 464.6. -- original line: Home header buttons (found in 464.5c): Menu #hsMenuBtn, Search #sqBtn and Settings #setBtn are .btn.ghost.sm.iconbtn = 40 px (rule .iconbtn{width:40px;height:40px}, shared); make them 44 px with --ibtn and --ibtn-r on Home only (not Laptop mode, check the Laptop search icon top right), keep the title on one line at 320 px, keep their look; do not change .iconbtn itself (other screens use it).
+[x] 464.6a DONE (quiz top bar part 1; CSS only, block 'v464.6a' at the end of uiCss, phones max-width 600px and height over 500 px (not a phone held sideways), html:not(.lap) only, no HTML, id or JS change, the Draw tool and #penBtn are not touched): #quiz .meta is now a grid. Row 1 sits in the same band as the floating Home and Draw buttons (y 10 to 54): [room for Home] [free space, kept for the progress text] [Index] [timer] [room for Full screen and Draw]. Row 2 is the number strip over the FULL width (353 px at 393 px, was 207 px), so the pills no longer cut it, only its own edge fade does. The question now starts at y 120 (was 134). The room on the left and right is worked out from the buttons that really are there, with the variables --qh (Home, 66 px from the edge, 0 when Quiz look > Buttons has Home off = html[data-qbh=0]), --qb (Draw, 52 px only while it sits in the top corner: not while drawing, not when html[data-qbp=0]) and --qa (Full screen, 52 px only while it is on: not with hs-off or hidden). Calm mode (strip and timer hidden) still works: the grid just has no second row. At 360 px and below Index has 12 px side padding and the timer 6 px gap so that all four fit at 320 px with the Full screen button on. TESTED in headless Chromium with a real quiz: widths 320, 360, 393, 412 (no overlap between pills and Home, Draw, Full screen, no sideways scroll, 8 px gap to the buttons); Full screen button ON at 320 and 393; drawing ON (Draw moves to the bottom, pills move right); Home off; Draw off; Calm mode; long timer text '12m 30s'; 100 questions (strip scrolls to the current number after 40 Next, fades on both sides); real taps: Index opens the index window, the timer pill toggles, Home goes Home; light, dark and AMOLED looked at; pixel for pixel the same as before: Laptop mode 1280x800, 1280x800 not Laptop, 700x900, 601x900, phone sideways 568x320 and 740x360; 0 console errors. NOT TESTED: a real phone, exam mode countdown #cd (below this row, not touched). OPEN: 464.6b. -- original line: Quiz top area: clean bar (Home, progress, Draw, More with Full screen inside), number strip scrolls with a fade and is never cut by the Index and timer pills, Laptop Quiz look pill kept (463.3 switch). Draw tool: CSS placement only.
+[ ] 464.6b Quiz top bar part 2: progress text in the free middle of row 1 (for example '3 / 14', small JS line that reads the current question, or reuse an existing element if one is found: check #qmsum first; must follow Calm mode and the empty states), and the round Full screen button (when the user switched it on) moves inside the quiz More (#qmore) as one row, so the top corner has only Home and Draw; the Laptop mode Quiz look pill stays. Check 320, 360, 393, 412, 1280, light, dark, AMOLED.
 PHASE 3 WINDOWS (F9 to F16), always check each window alone and on a real flow:
 [ ] 464.7 Shell tokens for all windows (title size, X hit area 44 px, footer layout, sticky footer) and tap target fixes for the 'i' buttons, close X, 22 px checkboxes, 48x28 switches. CSS only.
 [ ] 464.8 Library windows: Sets (qsModal, qsMoreModal, qsRenameModal, qsAttemptsModal, historyModal, libMoreModal 'Set'), subject and chapter windows (qtQModal, qtDelModal, qcModal, qaModal, aqPick, aqModal): same footers, menus ordered (frequent first, Delete last and apart).
@@ -2436,6 +2444,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
         <button class="lmore" id="qtMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qtMenu" aria-label="Subjects actions" title="Subjects actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
         <div class="lmenu hidden" id="qtMenu" role="menu" aria-label="Subjects actions">
           <button type="button" role="menuitem" id="qtImpSyl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg>Import syllabus</button>
+          <button type="button" role="menuitem" id="qtReoBtn" class="hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg><span>Reorder</span></button>
         </div>
       </div>
     </div>
@@ -2448,10 +2457,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
         <div id="qrBody"></div>
       </div>
       <div id="qtList"></div>
-      <div class="row hidden" id="oldRow">
-        <button class="btn ghost danger" id="oldDel" type="button">Delete old library sets</button>
-        <small id="oldInfo"></small>
-      </div>
+      
       
       <details class="g" style="display:none">
         <summary><span>Backup / restore</span><small id="bakSub">Save or load a library file</small></summary>
@@ -3673,6 +3679,11 @@ Why A: Why A is wrong.</pre>
       <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ghTwo" type="button">2-step way: save, then open GitHub</button></div></details>
       </div>
     </details>
+      <div class="row hidden" id="oldRow">
+        <b>Old library</b>
+        <small id="oldInfo"></small>
+        <button class="btn ghost danger" id="oldDel" type="button">Delete old sets</button>
+      </div>
       </div>
     </details>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
@@ -4749,7 +4760,7 @@ function oldSets(){ return lib().filter(function(y){ return (y.f||'').charAt(0)!
 function oldUi(){
   var n=oldSets().length, r=$('oldRow'); if(!r) return;
   r.classList.toggle('hidden',!n);
-  $('oldInfo').textContent=n?('Old library: '+n+(n===1?' set':' sets')+'. Press Backup library first.'):'';
+  $('oldInfo').textContent=n?(n+(n===1?' set':' sets')+' from the old library '+(n===1?'is':'are')+' still stored. Make a backup first, then delete if you no longer need '+(n===1?'it.':'them.')):'';
 }
 function oldDelete(){
   var list=oldSets(), n=list.length; if(!n){ oldUi(); return; }
@@ -4759,7 +4770,7 @@ function oldDelete(){
   saveSessMap(map);
   saveLib(lib().filter(function(y){ return (y.f||'').charAt(0)===QT_MARK; }));
   pres.forEach(function(p){ picMovePrefix(p,null,'','',function(){}); });
-  lmOk('Deleted '+n+(n===1?' old set':' old sets')+' from the old library.');
+  appAlert('Deleted '+n+(n===1?' old set':' old sets')+' from the old library.');
   renderLib();
 },{yes:'Delete',danger:true});
 }
@@ -8063,6 +8074,7 @@ function qtIc(x){
 }
 /* v451.1c: small line under a chapter name = sets and mistakes, from the data qtRender already reads (qtChData), no extra work */
 function qtChLine(d){ var n=0,m=0; try{ n=d.rows.length; m=d.miss||0; }catch(e){} return (n?n+(n===1?' set':' sets'):'No sets yet')+(m?' \u00b7 '+m+' mistaken':''); }
+var qtReo=false; /* v464.3b: drag handles show only in Reorder mode */
 function qtRender(){
   var box=$('qtList'); if(!box) return;
   var a=qtSubs(), h='';
@@ -8072,6 +8084,10 @@ function qtRender(){
     if(qtMenuId!==qtPrevMenu){ qtOpenId=null; } else { qtMenuId=null; qtQSid=null; }
   }
   qtPrevMenu=qtMenuId;
+  var canReo=a.length>1||a.some(function(x){ return x.ch.length>1; }); if(!canReo) qtReo=false;
+  var rb=$('qtReoBtn'); if(rb){ rb.classList.toggle('hidden',!canReo); rb.lastChild.textContent=qtReo?'Done reordering':'Reorder'; }
+  $('qtAddSub').classList.toggle('hidden',!a.length); /* one Add button: the empty state has its own */
+  if(qtReo) h+='<div class="row qtreo"><small>Drag the dots to reorder.</small><button class="btn sm" type="button" data-a="reo">Done</button></div>';
   if(qtEd && qtEd.k==='as') h+='<div class="qts"><div class="qts-h">'+qtEditRow('New subject name','','Subject name, for example Anatomy')+'</div></div>';
   if(!a.length && !(qtEd&&qtEd.k==='as')) h+='<div class="qtempty"><div class="qte-t">Add your first subject.</div><button class="btn sm qte-add" type="button">Add subject</button></div>';
   a.forEach(function(x){
@@ -8079,7 +8095,7 @@ function qtRender(){
     var CGRIP_='<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg>';
     h+='<div class="qts"><div class="qts-h">';
     if(qtEd&&qtEd.k==='rs'&&qtEd.s===x.id) h+=qtEditRow('Subject name',x.name,'Subject name');
-    else h+=(a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n qts-ni" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+qtIc(x)+'<span class="qts-tx">'+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></span></button>'+'<button class="qts-arrow" type="button" data-a="sm" data-s="'+esc(x.id)+'" aria-label="Subject menu" title="Subject menu" aria-expanded="'+(qtMenuId===x.id?'true':'false')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>'+'<button class="qts-x" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'" aria-label="'+(open?'Close chapters':'Open chapters')+'" title="'+(open?'Close chapters':'Open chapters')+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?'90':'0')+'deg)"><path d="M9 5l7 7-7 7"/></svg></button>';
+    else h+=(qtReo&&a.length>1?'<button class="qtg" type="button" data-a="gp" data-s="'+esc(x.id)+'" title="Drag to move this subject" aria-label="Move subject. Drag it, or press Up or Down arrow."><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></button>':'')+'<button class="qts-n qts-ni" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'">'+qtIc(x)+'<span class="qts-tx">'+esc(x.name)+'<small>'+n+(n===1?' chapter':' chapters')+'</small></span></button>'+'<button class="qts-arrow" type="button" data-a="sm" data-s="'+esc(x.id)+'" aria-label="Subject menu" title="Subject menu" aria-expanded="'+(qtMenuId===x.id?'true':'false')+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>'+'<button class="qts-x" type="button" data-a="tg" data-s="'+esc(x.id)+'" aria-expanded="'+(open?'true':'false')+'" aria-label="'+(open?'Close chapters':'Open chapters')+'" title="'+(open?'Close chapters':'Open chapters')+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+(open?'90':'0')+'deg)"><path d="M9 5l7 7-7 7"/></svg></button>';
     h+='</div>';
     if(qtMenuId===x.id){
       var sid_=esc(x.id), qm_=null; try{ qm_=qtQuestionMap(x.id); }catch(e){ qm_=null; }
@@ -8105,7 +8121,7 @@ function qtRender(){
         if(isRc) h+='<div class="qtc">'+qtEditRow('Chapter name',c.name,'Chapter name')+'</div>';
         else {
           var sd='data-s="'+esc(x.id)+'" data-c="'+esc(c.id)+'"';
-          h+='<div class="qch">'+(n>1?'<button class="qcg" type="button" data-a="cgp" '+sd+' title="Drag to move this chapter" aria-label="Move chapter. Drag it, or press Up or Down arrow.">'+CGRIP_+'</button>':'')+'<div class="qch-n">'+esc(c.name)+'<small>'+qtChLine(cd)+'</small></div><div class="qch-b"><button class="qb" type="button" data-a="pf" '+sd+'>PDF</button><button class="qb p" type="button" data-a="pr" '+sd+'>Practice</button><button class="qb" type="button" data-a="cm" '+sd+'>More</button></div></div>';
+          h+='<div class="qch">'+(qtReo&&n>1?'<button class="qcg" type="button" data-a="cgp" '+sd+' title="Drag to move this chapter" aria-label="Move chapter. Drag it, or press Up or Down arrow.">'+CGRIP_+'</button>':'')+'<div class="qch-n">'+esc(c.name)+'<small>'+qtChLine(cd)+'</small></div><div class="qch-b"><button class="qb" type="button" data-a="pf" '+sd+'>PDF</button><button class="qb p" type="button" data-a="pr" '+sd+'>Practice</button><button class="qb" type="button" data-a="cm" '+sd+'>More</button></div></div>';
         }
       });
       if(qtEd&&qtEd.k==='ac'&&qtEd.s===x.id) h+='<div class="qtc">'+qtEditRow('New chapter name','','Chapter name')+'</div>';
@@ -8216,9 +8232,12 @@ function qtDeleteSelectedChapters(){
 }
 
 function qtClick(e){
-  var b=e.target.closest?e.target.closest('button[data-a]'):null; if(!b) return;
+  var b=e.target.closest?e.target.closest('button[data-a]'):null;
+  if(!b&&e.target.closest){ var hd=e.target.closest('.qts-h'); if(hd&&!e.target.closest('button,input,label,a')) b=hd.querySelector('button.qts-x'); } /* v464.3b: whole row opens */
+  if(!b) return;
   var act=b.getAttribute('data-a'), sid=b.getAttribute('data-s'), cid=b.getAttribute('data-c');
   if(act==='gp'||act==='cgp') return;
+  if(act==='reo'){ qtReo=false; qtRender(); return; }
   if(act==='sm'){qtMenuId=(qtMenuId===sid)?null:sid;qtQSid=null;qtEd=null;qtRender();return;}
   if(act==='qopen'){qtQSid=(qtQSid===sid)?null:sid;qtMenuId=sid;qtRender();return;}
   if(act==='qshow'){qtOpenQuestions(sid,b.getAttribute('data-qm')||'all');return;}
@@ -8293,6 +8312,7 @@ function qrRender(){
   var subs=qtSubs(), total=0, h='';
   subs.forEach(function(x){ total+=x.ch.length; });
   top.classList.toggle('hidden',!total);
+  $('qrFind').parentNode.classList.toggle('hidden',subs.length<6&&!qrQ); /* v464.3a */
   var q=qrQ.trim().toLowerCase(), searching=!!(total&&q);
   $('qrClear').classList.toggle('hidden',!qrQ);
   $('qtList').classList.toggle('hidden',searching&&!qtEd);
@@ -9108,6 +9128,7 @@ function isImport(){
 }
 function isOpen(){ $('isSrc').value=''; $('isErr').textContent=''; $('isOff').value=''; aiSelSync(); $('isModal').classList.remove('hidden'); }
 function isClose(){ $('isModal').classList.add('hidden'); }
+$('qtReoBtn').addEventListener('click',function(){ qtMenuShow(false); qtReo=!qtReo; qtRender(); });
 $('qtImpSyl').addEventListener('click',function(){ qtMenuShow(false); isOpen(); });
 $('isCopy').addEventListener('click',function(){ qtSend(isText(),this,'Copy message and open AI','syllabus'); });
 $('isGo').addEventListener('click',isImport);
@@ -9548,18 +9569,49 @@ var cmFsZoom=1;
 function cmFsOn(){ return $('cmModal').classList.contains('cmfs'); }
 function cmFsEnter(){
   if(!cmTree||cmFsOn()) return;
-  cmFsZoom=cmZoom; $('cmFsT').textContent=(cmCtx&&cmCtx.cn)||'Chapter map';
+  cmFsZoom=cmZoom; cmPanSave={x:$('cmMapBox').scrollLeft,y:$('cmMapBox').scrollTop}; $('cmFsT').textContent=(cmCtx&&cmCtx.cn)||'Chapter map';
   $('cmModal').classList.add('cmfs');
   $('cmFitBtn').click(); /* fit the width of the big screen */
+  cmPanHome();
 }
 function cmFsExit(){
   if(!cmFsOn()) return;
   $('cmModal').classList.remove('cmfs'); cmZoom=cmFsZoom; if(cmTree) cmDraw();
+  if(cmPanSave){ var pb=$('cmMapBox'); pb.scrollLeft=cmPanSave.x; pb.scrollTop=cmPanSave.y; cmPanSave=null; } /* v464.4a: the map is back where it was */
 }
 $('cmFull').addEventListener('click',cmFsEnter);
 $('cmFsBack').addEventListener('click',cmFsExit);
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest?e.target.closest('#cmClose'):null; if(b&&cmFsOn()){ e.stopImmediatePropagation(); e.preventDefault(); cmFsExit(); } },true);
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&cmFsOn()&&!$('cmModal').classList.contains('hidden')){ e.stopImmediatePropagation(); e.preventDefault(); cmFsExit(); } },true);
+/* ===== v464.4a: full screen mind map: hold the RIGHT mouse button and drag to move the map up, down, left and right (the map follows the mouse). Mouse only: touch keeps its own scrolling and the left button still opens and closes a box. The browser menu is off on the map in full screen. CSS block 'v464.4a' at the end of uiCss: room around the map (so it can be moved at any zoom; mouse devices only), a grabbing hand while moving, one hint line in the top bar. ===== */
+var cmPanSave=null;
+function cmPanHome(){ /* full screen just opened: the map starts where it was, before the room around it was added */
+  var b=$('cmMapBox'), s=b.querySelector('svg'); if(!s) return;
+  var c=getComputedStyle(s); b.scrollLeft=parseFloat(c.paddingLeft)||0; b.scrollTop=parseFloat(c.paddingTop)||0;
+}
+(function(){
+  var box=$('cmMapBox'), g=null;
+  function stop(){
+    if(!g) return; var id=g.id; g=null; box.classList.remove('cmpan');
+    try{ if(box.hasPointerCapture(id)) box.releasePointerCapture(id); }catch(x){}
+  }
+  box.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse'||e.button!==2||!cmFsOn()) return;
+    stop(); e.preventDefault();
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop};
+    try{ box.setPointerCapture(e.pointerId); }catch(x){}
+    box.classList.add('cmpan');
+  });
+  box.addEventListener('pointermove',function(e){
+    if(!g||e.pointerId!==g.id) return;
+    if(!(e.buttons&2)||!cmFsOn()){ stop(); return; } /* the button was let go (or full screen was left) where we did not see it */
+    e.preventDefault();
+    box.scrollLeft=g.l-(e.clientX-g.x); box.scrollTop=g.t-(e.clientY-g.y);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){ box.addEventListener(n,function(e){ if(g&&e.pointerId===g.id) stop(); }); });
+  box.addEventListener('wheel',function(e){ if(g) e.preventDefault(); },{passive:false}); /* no wheel scroll while the map is held: the map would jump */
+  box.addEventListener('contextmenu',function(e){ if(cmFsOn()||g) e.preventDefault(); }); /* Windows sends the menu when the button goes up, Mac and Linux when it goes down */
+})();
 function cmOpen(sid,cid){
   var f=qtFind(sid,cid); if(!f.sub||!f.ch) return;
   cmCtx={sid:sid,cid:cid,sn:f.sub.name,cn:f.ch.name}; cmTxt=false; cmV='out';
@@ -12118,30 +12170,23 @@ function mkGraphRender(){
   var on=mkGraphOn(), lb=$('mkGraphLbl'); if(lb&&lb.parentNode) lb.parentNode.setAttribute('aria-checked',on?'true':'false'); /* v450.3c: the label stays 'Show graph', the switch shows the state */
   box.classList.toggle('hidden',!on); if(!on) return;
   var ts=mkFirstSeen(), total=ts.length, DAYS=30, W=300, H=80;
-  if(!total){ box.innerHTML='<div class="mkg-empty"><svg class="mkg-flat" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="0,15 300,15" vector-effect="non-scaling-stroke"/><polyline class="mkg-dot" points="300,15 300,15" vector-effect="non-scaling-stroke"/></svg><p>Practice questions to start your graph.</p></div>'; return; }
+  
   var d0=new Date(); d0.setHours(0,0,0,0); var today=d0.getTime(), DAY=864e5, start=today-(DAYS-1)*DAY;
   var base=0, per=[]; for(var i=0;i<DAYS;i++) per.push(0);
   ts.forEach(function(t){ if(t<start) base++; else { var ix=Math.min(DAYS-1,Math.floor((t-start)/DAY)); per[ix]++; } });
+  if(per.filter(function(n){ return n>0; }).length<3){ box.innerHTML=''; box.classList.add('hidden'); return; } /* v464.4: needs practice on 3 days out of the last 30 */
   var cum=[], c=base; per.forEach(function(n){ c+=n; cum.push(c); });
   var lo=base, hi=Math.max(total,base+1), pts=cum.map(function(v,i){ return (i*W/(DAYS-1)).toFixed(1)+','+(H-(v-lo)/(hi-lo)*H).toFixed(1); });
   var gain=total-base;
-  box.innerHTML='<div class="mkg-top"><div class="mkg-n">'+total+'<small>unique questions</small></div><span class="mkg-cap'+(gain>0?'':' z')+'">+'+gain+' in 30 days</span></div>'+
+  box.innerHTML='<div class="mkg-top"><span class="mkg-cap'+(gain>0?'':' z')+'">+'+gain+' in 30 days</span></div>'+
     '<svg class="mkg-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Unique questions practiced, last 30 days: '+total+' in total, '+gain+' new"><path d="M0,'+H+' L'+pts.join(' L')+' L'+W+','+H+' Z"/><polyline points="'+pts.join(' ')+'" vector-effect="non-scaling-stroke"/><polyline class="mkg-dot" points="'+pts[pts.length-1]+' '+pts[pts.length-1]+'" vector-effect="non-scaling-stroke"/></svg>';
 }
 function mkCardRender(){
-  var rs=mkRecs(), st=$('mkStat');
-  if(!rs.length){ st.className='mk-stat empty'; st.removeAttribute('aria-label'); st.textContent='No mock test taken yet. Your first one will start your progress graph.'; }
-  else {
-    var l=rs[rs.length-1], pc=mkPct(l), pv=rs.length>1?rs[rs.length-2]:null, d=pv?Math.round((pc-mkPct(pv))*10)/10:null;
-    var vals=rs.slice(-8).map(mkPct), dh='', lab='Last mock test '+pc+' percent';
-    if(d!==null){
-      var cls=d>0?'up':d<0?'dn':'', sym=d>0?'\u25b2 +':d<0?'\u25bc \u2212':'\u2013 ', ab=Math.abs(d);
-      dh='<span class="mks-d '+cls+'">'+sym+esc(String(ab))+' points vs previous</span>';
-      lab+=', '+(d>0?'up ':d<0?'down ':'no change, ')+(d?ab+' points from the previous test':'');
-    }
-    st.className='mk-stat has'; st.setAttribute('aria-label',lab);
-    st.innerHTML='<div class="mks-main"><div class="mks-pct">'+esc(String(pc))+'<small>%</small></div><div class="mks-meta">'+dh+'<span>'+esc(mkNum(l.marks))+' / '+esc(mkNum(l.max))+' marks \u00b7 '+esc(mkAgo(l.at))+'</span><span>'+rs.length+(rs.length===1?' test':' tests')+' taken</span></div></div>'+(vals.length>1?'<div class="mks-trend">'+mkSpark(vals)+'<span class="mks-cap">Last '+vals.length+' tests</span></div>':'');
-  }
+  var rs=mkRecs(), st=$('mkStat'), qn=0; /* v464.4: one compact line */
+  try{ qn=mkFirstSeen().length; }catch(e){}
+  var line=rs.length?'Last mock '+mkPct(rs[rs.length-1])+'%':'No mock test yet';
+  if(qn) line+=' \u00b7 '+qn+(qn===1?' question answered':' questions answered');
+  st.className='mk-stat mk-one'; st.textContent=line;
   try{ mkGraphRender(); }catch(e){}
 }
 function mkMenuShow(on){ $('mkMenu').classList.toggle('hidden',!on); $('mkMenuBtn').setAttribute('aria-expanded',on?'true':'false'); }
@@ -13854,7 +13899,7 @@ function akPickList(){
 }
 (function(){
   var d=akEl('div','hidden'); d.id='akScr'; d.setAttribute('role','dialog'); d.setAttribute('aria-labelledby','akTitle');
-  d.innerHTML='<div class="akwrap"><div class="akhead"><button class="btn ghost sm" id="akBackBtn" type="button" aria-label="Back">&larr; <span class="akbw">Back</span></button><h2 id="akTitle"></h2></div><div id="akBody"></div></div>';
+  d.innerHTML='<div class="akwrap"><div class="akhead"><button class="btn ghost sm" id="akBackBtn" type="button" aria-label="Back"><svg class="akbi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg><span class="akbg" aria-hidden="true">&larr; </span><span class="akbw">Back</span></button><h2 id="akTitle"></h2></div><div id="akBody"></div></div>';
   document.body.appendChild(d);
   document.addEventListener('paste',function(e){
     if(!akEd||!akIsOpen()) return;
@@ -16522,6 +16567,7 @@ function prOpen(k){
   PRM.querySelector('#rdPrEdReset').textContent=PRK==='q'?'Reset to default':'Clear';
   ta2.value=v; PRM._v0=v; PRM.querySelector('#rdPrEdCount').textContent=v.length+' / 4000';
   PRM.classList.remove('hidden');
+  try{ ta2.focus(); }catch(e){} /* v464.3a1: focus inside the tap, so the phone keyboard can open */
   setTimeout(function(){ try{ var e0=v.length>200?0:v.length; ta2.focus(); ta2.setSelectionRange(e0,e0); if(!e0) ta2.scrollTop=0; }catch(e){} },60); /* a long prompt opens at its start, a short one with the caret at its end */
 }
 /* v460.2a: a logo sends prompt + blank line + the selected text (spaces cleaned, 6000 letters at most). The full text is ALWAYS copied too; ChatGPT and Claude get it in the link only when the link stays short (6000 letters encoded), else the site opens empty and the user pastes. Gemini cannot take text in a link: copy + open. */
@@ -16537,7 +16583,10 @@ function wsGo(k,m){
   else return;
   selCopy(full,selPopMk().querySelector('[data-a="copy"]'));
   if(!ok){ try{ if(typeof qToast==='function') qToast('Copied. Paste it in the chat.'); }catch(x){} }
-  try{ window.open(u,'_blank','noopener'); }catch(x){}
+  var go=function(){ try{ window.open(u,'_blank','noopener'); }catch(x){} };
+  /* v464.3a1: on a phone, Share puts the text straight into the chosen AI app (a link or the clipboard does not) */
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){ navigator.share({text:full}).catch(function(e){ if(!e||e.name!=='AbortError') go(); }); return; }
+  go();
 }
 function wsWire(P){
   var SEL='[data-a="web"],[data-a="copy"]', md=function(b){ return b.getAttribute('data-a')==='copy'?'q':'w'; }; /* v460.3: Copy opens the same pill in mode q */
@@ -16549,7 +16598,7 @@ function wsWire(P){
   P.addEventListener('contextmenu',function(e){ var b=e.target.closest(SEL); if(!b) return; e.preventDefault(); if(S&&S.sx&&(!WS.el||WS.m!==md(b))) wsOpen(md(b)); });
   P.addEventListener('click',function(e){
     var c=e.target.closest('[data-ws]');
-    if(c){ e.stopPropagation(); var k=c.getAttribute('data-ws'), m=WS.m; wsHide(); if(S&&S.sx) wsGo(k,m); return; }
+    if(c){ e.stopPropagation(); var k=c.getAttribute('data-ws'), m=WS.m; wsHide(); if(k==='prompt') prOpen(m); else if(S&&S.sx) wsGo(k,m); return; } /* v464.3a1: the prompt needs no selection */
     if(WS.skip){ WS.skip=false; e.stopPropagation(); }
   },true);
 }
@@ -23441,6 +23490,73 @@ html[data-qbl="0"] #quiz .meta #qlayOpen{display:none!important}
 @media (max-width:359px){#qTiles.ti-i:not(.one){grid-template-columns:1fr 1fr}}
 @media (max-width:359px){#toolTiles .qtool small,#qTiles .qtile small{-webkit-line-clamp:3}}
 @media (max-width:330px){#qTiles:not(.one):not(.ti-i){grid-template-columns:1fr 1fr}}
+/* v464.3a: Old library block in Backup and sync */
+#oldRow{margin-top:16px}
+#oldRow b,#oldRow small{flex:1 0 100%}
+#oldDel{min-height:44px}
+#qtTop .qrsrow.hidden{display:none}
+/* v464.3b: Subjects card */
+.qts-h{cursor:pointer}
+.qtreo{justify-content:space-between;align-items:center;margin:0 0 8px}
+.qtreo .btn{min-height:44px}
+#qtReoBtn.hidden,#qtAddSub.hidden{display:none!important}
+/* v464.4: Mock test card */
+.mkcard #mkStat.mk-one{display:block!important;margin:0 0 12px;padding:0;border:0;background:none;text-align:left;font-size:var(--fs-body);color:var(--c-text-2)}
+#mkGraph.hidden{display:none!important}
+/* v464.4a: full screen mind map: hold the right mouse button and drag to move the map (JS block v464.4a). Mouse devices get room around the map (padding of the svg, so a click on it does nothing) and can move it in every direction at any zoom. */
+#cmModal.cmfs #cmMapBox.cmpan,#cmModal.cmfs #cmMapBox.cmpan *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#cmModal.cmfs .cmfst small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover) and (pointer:fine){
+#cmModal.cmfs #cmMapBox svg{box-sizing:content-box;padding:50vh 50vw}
+#cmModal.cmfs .cmfst small::after{content:" \00b7  Hold the right mouse button and drag to move"}
+}
+/* v464.5a: ONE top bar (464.5, step a = Flashcards). Tracker, Timer and Papers already have the bar #appHead: 56 px high, 12 px at the sides, 8 px gap, a line below, bold title, a square icon button on the left. These tokens name those numbers, so Memebook (464.5b) and the hub bar (464.5c) use the same ones. */
+:root{--bar-h:56px;--bar-pad:calc(12px*var(--ds,1));--bar-gap:calc(8px*var(--ds,1));--ibtn:44px;--ibtn-r:calc(12px*var(--rs,1))}
+#akBackBtn .akbi{display:none}
+html:not(.lap) #akScr .akhead #akBackBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--ibtn);height:var(--ibtn);min-height:0;padding:0;border-radius:var(--ibtn-r)}
+html:not(.lap) #akScr .akhead #akBackBtn .akbi{display:block}
+html:not(.lap) #akScr .akhead #akBackBtn .akbg,html:not(.lap) #akScr .akhead #akBackBtn .akbw{display:none}
+html:not(.lap) #akScr .akhead>.aktop,html:not(.lap) #akScr .akhead>.akaddtop{flex:none;width:var(--ibtn);height:var(--ibtn);margin:0;border-radius:var(--ibtn-r)}
+html:not(.lap) #akScr .akhead>.aktop{background:var(--card-2);border:1px solid var(--line-soft);color:var(--accent)}
+@media (hover:hover){html:not(.lap) #akScr .akhead>.aktop:hover{background:var(--line-soft)}}
+/* the bar: every Flashcards screen except Study, Browse cards and Select (those keep their own header until 464.21); full width through two shadows (the first one ends exactly at the bar bottom, the second one is the 1 px line below it; box shadows are not part of the scroll area) */
+html:not(.lap) #akScr:not(.akstudying):not(.akbrowsing):not(.akselect) .akhead{position:sticky;top:calc(-16px*var(--ds,1));z-index:5;box-sizing:border-box;height:calc(var(--bar-h) - 1px);margin:calc(-16px*var(--ds,1)) calc(-16px*var(--ds,1)) calc(16px*var(--ds,1));padding:0 var(--bar-pad);gap:var(--bar-gap);background:var(--bg);box-shadow:0 calc(-100vmax) 0 100vmax var(--bg),0 1px 0 100vmax var(--line);clip-path:inset(0 -100vmax -1px -100vmax)}
+html:not(.lap) #akScr:not(.akstudying):not(.akbrowsing):not(.akselect) .akhead h2{flex:1 1 auto;min-width:0;margin:0;font-size:var(--fs-head);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+@media (max-width:360px){html:not(.lap) #akScr:not(.akstudying):not(.akbrowsing):not(.akselect) .akhead{gap:calc(4px*var(--ds,1))}}
+/* v464.5b: Memebook top bar (464.5, step b). CSS only, no HTML or id change; html:not(.lap) only, Laptop mode untouched. The bar uses the tokens of 464.5a: 56 px high with its 1 px line below (box-sizing keeps the line inside the 56), 12 px at the sides, 8 px gap (4 px at 360 px and below), Back + the memebook wordmark as the title + Refresh, Saved, Plus. The four buttons are 44 px rounded squares with a soft border and the accent icon, the same look as the hub bar and the Flashcards bar; they never shrink (at 320 px they were squeezed into ovals), the wordmark takes what is left and gets smaller on narrow phones (18 to 24 px, it is a logo, so it does not follow the Text size setting). The Saved button keeps its own blue when it is on (rule .mfib.on, not touched). The chips row keeps its place under the bar, starts at the same 12 px as the bar and has 8 px above and below (was 2 px above), so the whole sticky top is as high as before. */
+html:not(.lap) .mffeed .mftop{box-sizing:border-box;height:var(--bar-h);padding:0 var(--bar-pad);gap:var(--bar-gap);box-shadow:none}
+html:not(.lap) .mffeed .mftop .mfib{flex:none;width:var(--ibtn);height:var(--ibtn);padding:0;border-radius:var(--ibtn-r);border:1px solid transparent}
+html:not(.lap) .mffeed .mftop .mfib:not(.on){background:transparent;border-color:var(--line-soft);color:var(--accent)}
+html:not(.lap) .mffeed .mftop .mflogo{flex:1 1 auto;min-width:0;margin:0;padding:0;font-size:clamp(18px,6.2vw,24px);letter-spacing:-.06em;line-height:1.2;white-space:nowrap;overflow:hidden}
+html:not(.lap) .mffeed .mfchips{padding:calc(8px*var(--ds,1)) var(--bar-pad)}
+@media (hover:hover){html:not(.lap) .mffeed .mftop .mfib:not(.on):hover{background:var(--line-soft)}}
+@media (max-width:360px){html:not(.lap) .mffeed .mftop{gap:calc(4px*var(--ds,1))}}
+/* v464.5b1: Memebook post action row (Like, Comment, Share). CSS only, phones (max-width 600px), html:not(.lap) only, Laptop mode untouched. BUG: the three buttons were equal thirds (flex:1 = basis 0), and three equal columns need 3 x the width of the longest label, so 'Comment' wrapped (emoji above the word) at 320 px with the normal text size, and on 340 to 412 px phones with a bigger Text size. NOW: each button is as wide as its label plus an equal share of the free space (flex:1 1 auto): one line in every normal case (the three labels need about 232 px at the normal text size, the row is 296 px at 320 px), and only when the row is really too narrow (big Text size on a small phone) the buttons shrink and the label wraps, as before. Buttons stay 48 px high with the 44 px minimum tap width; the three buttons now differ in width by up to about 40 px (Like is the narrowest, Comment the widest), which only shows when one is pressed. */
+@media (max-width:600px){
+  html:not(.lap) .mffeed .mfact button{flex:1 1 auto}
+}
+/* v464.5c: hub bar #appHead (Tracker, Timer, Papers; step c of 464.5). CSS only, html:not(.lap) only, no HTML, id or JS change. The bar now reads its numbers from the tokens of 464.5a (--bar-h 56 px, --bar-pad 12 px, --bar-gap 8 px), the same values as before, so Memebook, Flashcards and this bar share ONE source. The Menu button #appBack (id kept) was 40 px and is now the 44 px rounded square (--ibtn, --ibtn-r); its look (soft border, accent icon) was already the reference look and is not touched. At 360 px and below the gap is 4 px like in the Memebook and Flashcards bars, so the title starts at the same place on every screen. The bar stays 56 px, so the tool below it (Tracker and Timer iframes, Papers) does not move. The rule that makes room on the right while the Full screen button is on (padding-right 24 px + --hubh, from the :has() rule) is more specific and still wins. The Timer's own controller bar (APPS.timer) is inside its iframe and is not touched. */
+html:not(.lap) .apphead{height:var(--bar-h);padding:0 var(--bar-pad);gap:var(--bar-gap)}
+html:not(.lap) .apphead #appBack{flex:none;width:var(--ibtn);height:var(--ibtn);border-radius:var(--ibtn-r)}
+@media (max-width:360px){html:not(.lap) .apphead{gap:calc(4px*var(--ds,1))}}
+/* v464.5c1: Home header buttons Menu #hsMenuBtn, Search #sqBtn, Settings #setBtn (found in 464.5c). CSS only, html:not(.lap) only (Laptop mode and its search icon top right are not touched), no HTML, id or JS change, the shared .iconbtn rule is not changed (other screens use it). The three buttons were 40 px and are now the 44 px rounded square of the other bars (--ibtn, --ibtn-r); their look (soft border, accent icon, 22 px icon) is not touched. Their 4 px top margin is 0 now, so the row stays 44 px high (28 to 72, the bottom edge is where it was) and nothing below the header moves. The gap between Menu and the title is 8 px (was 12 px), so the title still starts at the same x (72) now that Menu is 4 px wider. At 360 px and below the gap is 4 px (the same breakpoint and gap as the other bars of 464.5), so that Menu + title + Search + Settings still fit one row and the title stays on ONE line: 44 + 4 + 128 + 4 + 94 = 274 px in the 280 px row at 320 px, 44 + 4 + 154 + 4 + 94 = 300 px in the 301 px row at 341 px (with 8 px it would wrap from 341 to 347 px). */
+html:not(.lap) #setup .hrow #hsMenuBtn,html:not(.lap) #setup .hrow #sqBtn,html:not(.lap) #setup .hrow #setBtn{width:var(--ibtn);height:var(--ibtn);border-radius:var(--ibtn-r);margin-top:0}
+html:not(.lap) #setup .hrow:has(#hsMenuBtn.on){gap:calc(8px*var(--ds,1))}
+@media (max-width:360px){html:not(.lap) #setup .hrow:has(#hsMenuBtn.on){gap:calc(4px*var(--ds,1))}}
+/* v464.6a: quiz top bar, part 1 of 464.6 (the pills move up, the number strip gets its own full row). CSS only, phones (max-width 600px, height over 500 px, so not a phone held sideways) and html:not(.lap) only, no HTML, id or JS change, Laptop mode and its Quiz look pill untouched, the Draw tool code and #penBtn are not touched (the Home and Draw buttons stay where they are). BEFORE: Home and Draw floated in the top corners (y 10 to 54) and, 22 px lower, the number strip shared one row with the Index and timer pills, so the strip was cut off by the pills (about 207 px wide at 393 px). NOW: #quiz .meta is a grid. Row 1 (y 10 to 54, the same band as the floating buttons): [room for Home] [free space, kept for the progress text of 464.6b] [Index] [timer] [room for Full screen and Draw]. Row 2: the number strip over the FULL width, so only the strip's own edge fade cuts it. The room left and right is worked out from the buttons that are really there: Home takes 66 px from the screen edge (none when Settings > Quiz look > Buttons has Home off, html[data-qbh=0]); Draw takes 52 px while it sits in the top corner (not while drawing, when it is at the bottom, and not when Draw is switched off, html[data-qbp=0]); the Full screen button takes 52 px while it is on (not when hs-off or hidden); the variables --qh --qa --qb hold these. Calm mode still hides the strip and the timer (Index stays), the grid just has no second row then. The negative top margin pulls the row up into the 48 px + 28 px that #quiz and main reserve above it (76 px x density), so row 1 starts at y 10 like the floating buttons. At 360 px and below the pills are a little tighter (Index side padding 12 px, 6 px gap) so Index + timer + Full screen + Draw also fit at 320 px. */
+@media (max-width:600px) and (min-height:501px){
+  html:not(.lap) #quiz .meta{--qh:66px;--qa:52px;--qb:52px;display:grid;grid-template-columns:max(0px,calc(var(--qh) - 20px*var(--ds,1))) minmax(0,1fr) auto auto max(0px,calc(var(--qa) + var(--qb) + 14px - 20px*var(--ds,1)));column-gap:0;row-gap:0;align-items:center;margin-top:calc(10px - 76px*var(--ds,1))}
+  html:not(.lap) #quiz .meta #indexBtn{grid-row:1;grid-column:3}
+  html:not(.lap) #quiz .meta #tm{grid-row:1;grid-column:4;margin-left:calc(8px*var(--ds,1))}
+  html:not(.lap) #quiz .meta #stripTop{grid-row:2;grid-column:1/-1;margin-top:calc(8px*var(--ds,1))}
+  html[data-qbh="0"]:not(.lap) #quiz .meta{--qh:0px}
+  html:not(.lap) body:has(#fsBtn.hs-off) #quiz .meta,html:not(.lap) body:has(#fsBtn.hidden) #quiz .meta{--qa:0px}
+  html:not(.lap) #quiz:has(.tools.on) .meta,html[data-qbp="0"]:not(.lap) #quiz:has(.tools:not(.on)) .meta{--qb:0px}
+}
+@media (max-width:360px) and (min-height:501px){
+  html:not(.lap) #quiz .meta .indexbtn{padding:0 calc(12px*var(--ds,1))}
+  html:not(.lap) #quiz .meta #tm{margin-left:calc(6px*var(--ds,1))}
+}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
