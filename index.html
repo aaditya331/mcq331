@@ -1,8 +1,8 @@
 <!-- ##### v464 BOX: POLISH PROJECT = PREMIUM APP LOOK (READ THIS BOX FIRST; it wins over the v463 BOX below, but the builds 463.4a, 463.4b and 463.4c stay and come FIRST) #####
-v464.8k1 DONE (Chapter Mastery Test, user spec): card in Practice, selection, test with confidence, basic saved report, backup/restore (script masteryJs). 8k2 DONE (recommendation, revision list). 8k3 DONE (weak areas retest, open last report). 8k4 DONE (delayed test: a full test 3+ days after the last one, compared in the report). 8k5 DONE (Test history replaces Open last report). Mastery spec complete. 464.8i8a DONE (Edit prompt: fnotes, concepts). 464.8i8b DONE (Edit prompt: notes, reader line). 464.8i8c DONE (Edit prompt: predict). 464.8i8d DONE (Edit prompt: meme). 464.8i8e DONE (Edit prompt: mock). 464.8i9 DONE (final test, 3 small fixes). 464.8b3 DONE (Subject questions, Delete, All questions: sticky footer 16px too low on phones). 464.8b4 DONE (Add question windows #aqPick and #aqModal: sticky footer 16px too low on phones; the Close-only question was asked to the user). 464.8b5 DONE (Close-only windows: small Close moved to the right, footer 2px gap fixed in the same 6 windows; the user said Next = yes). 464.9a DONE (Import windows #importModal, #isModal, #opModal: sticky footer gap on phones; 464.9 was split into 464.9a to 464.9d). 464.9b DONE (#importModal footer: nothing cut off at 320, main button at the right edge). 464.9c DONE (Import windows: the i buttons of #importModal and #isModal replaced by visible hint lines). NEXT: ORDER list, 464.10 first. Older queued builds below stay.
-CURRENT TASK: do the first [ ] build in the ORDER list below, nothing else (464.8i is finished; next is 464.10 and on; the plan of the USER REQUEST v464.8i was told to the user ONCE in 464.8i1: do not repeat it). The findings and the plan of the polish project were told to the user ONCE in v464.0: do not repeat them. TEST RECIPE that works in this sandbox if python playwright is missing: mkdir a folder, npm i puppeteer-core @sparticuz/chromium, then import chromium from '@sparticuz/chromium' and puppeteer from 'puppeteer-core', launch({executablePath:await chromium.executablePath(), args:[...chromium.args,'--no-sandbox'], headless:'shell'}), setViewport 393x851 isMobile hasTouch, goto file:///... (a quiz for tests: click #importBtn, fill #src and #lname, click #imSaveStart, then #qgGo; exam mode for tests: click #meceePreset). Say in a few words what you change, build, test in real headless Chromium, tick the build (here, and in the v463 BOX for 463.4x), update this box (keep ALL future builds listed), send the file named in the build. Set the text of #appBuild (Settings, bottom) to this build id.
+v464.8k1 DONE (Chapter Mastery Test, user spec): card in Practice, selection, test with confidence, basic saved report, backup/restore (script masteryJs). 8k2 DONE (recommendation, revision list). 8k3 DONE (weak areas retest, open last report). 8k4 DONE (delayed test: a full test 3+ days after the last one, compared in the report). 8k5 DONE (Test history replaces Open last report). Mastery spec complete. 464.8i8a DONE (Edit prompt: fnotes, concepts). 464.8i8b DONE (Edit prompt: notes, reader line). 464.8i8c DONE (Edit prompt: predict). 464.8i8d DONE (Edit prompt: meme). 464.8i8e DONE (Edit prompt: mock). 464.8i9 DONE (final test, 3 small fixes). 464.8b3 DONE (Subject questions, Delete, All questions: sticky footer 16px too low on phones). 464.8b4 DONE (Add question windows #aqPick and #aqModal: sticky footer 16px too low on phones; the Close-only question was asked to the user). 464.8b5 DONE (Close-only windows: small Close moved to the right, footer 2px gap fixed in the same 6 windows; the user said Next = yes). 464.9a DONE (Import windows #importModal, #isModal, #opModal: sticky footer gap on phones; 464.9 was split into 464.9a to 464.9d). 464.9b DONE (#importModal footer: nothing cut off at 320, main button at the right edge). 464.9c DONE (Import windows: the i buttons of #importModal and #isModal replaced by visible hint lines). 464.11a DONE (Mock test window: More options). 464.11b DONE (Subjects and weights, Theory paper setup, Mark your paper: Basic first, footer gap). NEXT: ORDER list, 464.11c first. Older queued builds below stay.
+CURRENT TASK: do the first [ ] build in the ORDER list below, nothing else (464.8i is finished; next is 464.11c and on; the plan of the USER REQUEST v464.8i was told to the user ONCE in 464.8i1: do not repeat it). The findings and the plan of the polish project were told to the user ONCE in v464.0: do not repeat them. TEST RECIPE that works in this sandbox if python playwright is missing: mkdir a folder, npm i puppeteer-core @sparticuz/chromium, then import chromium from '@sparticuz/chromium' and puppeteer from 'puppeteer-core', launch({executablePath:await chromium.executablePath(), args:[...chromium.args,'--no-sandbox'], headless:'shell'}), setViewport 393x851 isMobile hasTouch, goto file:///... (a quiz for tests: click #importBtn, fill #src and #lname, click #imSaveStart, then #qgGo; exam mode for tests: click #meceePreset). Say in a few words what you change, build, test in real headless Chromium, tick the build (here, and in the v463 BOX for 463.4x), update this box (keep ALL future builds listed), send the file named in the build. Set the text of #appBuild (Settings, bottom) to this build id.
 USER RULES (free plan, 6 hour wait if the limit is hit): ONE build per "Next"; small builds are the user's wish, split a build smaller if it is big (a bug fixed in a small build is easier than in a big one); keep replies SHORT; never read the whole file (4 MB; use str.find on the text, print only a window, never a whole line, some lines are huge); never break anything (the user worked very hard on this app); never touch the PROTECTED draw tool (only CSS placement of #penBtn is allowed); never rename ids or storage keys; search a class name before using it for something new; new CSS at the end of style id uiCss; use the design tokens at the top of uiCss (see the older NEXT BOX, DESIGN TOKENS v449.1), no new raw sizes or colours. SECURITY IS NOT A CONCERN: the backup that holds the GitHub and Google Drive settings is a feature the user chose, never 'fix' it. Do NOT remove a FEATURE without asking; DO remove duplicate buttons, options and entry points (the same action in 2 or more places) and move rarely used things into a collapsible or a More menu. If a build does not work exactly as planned that is acceptable, the final version is what matters; a bug the user reports from the real phone goes FIRST. USER STYLE (v464.8g3, the user's words, short): at the START of a task tell the vision and the builds left ONCE (he can paste it to another AI), then NO handoff text in later replies; a small change = 1 or 2 builds, a big one is split smaller; every future build stays listed in this box so he can send the latest file and say Next; the result must look like an official premium app, nothing messy, nothing broken.
-BUILD CHAIN (update this line in EVERY build; same order as the ORDER list below; the user's words, v464.8g3c: small changes at a time, do not hit the limit in one big go, free plan with a 6 hour wait; split even a small build smaller; always list ALL future builds in the top lines so he can send the latest file and say Next; said again in 464.8c4a, so 464.8c4 was split into 464.8c4a to 464.8c4d): done 464.8j4, 464.8k1 to 8k5, 464.8i8a, 464.8i8b, 464.8i8c, 464.8i8d, 464.8i8e, 464.8i9, 464.8b3, 464.8b4, 464.8b5, 464.9a, 464.9b, 464.9c, 464.9d. NEXT in order: 464.10, 464.11, 464.12, 464.13, 464.14, 464.15, 464.16, 464.17, 464.18, 464.19, 464.20, 464.21, 464.22, 464.23, 464.24, 464.25, 464.26, 464.27, 464.28.
+BUILD CHAIN (update this line in EVERY build; same order as the ORDER list below; the user's words, v464.8g3c: small changes at a time, do not hit the limit in one big go, free plan with a 6 hour wait; split even a small build smaller; always list ALL future builds in the top lines so he can send the latest file and say Next; said again in 464.8c4a, so 464.8c4 was split into 464.8c4a to 464.8c4d): done 464.8j4, 464.8k1 to 8k5, 464.8i8a, 464.8i8b, 464.8i8c, 464.8i8d, 464.8i8e, 464.8i9, 464.8b3, 464.8b4, 464.8b5, 464.9a, 464.9b, 464.9c, 464.9d, 464.10a, 464.10b, 464.10c, 464.10d, 464.11a, 464.11b. NEXT in order: 464.11c, 464.12, 464.13, 464.14, 464.15, 464.16, 464.17, 464.18, 464.19, 464.20, 464.21, 464.22, 464.23, 464.24, 464.25, 464.26, 464.27, 464.28.
 USER REQUEST v464.8j (the user's words, short; asked after 464.8i7b, BEFORE 464.8i8, free plan, tiny builds): 'the rule that answers (and maybe questions) must come from the book does not work for me; I want good, creative, personal answers that I understand and remember for a long time, and that get good marks if I write them in the exam so the teacher thinks I really understand; in ALL question types; my own way but standard; ask me if you need something'. VISION: the AI writes in its own simple words (a smart senior), explains WHY, adds ONE memory hook, stays exam-ready and standard; facts must be correct (Check=yes stays); About me (mcq_me via meGet(), a b c) is the personal part. FOUND (464.8j1): the book rule was in QP_TYPES (cd, la, pb), qpText0 (quality, mcqFmt, cardFmt) and, as 'Use only what the chapter supports', in qpTextFm0 and fnText. DONE in 464.8j1: Practice (QP_WAY block, qpAbout(), placeholder {aboutme}); next builds 464.8j2 to 464.8j4 are in the ORDER list. The plan was told to the user ONCE, do not repeat it.
 USER REQUEST v464.8i (the user's words, short; asked together, free plan, tiny builds; the plan was told to the user ONCE in 464.8i1, do not repeat it): (1) 'In exam mode I should be able to change the answer; nothing complex, just select a different option after selecting one.' (2) 'In Settings I should be able to modify all the prompts for AI in all the places; there is already the option to select the default AI, add the option to edit the AI prompt there too.' (3) 'In the Practice menu make the PDF extractor collapsed by default; I rarely use it.' (4) 'I want a sidebar in every window; it is already in Laptop mode but on the phone it is not fixed; make the app consistent' (his screenshot of the Tracker showed the OLD pill bar Quiz | Tracker | Timer | Papers; this file hides that bar on phones since 458.1a, so his phone ran an OLD copy: tell him ONCE to check the Build line at the bottom of Settings, build nothing for that). VISION: ONE navigation on every screen: LAPTOP = the left sidebar #lapNav (unchanged); PHONE = the same list as the drawer #hsSide opened by the same Menu (three lines) button at the top left of EVERY screen header, current screen marked. AI prompts = ONE place (Settings > Ask AI) where every prompt of the app can be read, edited and reset to its default. Exam mode = answers stay changeable until the end. FACTS (found in 464.8i1, do not search them again): EXAM = quiz script, function pick(k) and the exam branch of function paint(k); flag exam (set in begin() from examOn); results[i]={s:'right'|'wrong'|'unmarked'|'skipped',t,k}; score, marksEarned, penalty, answeredN, tsum, negF are plain variables read by buildDoneData(); render() restores answered from results[i]. PRACTICE = #qpModal; the 6 elements with class qpcol (From and To page, page note, Download chapter PDF #qpCut, message, whole-PDF tick, help) are the PDF part; the script that adds class qpg-on (search 'qpg-on') folds them into ONE row (button .qpgtog) on phones (html:not(.lap) rules) AND in Laptop mode (since 464.8i2: the html.lap #qpModal rules at the end of uiCss; the script itself runs in every mode and resets the row to closed every time the window opens); the stand-alone extractor is #pxModal (sidebar button data-ln="pdfx", side menu item id 'px'). NAVIGATION = #lapNav (Laptop sidebar: Home | Memebook, Flashcards, Mock test | Tracker, Timer, Papers, PDF extractor | Full screen, Settings; buttons data-ln=...); the phone drawer is #hsSide/#hsList built by hsSideOpen() from the map hsSideMap (script v414; groups Study, Tools, App); the header #appHead with the Menu button #appBack (id kept) calls appMenuOpen (script v462.3) on Tracker, Timer, Papers; Home has #hsMenuBtn; Memebook, Flashcards, Settings, Mock test and the quiz have their own headers WITHOUT Menu; the pill bar #hubBar is hidden on phones and in Laptop mode but its buttons are still pressed by the code (never delete it). AI = Settings group 'Ask AI' (#aiSel default AI; #aiJobs rows made by aiJobsBuild() from AI_JOBS = ask, help, practice, syllabus, chmap, micro, notes, concepts, predict, fnotes, meme; #aiUrl; #aiPrompt 'My prompt for the AI' stored in mcq_ai.p and used only by aiText() for the quiz Ask AI). Prompt builders (search the name): aiText (ask), helpMsg and helpConfMsg (Help), qpTextFm (Practice, all kinds), isText (syllabus), cmText (chapter map), msText (micro-syllabus), fnText (first-read notes), mkfMsg (Mock test), aiMsg (Memebook), promptText(d) and predPrompt(S,n,t) (Concept bank), PR_Q (reader, has its own editor #rdPrEd). PLAN FOR PROMPTS (wrapper, the texts are NOT rewritten): rename builder X to X0 and add function X(...){ return window.mcqAiP.use('job',{vars},function(){ return X0(...); }); }; the editor shows X0 called with placeholder strings ('{subject}','{chapter}','{pages}','{n}') as the default text; the custom text lives in a NEW key mcq_aiprompts = {id:text} (check that the backup code includes it); placeholders are filled when the prompt is used; every prompt has Reset to default; ONE shared editor sheet #apModal in the style of the other modals; each row of #aiJobs gets an 'Edit prompt' button.
 DONE in 464.8h5c3. USER REQUEST v464.8h (the user's words, short; asked BEFORE 464.8c4c, free plan, tiny builds): 'do everything in the cropped page (the Columns / Cut headers and footers view) that I can do in the full page: highlight, underline, select across multiple pages, everything; select only what is visible, not what was cropped'. VISION: the cropped view = the full page view seen through a window. MARKS RULE: marks stay in REAL page units on the REAL page (S.marks.pages[real page]); a cropped piece SHOWS them shifted by -offset (clipped); every position that CREATES or HITS a mark gets +offset and the piece index becomes the real page (colOffs(h,wu,hu) = [dx,dy], colMk(h) = real marks, colReal(h) = real page). Text selection stays in piece space (it already works and only sees the visible text). Builds 464.8h1 to 464.8h5 (464.8h3 is split into h3a and h3b) are in the ORDER list below; the plan was told to the user ONCE, do not repeat it.
@@ -196,11 +196,16 @@ PHASE 0b (USER REQUEST v464.8i, comes FIRST; the list continues with 464.8b3 aft
 [x] 464.9b DONE (file index_v464_9b.html; #appBuild = 'Build 464.9b'; CSS only: ONE block 'v464.9b' at the end of uiCss, no HTML, id, JS or storage change). #importModal footer: the row was nowrap with shrinking buttons, so at 320 'Save & start quiz' was squeezed and cut off ('Save & start qui') and the 3 buttons were packed at the left. Now flex-wrap wrap-reverse (same pattern as #mkModal), no button shrinks, the main button #imSaveStart grows to the right edge; order stays Cancel, Save only, Save & start quiz. At 393 one row; at 320 the main button is on top, full width, Cancel and Save only below. All screen sizes. TESTED in real headless Chromium (playwright, mobile + touch, animations off): the text of all 3 buttons fits at 393, 320, 601 and 1280, in light, dark and AMOLED, and with the interface scale --ds at 1.3 and 1.6; footer gap still 18 / 18 at 393 and 320 in 3 themes; the sheets of 10 other windows identical to 464.9a at 393 and 1280; no page errors. NOT changed: the small 'i' button under Load file (464.9c).
 [x] 464.9c DONE (file index_v464_9c.html; #appBuild = 'Build 464.9c'; CSS only: ONE block 'v464.9c' at the end of uiCss, no HTML, id, JS or storage change). FOUND: the i buttons are made by the script v449.4a1 (class ibtn, put before each paragraph with class ihelp, which it hides with ih-off). Of the 5 Import windows only #importModal (format hint under Load file, 123 chars) and #isModal (what the window does, 132 chars) have one; #opModal, #pxModal and #bookModal have none (checked in the rendered windows). Now in those two windows the i button is hidden and the hint is a normal muted hint line (small text, 12px below); every hint text is unchanged; in #isModal the hint has 10px padding above (it sat 4px under the title line). All screen sizes. TESTED in real headless Chromium: 393, 320, 601, 1280 and Laptop mode (i hidden, hint shown, no overflow, text length unchanged); footer gap still 18 / 18 in 3 themes; the sheets of 12 other windows (including the ones that keep their i button: #mkModal, #mkSubjModal, #mkFreshModal, #tpModal, #resultDocxModal) identical to 464.9b at 393 and 1280; no page errors. The other windows keep their i button until the build of their own window group.
 [x] 464.9d DONE (file index_v464_9d.html; #appBuild = 'Build 464.9d'; CSS only: block 'v464.9d' at the end of uiCss). #opModal From page box was short and 57px high; now full width, 48px, phones only. #pxModal and #bookModal (closed state) looked tidy at 393 and 320: not changed.
-[ ] 464.10 One shared Ask AI row (AI chip 'Claude, change' + Copy and open) in the 7 windows of F12; Settings > AI per-job selects go under an 'Advanced' collapsible.
-[ ] 464.11 Mock test windows (mkModal, mkSubjModal, tpModal, tpMarkModal, mkFreshModal, mkProgModal, mkHistModal): fix the repeated 200 and the empty bar, Basic options on top and 'More options' collapsible.
-[ ] 464.12 Chapter map window and panel (cmModal, cmBox): one compact toolbar, no empty bars.
+[x] 464.10a DONE (file index_v464_10a.html; #appBuild = 'Build 464.10a'; HTML only): Settings > Ask AI, the per-job selects and their Edit prompt buttons are inside a closed details#aiAdv (class hintmore). Settings search opens it by itself.
+[x] 464.10b DONE (file index_v464_10b.html; #appBuild = 'Build 464.10b'; HTML + CSS, no id/JS change): shared row .airow (label.aichip around the same select + button 'Copy and open'), CSS block 'v464.10b'. Used in #isModal and #msModal; 10c and 10d reuse it.
+[x] 464.10c DONE (file index_v464_10c.html; #appBuild = 'Build 464.10c'): row .airow also in #cmModal, #fnModal, #npModal. FIXED from 10b: after a tap the button went back to its old long name; the label is the 3rd argument of qtSend (changed for all 5 windows).
+[x] 464.10d DONE (file index_v464_10d.html; #appBuild = 'Build 464.11a'): row .airow in #qpModal and #mkFreshModal (new select #mkfAi, same 'practice' AI job). 464.10 complete (7 windows).
+[x] 464.11a DONE (file index_v464_11a.html; #mkModal only: #mkN moved from beside the chips to 'Exact number' inside new details #mkAdv 'More options' with #mkMix, #mkPol, #mkMore; empty #mkSum hidden; CSS block 'v464.11a' at end of uiCss; no JS or storage change).
+[x] 464.11b DONE (file index_v464_11b.html; #appBuild = 'Build 464.11b'; HTML + CSS, no id/JS change): #mkSubjModal: closed details#mksAdv 'Marks per exam subject' (#mksTot, #mksW, #mksReset), footer = Done only; #tpModal: total and Time on top, closed details#tpAdv 'Questions and marks' (#tpRows, #tpReset, hint); #tpMarkModal: hint first, then the total; 2px footer gap fixed in the 3 windows (phones); CSS block 'v464.11b' at end of uiCss.
+[ ] 464.11c mkFreshModal, mkProgModal, mkHistModal: same shell, no empty bars.
+[ ] 464.12 Chapter map window and panel (cmModal, cmBox): one compact toolbar, no empty bars. Also #msModal: the More buttons wrap to 3 lines.
 [ ] 464.13 Quiz windows: Start quiz gate (qgModal), Question index (indexModal), Finish now (finModal), Edit question (editModal), result screen: footers, chips on one row or scroll, delete apart in Edit question.
-[ ] 464.14 Help window, small dialogs (helpModal, dlgModal, renameModal, resultDocxModal, picView): shell and sizes.
+[ ] 464.14 Help window, small dialogs (helpModal, dlgModal, renameModal, resultDocxModal, picView): shell and sizes. Also #opModal and the Concept bank still say 'Copy message and open AI'.
 PHASE 4 SETTINGS (F11, F15, F17):
 [ ] 464.15 Settings > Look: one Text size control (slider with A- and A+ and a live sample, drop the 'Size 2 of 6' text), group order, check where the Font choice should live.
 [ ] 464.16 Settings > Quiz split: 'Quiz look' page with a sticky live preview and collapsible groups (Font with 'More fonts', Buttons), 'Quiz' page with the defaults; one place for Shuffle, Negative marking, Exam mode, time and range (the others link to it).
@@ -2842,11 +2847,15 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <div class="mk-sum" id="mkSum"></div>
     <div class="mk-warn" id="mkWarn" role="alert"></div>
     <div class="qg-card">
-      <div class="qg-row mk-qrow"><span class="qg-l"><b>Questions</b><small>100 to 200</small></span><span class="mk-qctl"><div class="mk-seg" id="mkSeg"><button type="button" data-n="100" aria-pressed="false">100</button><button type="button" data-n="150" aria-pressed="false">150</button><button type="button" data-n="200" aria-pressed="true">200</button></div><input class="mk-num" type="number" id="mkN" min="100" max="200" step="1" inputmode="numeric" value="200" aria-label="Number of questions"></span></div>
+      <div class="qg-row mk-qrow"><span class="qg-l"><b>Questions</b><small>100 to 200</small></span><span class="mk-qctl"><div class="mk-seg" id="mkSeg"><button type="button" data-n="100" aria-pressed="false">100</button><button type="button" data-n="150" aria-pressed="false">150</button><button type="button" data-n="200" aria-pressed="true">200</button></div></span></div>
       <div class="qg-row"><span class="qg-l"><b>Time</b><small>Minutes. Exam style: no answers shown</small></span><input class="mk-num" type="number" id="mkMins" min="1" step="1" inputmode="numeric" value="180" aria-label="Time in minutes"></div>
+    </div>
+    <details class="qg-card mk-adv" id="mkAdv">
+      <summary>More options</summary>
+      <div class="qg-row"><span class="qg-l"><b>Exact number</b><small>Any number from 100 to 200</small></span><input class="mk-num" type="number" id="mkN" min="100" max="200" step="1" inputmode="numeric" value="200" aria-label="Number of questions"></div>
       <div class="qg-row"><span class="qg-l"><b>Question types</b><small>Recall, understanding, clinical, higher</small></span><select id="mkMix" aria-label="Question types"><option value="exam">Exam pattern (50 / 30 / 20)</option><option value="think">More thinking (30 / 30 / 40)</option><option value="facts">More facts (70 / 20 / 10)</option></select></div>
       <div class="qg-row"><span class="qg-l"><b>Fresh questions</b><small>Avoid questions you already practised</small><button class="mk-link" id="mkMore" type="button">Add fresh questions</button></span><select id="mkPol" aria-label="Fresh questions"><option value="smart">Unseen first, then weak ones</option><option value="fresh">Only unseen questions</option><option value="any">Any question</option></select></div>
-    </div>
+    </details>
     <div class="mk-rule"><span class="ok">Right +1</span><span class="bad">Wrong &minus;0.25</span><span>Blank 0</span></div>
     <h4 class="mk-sec">Questions from each subject</h4>
     <p class="hint ihelp" id="mkNote"></p>
@@ -2883,30 +2892,37 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <h4 class="mk-sec">Your library subjects</h4>
     <p class="sub ihelp" style="margin:0 0 4px">Say which exam subject each of your library subjects belongs to. Then set how many marks each exam subject gets (the MECEE-PG blueprint is the default).</p>
     <div class="mk-plan" id="mksMap"></div>
-    <h4 class="mk-sec">Marks per exam subject <span id="mksTot" style="text-transform:none;letter-spacing:0"></span></h4>
-    <p class="hint ihelp">When a subject has too few questions, its share is given to the other subjects in the same proportion. In the first years, clinical marks are filled from your pre-clinical subjects.</p>
-    <div class="mk-plan" id="mksW"></div>
-    <div class="row"><button class="btn ghost" id="mksReset" type="button">Reset to MECEE-PG</button><button class="btn" id="mksClose" type="button">Done</button></div>
+    <details class="mk-adv" id="mksAdv">
+      <summary><span>Marks per exam subject <span id="mksTot"></span></span></summary>
+      <p class="hint ihelp">When a subject has too few questions, its share is given to the other subjects in the same proportion. In the first years, clinical marks are filled from your pre-clinical subjects.</p>
+      <div class="mk-plan" id="mksW"></div>
+      <button class="btn ghost" id="mksReset" type="button">Reset to MECEE-PG</button>
+    </details>
+    <div class="row"><button class="btn" id="mksClose" type="button">Done</button></div>
   </div>
 </div>
 
 <div class="modal hidden" id="tpModal" role="dialog" aria-modal="true" aria-label="Theory paper setup">
   <div class="mbox">
     <h3>Theory paper setup</h3>
-    <div class="mk-plan" id="tpRows"></div>
-    <div class="tp-sum"><button class="btn ghost" id="tpReset" type="button" aria-label="Reset to 120 marks" title="Reset to 120 marks">Reset</button><div class="mk-rule" style="margin-top:12px"><span id="tpTot" class="ok"></span></div>
-    <p class="sub ihelp" style="margin:0 0 4px">Choose how many questions of each kind and the marks for each. The paper is meant to add up to 120 marks.</p></div>
+    <div class="mk-rule"><span id="tpTot" class="ok"></span></div>
     <h4 class="mk-sec">Time</h4>
     <div class="tp-time"><input id="tpTime" type="number" class="mk-num" min="10" max="600" step="5" inputmode="numeric" aria-label="Time in minutes"><span>minutes</span><small id="tpTimeNote"></small></div>
     <p class="hint" id="tpAvail"></p>
+    <details class="mk-adv" id="tpAdv">
+      <summary><span>Questions and marks</span></summary>
+      <div class="tp-sum"><button class="btn ghost" id="tpReset" type="button" aria-label="Reset to 120 marks" title="Reset to 120 marks">Reset</button>
+      <p class="sub ihelp" style="margin:0 0 4px">Choose how many questions of each kind and the marks for each. The paper is meant to add up to 120 marks.</p></div>
+      <div class="mk-plan" id="tpRows"></div>
+    </details>
     <div class="row"><button class="btn ghost" id="tpClose" type="button">Done</button><button class="btn" id="tpGo" type="button">Start paper</button></div>
   </div>
 </div>
 <div class="modal hidden" id="tpMarkModal" role="dialog" aria-modal="true" aria-label="Mark your paper">
   <div class="mbox">
     <h3>Mark your paper</h3>
-    <div class="mk-rule" style="margin-top:12px"><span id="tpMarkTot" class="ok"></span></div>
     <p class="sub ihelp" style="margin:0 0 4px">Open each question and tick the key points that were in your own answer. A question with no tick stays unanswered.</p>
+    <div class="mk-rule"><span id="tpMarkTot" class="ok"></span></div>
     <div id="tpMarkList"></div>
     <div class="row"><button class="btn ghost" id="tpMarkSkip" type="button">Skip marking</button><button class="btn" id="tpMarkSave" type="button">Save marks</button></div>
   </div>
@@ -2919,7 +2935,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <label for="mkfCh">Chapter</label><select id="mkfCh" aria-label="Chapter"></select>
     <label for="mkfN">How many questions</label><input type="number" id="mkfN" min="5" max="60" value="20">
     <p class="hint">Attach the chapter PDF in the AI chat if you can. If you do not, the AI uses standard MBBS textbooks.</p>
-    <div class="row"><button class="btn ghost" id="mkfCopy" type="button">Copy message and open AI</button></div>
+    <div class="airow"><label class="aichip"><select id="mkfAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="mkfCopy" type="button">Copy and open</button></div>
     <label for="mkfSrc">Paste the AI answer</label>
     <textarea id="mkfSrc" aria-label="Paste the AI answer here"></textarea>
     <div class="err" id="mkfErr" role="alert"></div>
@@ -3078,7 +3094,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
       <p class="hint" style="margin-top:0">Tick this when you attach the small PDF from Download chapter PDF. Then the message tells the AI to use the whole PDF, and the From and To pages are not used. The app remembers this for each chapter.</p>
     </details>
     <h4 class="qph"><span class="isn" aria-hidden="true">3</span>Ask your AI</h4>
-    <div class="qpaiRow"><select id="qpAi" aria-label="AI site"></select><button class="btn ghost" id="qpCopy" type="button">Copy message and open AI</button></div>
+    <div class="airow"><label class="aichip"><select id="qpAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="qpCopy" type="button">Copy and open</button></div>
     <p class="hint">Attach the chapter PDF there, send, then paste the answer below.</p>
     <h4 class="qph"><span class="isn" aria-hidden="true">4</span>Paste the answer</h4>
     <textarea id="qpSrc" aria-label="Paste the AI answer here" placeholder="Paste the AI answer here"></textarea>
@@ -3095,7 +3111,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <h3>Import syllabus</h3>
     <p class="hint ihelp" style="margin-top:0">Your AI turns a syllabus or a book contents page into subjects and chapters. Only new ones are added; nothing is deleted or changed.</p>
     <div class="istep"><span class="isn" aria-hidden="true">1</span><div class="isb"><b>Ask your AI</b><small>Copy the message and open your AI site. Attach your syllabus or the book&rsquo;s contents page there yourself, then send.</small>
-      <div class="isrow"><select id="isAi" aria-label="AI site"></select><button class="btn ghost" id="isCopy" type="button">Copy message and open AI</button></div></div></div>
+      <div class="airow"><label class="aichip"><select id="isAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="isCopy" type="button">Copy and open</button></div></div></div>
     <div class="istep"><span class="isn" aria-hidden="true">2</span><div class="isb"><b>Paste the answer</b><small>Paste what the AI sent back.</small>
       <textarea id="isSrc" aria-label="Paste the AI answer here" placeholder="Paste the AI answer here"></textarea></div></div>
     <details class="hintmore isadv"><summary>Page offset (optional)</summary>
@@ -3146,10 +3162,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="cmmore" id="cmMore"><summary>More</summary><div class="row"><button class="btn ghost" id="cmCopyMap" type="button">Copy map</button><button class="btn ghost" id="cmDel" type="button">Delete map</button></div></details>
     <details class="cmmake" id="cmMake"><summary id="cmMakeT">Make a chapter map</summary>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
-        <label for="cmAi">AI site</label>
-        <select id="cmAi" aria-label="AI site"></select>
         <p class="hint" id="cmPgNote" style="margin-top:8px"></p>
-        <div class="row"><button class="btn ghost" id="cmCopy" type="button">Copy message and open AI</button></div>
+        <div class="airow"><label class="aichip"><select id="cmAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="cmCopy" type="button">Copy and open</button></div>
       </div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -3168,10 +3182,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <p class="hint" id="fnSub"></p>
     <div class="cmstep hidden" id="fnSaved"><b>Saved notes</b><p class="hint" id="fnSavedT" style="margin:0 0 8px"></p><div class="row" style="margin-bottom:8px"><button class="btn" id="fnReadBtn" type="button">Read notes</button></div><div class="row"><button class="btn ghost" id="fnCopyN" type="button">Copy notes</button><button class="btn ghost" id="fnDel" type="button">Delete notes</button></div></div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
-      <label for="fnAi">AI site</label>
-      <select id="fnAi" aria-label="AI site"></select>
       <p class="hint" id="fnPgNote" style="margin-top:8px"></p>
-      <div class="row"><button class="btn ghost" id="fnCopy" type="button">Copy message and open AI</button></div>
+      <div class="airow"><label class="aichip"><select id="fnAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="fnCopy" type="button">Copy and open</button></div>
     </div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -3207,10 +3219,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     </div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>What goes into the message</b><div class="hint" id="npIncl" style="margin:0"></div></div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Copy and open the AI</b>
-      <label for="npAi">AI site</label>
-      <select id="npAi" aria-label="AI site"></select>
       <div class="err" id="npErr" role="alert"></div>
-      <div class="row"><button class="btn" id="npCopy" type="button">Copy prompt and open AI</button></div>
+      <div class="airow"><label class="aichip"><select id="npAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn" id="npCopy" type="button">Copy and open</button></div>
     </div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">4</span>Attach the PDF, send, then save the answer</b><p class="hint ihelp" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send. Then copy the answer and paste it here: Notes &rsaquo; this chapter &rsaquo; Add notes. For a long chapter, save it in parts.</p></div>
     <details class="cmmore" id="npEd"><summary>Edit the prompt text</summary>
@@ -3234,10 +3244,8 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="cmmore" id="msMore"><summary>More</summary><div class="row"><button class="btn ghost" id="msCopyMap" type="button">Copy micro-syllabus</button><button class="btn ghost" id="msDel" type="button">Delete micro-syllabus</button></div></details>
     <details class="cmmake" id="msMake"><summary id="msMakeT">Make a micro-syllabus</summary>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
-        <label for="msAi">AI site</label>
-        <select id="msAi" aria-label="AI site"></select>
         <p class="hint" id="msPgNote"></p>
-        <div class="row"><button class="btn ghost" id="msCopy" type="button">Copy message and open AI</button></div>
+        <div class="airow"><label class="aichip"><select id="msAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="msCopy" type="button">Copy and open</button></div>
       </div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -3580,9 +3588,9 @@ Why A: Why A is wrong.</pre>
     <label for="aiSel">Default AI (everything)</label>
     <select id="aiSel" aria-label="Default AI (everything)"></select>
     <p class="hint" style="margin-top:8px">Used by every job below that says Same as default. Claude and ChatGPT can put the text in the chat box by themselves. For Gemini and DeepSeek the app opens the site and you press Ctrl+V.</p>
-    <h4 class="sh">AI for each job</h4>
+    <details class="hintmore" id="aiAdv"><summary>Advanced: AI for each job</summary>
     <p class="hint" style="margin-top:0">Choose a different AI for any job. Same as default follows the Default AI above. The AI list inside each window (Practice, Help and so on) changes the same choice.</p>
-    <div id="aiJobs"></div>
+    <div id="aiJobs"></div></details>
     <label for="aiUrl">AI website address</label>
     <input type="text" id="aiUrl" maxlength="300" spellcheck="false" autocomplete="off" aria-label="AI website address">
     <p class="aimsg" id="aiUrlMsg"></p>
@@ -3836,7 +3844,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 464.9d</p>
+    <p id="appBuild">Build 464.11b</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -9119,7 +9127,7 @@ $('qpCopy').addEventListener('click',function(){
     if(ty.length===1&&ty[0]==='cu'){ msg=qpTextFm(qpCtx.sn,qpCtx.cn,n,pg.from,pg.to); }
     else{ msg=qpText(qpCtx.sn,qpCtx.cn,n,pg.from,pg.to,{diff:$('qpDiff').value,style:$('qpStyle').value,types:ty}); }
   } finally { qpWhole=false; }
-  qtSend(msg,this,'Copy message and open AI');
+  qtSend(msg,this,'Copy and open');
 });
 /* --- v104: Download chapter PDF (only the pages From to To, made inside the browser) --- */
 var qpCutBusy=false, pdfLibOk=false;
@@ -9220,7 +9228,7 @@ function qpCutRun(){
     done:function(r){
       if(qpCtx===ctx) ctx.cut={from:pg.from,to:pg.to};
       qpWholeSet(ctx.cid,true); if(qpCtx===ctx) $('qpWholeCb').checked=true;
-      qpCutMsg('Done. The file has '+r.count+' pages and is '+r.mb.toFixed(1)+' MB.'+(r.where||'')+(r.mb>95?' It is still near 100 MB. Use fewer pages.':' Attach it in the AI chat, then press Copy message and open AI. The box below is now ticked, so the message tells the AI to use the whole PDF.'));
+      qpCutMsg('Done. The file has '+r.count+' pages and is '+r.mb.toFixed(1)+' MB.'+(r.where||'')+(r.mb>95?' It is still near 100 MB. Use fewer pages.':' Attach it in the AI chat, then press Copy and open. The box below is now ticked, so the message tells the AI to use the whole PDF.'));
     }
   });
 }
@@ -9397,7 +9405,7 @@ function isOpen(){ $('isSrc').value=''; $('isErr').textContent=''; $('isOff').va
 function isClose(){ $('isModal').classList.add('hidden'); }
 $('qtReoBtn').addEventListener('click',function(){ qtMenuShow(false); qtReo=!qtReo; qtRender(); });
 $('qtImpSyl').addEventListener('click',function(){ qtMenuShow(false); isOpen(); });
-$('isCopy').addEventListener('click',function(){ qtSend(isText(),this,'Copy message and open AI','syllabus'); });
+$('isCopy').addEventListener('click',function(){ qtSend(isText(),this,'Copy and open','syllabus'); });
 $('isGo').addEventListener('click',isImport);
 $('isCancel').addEventListener('click',isClose);
 $('isAi').addEventListener('change',function(){ aiTaskSet('syllabus',this.value); aiSelSync(); });
@@ -9481,7 +9489,7 @@ $('aiJobs').addEventListener('change',function(e){
 function aiSelSync(){
   var k=aiSiteKey(), a=$('aiSel');
   if(a){ if(!a.options.length) aiSelFill(a,true); a.value=k; }
-  aiJobFill($('qpAi'),'practice'); aiJobFill($('isAi'),'syllabus'); aiJobFill($('cmAi'),'chmap'); aiJobFill($('msAi'),'micro'); aiJobFill($('npAi'),'notes'); aiJobFill($('fnAi'),'fnotes');
+  aiJobFill($('qpAi'),'practice'); aiJobFill($('mkfAi'),'practice'); aiJobFill($('isAi'),'syllabus'); aiJobFill($('cmAi'),'chmap'); aiJobFill($('msAi'),'micro'); aiJobFill($('npAi'),'notes'); aiJobFill($('fnAi'),'fnotes');
   try{ aiJobsBuild(); }catch(e){} try{ askLabelSet(); }catch(e){}
 }
 window.mcqAi={open:function(t,b,o,j){ qtSend(t,b,o,j); },fill:function(sel,j){ aiJobFill(sel,j); },set:function(j,k){ aiTaskSet(j,k); aiSelSync(); }}; /* v458.2a1: used by the Concept bank script (copy the message and open the chosen AI site) */
@@ -9896,7 +9904,7 @@ $('cmClose').addEventListener('click',cmClose);
 $('cmAi').addEventListener('change',function(){ aiTaskSet('chmap',this.value); aiSelSync(); });
 $('cmCopy').addEventListener('click',function(){
   if(!cmCtx) return;
-  qtSend(cmText(cmCtx.sn,cmCtx.cn,cmPageInfo(cmCtx.sid,cmCtx.cid).line),this,'Copy message and open AI','chmap');
+  qtSend(cmText(cmCtx.sn,cmCtx.cn,cmPageInfo(cmCtx.sid,cmCtx.cid).line),this,'Copy and open','chmap');
 });
 $('cmSave').addEventListener('click',function(){
   if(!cmCtx) return;
@@ -9974,7 +9982,7 @@ $('fnClose').addEventListener('click',fnClose);
 $('fnAi').addEventListener('change',function(){ aiTaskSet('fnotes',this.value); aiSelSync(); });
 $('fnCopy').addEventListener('click',function(){
   if(!fnCtx) return;
-  qtSend(window.mcqAiP.use('fnotes',[fnCtx.sn,fnCtx.cn,cmPageInfo(fnCtx.sid,fnCtx.cid).line],fnText,{aboutme:qpAbout()}),this,'Copy message and open AI','fnotes');
+  qtSend(window.mcqAiP.use('fnotes',[fnCtx.sn,fnCtx.cn,cmPageInfo(fnCtx.sid,fnCtx.cid).line],fnText,{aboutme:qpAbout()}),this,'Copy and open','fnotes');
 });
 function fnClean(v){ return String(v||'').replace(/\r/g,'').split('\n').filter(function(l){ return l.trim().indexOf('```')!==0; }).join('\n').trim(); }
 $('fnSrc').addEventListener('input',function(){
@@ -10434,7 +10442,7 @@ $('npCopy').addEventListener('click',function(){
   var cur=String($('npTx').value||'').replace(/\r/g,'').replace(/\s+$/,''), sv=npBase().replace(/\r/g,'').replace(/\s+$/,'');
   if(cur!==sv){ $('npEd').open=true; $('npErr').textContent='The prompt text was changed but not saved. Press Save my changes below, then copy again.'; return; }
   $('npErr').textContent='';
-  qtSend(npMsg(u),this,'Copy prompt and open AI','notes');
+  qtSend(npMsg(u),this,'Copy and open','notes');
 });
 $('npSave').addEventListener('click',function(){
   var t=String($('npTx').value||'').replace(/\r/g,'').replace(/\s+$/,''), e=$('npEdErr');
@@ -10453,7 +10461,7 @@ $('msClose').addEventListener('click',msClose);
 $('msAi').addEventListener('change',function(){ aiTaskSet('micro',this.value); aiSelSync(); });
 $('msCopy').addEventListener('click',function(){
   if(!msCtx) return;
-  qtSend(msText(msCtx.sn,msCtx.cn,cmPageInfo(msCtx.sid,msCtx.cid).line),this,'Copy message and open AI','micro');
+  qtSend(msText(msCtx.sn,msCtx.cn,cmPageInfo(msCtx.sid,msCtx.cid).line),this,'Copy and open','micro');
 });
 $('msSave').addEventListener('click',function(){
   if(!msCtx) return;
@@ -12872,11 +12880,12 @@ function mkfMsg0(sn,cn,n,tpl){
   '1. <question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>\nMarks=1\nTopic='+cn+'\nLevel=<Recall, Understanding, Clinical or Higher>\nPdfPage=<page number shown in the PDF viewer for the page where the answer is found, digits only; leave this line out if you have no PDF or are not sure>\nExplanation: <only the correct option and its reason, in my style: simple, easy to remember, ready to write in the exam>\n\n'+
   'Number the questions from 1 to '+n+'. Keep symbols as they are. Topic must be exactly "'+cn+'" every time. If you are not confident about an answer, add the line Check=yes after the Explanation.';
 }
+$('mkfAi').addEventListener('change',function(){ aiTaskSet('practice',this.value); aiSelSync(); });
 $('mkfCopy').addEventListener('click',function(){
   var sid=$('mkfSub').value, cid=$('mkfCh').value, sub=null, ch=null; qtSubs().forEach(function(s){ if(s.id===sid){ sub=s; s.ch.forEach(function(c){ if(c.id===cid) ch=c; }); } });
   if(!sub||!ch){ $('mkfErr').textContent='Choose a subject and a chapter.'; return; }
   var n=parseInt($('mkfN').value,10); if(!(n>=5)) n=20; if(n>60) n=60;
-  $('mkfErr').textContent=''; qtSend(mkfMsg(sub.name,ch.name,n),this,'Copy message and open AI');
+  $('mkfErr').textContent=''; qtSend(mkfMsg(sub.name,ch.name,n),this,'Copy and open');
 });
 $('mkfSave').addEventListener('click',function(){
   var sid=$('mkfSub').value, cid=$('mkfCh').value, sub=null, ch=null; qtSubs().forEach(function(s){ if(s.id===sid){ sub=s; s.ch.forEach(function(c){ if(c.id===cid) ch=c; }); } });
@@ -24636,6 +24645,41 @@ html:not(.lap) :is(#importModal,#isModal,#opModal) .mbox>.row:last-child{bottom:
 
 /* v464.9d: #opModal From page box = same width and height as the other boxes (phones) */
 html:not(.lap) #opModal #opFrom{width:100%;height:calc(48px*var(--ds,1));padding-top:0;padding-bottom:0}
+
+/* v464.10b: shared Ask AI row: .airow = AI chip (.aichip: select + "change") + Copy and open */
+.modal .mbox .airow{display:flex;flex-wrap:wrap;gap:calc(8px*var(--ds,1));align-items:center;margin-top:calc(8px*var(--ds,1))}
+.modal .mbox .airow .aichip{position:relative;flex:none;max-width:55%;margin:0!important}
+.modal .mbox .airow .aichip>select{-webkit-appearance:none;appearance:none;field-sizing:content;width:auto!important;max-width:100%;margin:0!important;height:calc(48px*var(--ds,1));padding:0 calc(60px*var(--ds,1)) 0 calc(12px*var(--ds,1))!important;border:1px solid var(--c-line);border-radius:var(--r-pill)!important;background:var(--c-surface-2)!important;color:var(--c-text);font-size:var(--fs-body);font-weight:700;cursor:pointer}
+.modal .mbox .airow .aichip>span{position:absolute;right:calc(12px*var(--ds,1));top:50%;transform:translateY(-50%);pointer-events:none;font-size:var(--fs-small);color:var(--c-brand)}
+.modal .mbox .airow>.btn{flex:1 1 calc(130px*var(--ds,1));min-width:0;padding-top:0!important;padding-bottom:0!important;padding-left:calc(8px*var(--ds,1));padding-right:calc(8px*var(--ds,1));margin:0!important;min-height:calc(48px*var(--ds,1))}
+
+/* v464.10d: Mock test (new questions) row: Copy and open stays beside the AI chip on phones */
+html:not(.lap) #mkFreshModal .airow #mkfCopy{flex:1 1 calc(130px*var(--ds,1));width:auto}
+/* v464.11a: Mock test window: basic options on top, the rest in More options */
+#mkModal .mk-sum:empty{display:none}
+#mkModal .mk-qctl .mk-seg button{min-height:44px}
+#mkModal .mk-adv>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:48px;padding:0 calc(16px*var(--ds,1));font-weight:700}
+#mkModal .mk-adv>summary::-webkit-details-marker{display:none}
+#mkModal .mk-adv>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--c-text-mute);border-bottom:2px solid var(--c-text-mute);transform:rotate(45deg)}
+#mkModal .mk-adv[open]>summary::after{transform:rotate(-135deg)}
+#mkModal .mk-adv[open]>summary{border-bottom:1px solid var(--c-line-soft)}
+/* v464.11b: #mkSubjModal, #tpModal, #tpMarkModal. Basic part on top, the rest in a closed row (same row as 11a); the Done-only footer at the right; phones only (max-width 600px), not Laptop mode: the 2px sticky footer gap fixed like 464.9a. */
+:is(#mkSubjModal,#tpModal) .mk-adv{margin:calc(12px*var(--ds,1)) 0;border:1px solid var(--c-line-soft);border-radius:var(--r-m)}
+:is(#mkSubjModal,#tpModal) .mk-adv>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;min-height:48px;padding:0 calc(16px*var(--ds,1));font-weight:700}
+:is(#mkSubjModal,#tpModal) .mk-adv>summary::-webkit-details-marker{display:none}
+:is(#mkSubjModal,#tpModal) .mk-adv>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--c-text-mute);border-bottom:2px solid var(--c-text-mute);transform:rotate(45deg)}
+:is(#mkSubjModal,#tpModal) .mk-adv[open]>summary::after{transform:rotate(-135deg)}
+:is(#mkSubjModal,#tpModal) .mk-adv[open]>summary{border-bottom:1px solid var(--c-line-soft)}
+:is(#mkSubjModal,#tpModal) .mk-adv>:not(summary){margin-inline:calc(16px*var(--ds,1))}
+:is(#mkSubjModal,#tpModal) .mk-adv>:not(summary):last-child{margin-bottom:calc(12px*var(--ds,1))}
+#mksTot{font-weight:400;color:var(--c-text-mute)}
+#mksReset{margin-top:calc(12px*var(--ds,1))}
+:is(#tpModal,#tpMarkModal) .mk-rule{margin:calc(8px*var(--ds,1)) 0}
+#mkSubjModal .mbox>.row:last-child{justify-content:flex-end}
+@media (max-width:600px){
+html:not(.lap) :is(#mkSubjModal,#tpModal,#tpMarkModal) .mbox{padding-bottom:0!important}
+html:not(.lap) :is(#mkSubjModal,#tpModal,#tpMarkModal) .mbox>.row:last-child{bottom:0!important;padding-bottom:calc(18px*var(--ds,1) + env(safe-area-inset-bottom,0px))}
+}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
