@@ -1,3 +1,19 @@
+<!-- ##### TYPES BOX (FINISHED: Q1, Q2 and Q3 are [x], PROJECT COMPLETE; skip this box and go on with the TYPE PROMPT BOX and the NEXT BOX below; it stays only as a record) #####
+USER REQUEST (his words, short; asked after 464.P2): 'We do not need these many types of questions. The main ones are Normal, Curiosity generator, Mastery test and Long answer; the others I use only rarely.' and 'I have a limit for words in Edit prompt. I do not like that. Remove it.' Same rules as the NEXT BOX. A bug the user reports from the real phone goes FIRST.
+RESULT: (1) the Edit prompt window (#apModal, textarea #apTxt) has NO length limit. LEFT ALONE on purpose (other windows, tell the user if he asks): the Notes window editor #npTx (npSave: too long above NP_MAX = 60000) and the two PDF reader prompts (prGet, prSet, the restore line with v.length<=4000, the textarea of #rdPrEd: 4000). (2) NOTHING was deleted: all 11 types, codes, prompts, importer, mastery rules and saved sets stay. Practice > Question types shows Normal nm, Curiosity cu, Long answer la, Mastery test ms; the other seven (tf ar ne cc mt cd pb) sit in ONE nested fold, details id qpTypesMore (summary id qpTypesMoreSum, written in qpTypeSync: 'More types' or 'More types (N ticked)'; it opens by itself when one inside is ticked; class qpt gives it the look of the outer fold). qpTypePick, qpTypeSync and the Mastery listener read '#qpTypes input', so they still reach the nested boxes. Edit prompt list (mcqAiP.edit, job practice): Normal, first-read, Long answer, Mastery test, several types together, an optgroup Other types with the seven (built in the forEach, filled with appendChild), Mock test questions; its first entry is now Practice: Normal.
+[x] 464.Q1 DONE (file index_v464_Q1.html; JS and ONE attribute, no CSS): the 5 length limits of the Edit prompt window are gone (the maxlength attribute, the apShow maxLength, the 2 cuts in apSave, the cut in the restore). CHECKED: every replacement matched exactly once; a node syntax check. NOT checked: a browser or the real phone.
+[x] 464.Q2 DONE (file index_v464_Q2.html; #appBuild = 'Build 464.Q2'; ONE HTML block and 3 small JS changes, no CSS, nothing deleted). FOUND: #qpTypes held 11 plain labels in a details of class qpt; its CSS is written as '.qpt>summary' and '.qpt label', so a second details of the same class inside gets the same look with no new CSS; qpTypePick, qpTypeSync and the Mastery listener use '#qpTypes input' and a change bubbles up from the nested boxes. CHANGED: (1) label order Normal, Curiosity, Long answer, Mastery test, then the nested fold More types holding tf ar ne cc mt cd pb (label texts and values unchanged); (2) qpTypeSync also writes the fold summary and opens the fold when one inside is ticked; (3) the Edit prompt list order and the optgroup Other types. CHECKED: every replacement matched exactly once; a node syntax check of the changed scripts. NOT checked: a browser or the real phone (the look of the nested fold, how it opens and the optgroup in the phone's list were not seen).
+[x] 464.Q3 DONE (file index_v464_Q3.html; #appBuild = 'Build 464.Q3'; JS ONLY, ONE change listener, no CSS, no HTML). USER REQUEST (his words): 'Curiosity should be selected alone not with anything else'. FOUND: the Mastery rule of 464.M1 is ONE change listener on #qpTypes; the Practice window only reads the boxes when it opens (qpTypeSync) and nothing else ticks them, so that listener is the only place. CHANGED: it now treats Curiosity (cu) like Mastery test (ms): ticking either one unticks every other type, ticking any other type unticks them, and unticking one of them with nothing else ticked brings Normal back; Difficulty and Style stay hidden while Curiosity is ticked (the Curiosity alone rule in qpTypeSync is untouched). NOTHING deleted: the Curiosity prompts and the code for mixed type sets stay; a mixed set can only no longer be made in the window. CHECKED: every replacement matched exactly once; a node syntax check of the changed script; the real qpTypePick, qpTypeSync and both listeners run in jsdom on the real markup, 13 steps (Curiosity and Mastery against each other and against Normal, True or False, Assertion and Reason and Long answer, and unticking), all as intended (the 26e file before it kept Curiosity ticked together with Normal). NOT checked: a browser or the real phone (the taps, the look, the Difficulty and Style rows hiding).
+[x] 464.Q4 DONE (file index_v464_Q4.html; #appBuild = 'Build 464.Q4'; NO code, CSS or HTML change; a test build of Q1 to Q3 in a real browser, because the sandbox of those builds had none). TESTED (headless Chromium 158 as in BROWSER, file:// load, touch phone, the Practice window shown by removing the class hidden from #qpModal; Dark 393, Light 393, AMOLED 393 and Dark 320, page 1000 px high so the whole fold shows): the nested fold More types looks like the outer fold (both summaries 48 px high, bordered row with chevron, ticked rows bold); closed it says 'More types'; after ticking True or False and Assertion and Reason it opened by itself and says 'More types (2 ticked)' and the outer line 'Question types (3 chosen)'; no text cut, nothing outside the screen, no sideways scroll, 0 page errors in all four; LOOKED at the pictures: clean (at 320 the long labels wrap to two lines). On the real page ticking Curiosity left ONLY Curiosity ticked and the fold summary went back to 'More types'. Edit prompt list (mcqAiP.edit with practice): Normal, first-read (curiosity), Long answer, Mastery test, several types together, group Other types (True or False, Assertion and Reason, NOT or EXCEPT, Clinical case, Match the following, Definition or Explain, Problem-based), Mock test questions; the first entry is Practice: Normal; #apTxt has no maxLength. NOT checked: a real phone and finger; the Difficulty and Style rows hiding while Curiosity is ticked (the test read the wrong element); how the group looks in the phone's own list picker (a native list); Dark Glass, Light Glass, Laptop mode, the biggest Text size.)
+PROJECT COMPLETE: 464.Q1, 464.Q2 and 464.Q3 are [x]. IDEA, only if the user asks: an Edit this prompt shortcut inside the Practice window.
+##### -->
+<!-- ##### TYPE PROMPT BOX (FINISHED: P1 and P2 are [x], PROJECT COMPLETE; skip this box and go on with the NEXT BOX below; it stays only as a record) #####
+USER REQUEST (his words, short; asked after 464.28d): 'There are different types in practice questions. I think there should be individual prompts for each type.' Same rules as the NEXT BOX (free plan, one small build per Next, tell the plan before editing, never break anything, official premium look). The plan was told to the user in 464.P1 and 464.P2.
+RESULT: Settings > Ask AI > Practice > Edit prompt has ONE prompt per Practice type: practicenm, practicetf, practicear, practicene, practicecc, practicemt, practicecd, practicela, practicepb, practicems (LETTERS ONLY: the restore of a backup keeps only keys that match /^[a-z]+$/), plus practice (several types together), curiosity and mock. Exactly ONE ticked type + a saved prompt of its own = that prompt is sent; else the old logic. Code: qpText picks the id (and dflt); qpOwnDef(k) writes the default of a type (kind, types, rules, format written out; {style} {aboutme} {pages} {subject} {chapter} {n} stay live); table QP_OWN (+ QP_TF, QP_MT) tailors Normal, True or False and Match the following, and those three also SEND the tailored text when nothing is saved (mcqAiP.use takes x.dflt as the default custom text); apDefault calls qpOwnDef; apShow uses pk = 'ptype' (hint, chips, maxLength 12000). Parser fact: an option line is only A to E (regex starts /^\(?([A-Ea-e])(?:\)|\.(?![A-Za-z]\.))/), so the list lines P Q R S and i to iv of Match the following are read as question text.
+[x] 464.P1 DONE (file index_v464_P1.html): the 13 entries of the Edit prompt list, a default for each type, qpText sends a saved type prompt, {style}, hints and chips. JS only.
+[x] 464.P2 DONE (file index_v464_P2.html; #appBuild = 'Build 464.P2'; JS ONLY). CHANGED: True or False = 2 options (A. True, B. False, Ans=A or B) and its own statement rules instead of the 4 option trap rules; Match the following = the format shows the two lists and the swapped pairs rule; Normal = its type rule is written in. CHECKED: every replacement matched once; a node syntax check; the real qpText, qpOwnDef and mcqAiP.use were run in node for 12 type sets x 2 option sets, P1 against P2: only Normal, True or False and Match the following alone changed, the other sets are identical; a saved type prompt and a saved general prompt still win. NOT checked: a browser or the real phone.
+PROJECT COMPLETE. IDEA, only if the user asks: an Edit this prompt shortcut inside the Practice window.
+##### -->
 <!-- ##### NEXT BOX (READ THIS BOX FIRST; the first [ ] build below is the next one; the MEME BOX under it is FINISHED: skip it) #####
 USER (free plan, a 6 hour wait if the limit is hit): says Next. RULES: ONE small build per Next (split it in two if it could get big); tell the user in 3 to 6 lines what you will change BEFORE editing; never break anything; official premium look (calm, tidy, no cut text, no bugs); do not repeat the whole plan every time; keep this box and the build list in the first lines of the file. EVERY build: change #appBuild to the build id, write a [x] DONE line (found, changed, tested, NOT checked), give the user the file. A bug the user reports from the real phone goes FIRST. (Said again in 464.25c: he wants 2 to 3 small builds instead of one big unfinished one; an early build may be imperfect, only the final one counts; the WHOLE roadmap must stay in these first lines so that Next always works from the latest file.)
 VISION (final = build 464.28, PROJECT COMPLETE): every screen and window is clean and readable in Light, Dark and AMOLED on phones from 320x568 up: text at least 4.5 to 1, buttons at least 44 px (32 px at the very least), nothing cut, no sideways scroll, the main button never hidden below the fold, one consistent look; then the CSS is cleaned, the fonts trimmed and these notes compacted.
@@ -16,7 +32,7 @@ BUILD LIST (in this order):
 [x] 464.26d DONE (file index_v464_26d.html; #appBuild = 'Build 464.26d'; CSS ONLY, 61 rules deleted and 2 selector lists trimmed, no JS, no HTML, no id change). FOUND (own CSS splitter + name scan in Python; a class or id counts as unused when its name is a substring of nothing in the HTML (comments left out) or in any script, and is not the start or end of a string piece joined with + or put before a ${ in a template, such as 'akseg-'+x): of 1558 class and id names used in selectors, 34 are used nowhere: akbs, akc-due, akc-ok, akcaught, akck, akdmain, akdname, akdtop, akgrab, aklimit, akpan, akpb, akpg1, akpg2, aksb, akshbar, aktab, aktabs, aktl, isrow, mk-empty, mkg-flat, mkg-n, mks-cap, mks-d, mks-main, mks-meta, mks-pct, mks-trend, qpaiRow, qts-menu, qts-menu-actions, qts-submenu, rangeRow. KEPT on purpose (21 names that JS seems to build from pieces): akal-c, akal-l, akc-new, akr0 to akr3, akrow2, akseg-lr, akseg-mt, akseg-nw, akseg-sp, akseg-yg, aksz-l, aksz-s, aksz-x, msp-A, msp-Ap, msp-B, msp-C, qi2. CHANGED: the 61 rules whose every selector holds an unused name are deleted (5.4 KB; in the main style tag 33, in the Memebook style tag 19, in uiCss 6, in qbPhoneCss 3; one @media block that held only such rules went with them); in 2 selector lists (lapCss and uiCss, #qpModal .qpaiRow) only the unused parts are cut; nothing else touched. CHECKED: (1) the splitter: 4963 rules before, 4902 after, every one of the 4900 live rules is identical, no unused name is left; tinycss2 top level parse errors 1 before and 1 after (already there); (2) headless Chromium 158 (see BROWSER), the OLD 26c against this file, 3778 elements: computed style of EVERY element identical (0 differences) and Home screenshot identical in phone Dark, Light, AMOLED, Dark Glass, Light Glass, Laptop Light and Laptop Dark 1280x800; the same test of 26c against 26c also gives 0; 0 page errors. NOT checked: a real phone; windows built later by code (not in the DOM at load; none can hold these names because no script contains them); the PDF reader with a real PDF open. TIP (found now): hash the computed style with its properties SORTED, or Chromium's custom property order changes between loads and every element looks different.
 [x] 464.26b2 DONE (file index_v464_26b2.html; #appBuild = 'Build 464.26b2'; CSS ONLY, no rule changed, no JS, no HTML, no id used by code changed). FOUND: the 5 reader style tags rdFmtCss, rdFRCss, rdFmtCss2, rdImmCss, rdCalmCss sit in a row inside the reader markup (lines 14645 to 14649 of 26d, only whitespace between them); no attributes, no @import or @charset (one @keyframes, in rdCalmCss), 0 parse errors, every rule closes with }; no script names their ids (the only mentions are comments) or picks a style tag by position; scripts only ADD new style tags with createElement('style') (for example myFontCss, ralCss, sqCss, dtCss). CHANGED: they are now ONE style tag id rdAllCss2 in the same place and the same order, with a comment '/* was style id X */' before each part (search an old id and you land on its part); 30 style tags became 26. NOT touched: their neighbours rdCrispCss (before, with the format bar markup between) and rdPRCss (after, with the scroller markup between). CHECKED: (1) every style tag in document order, rule by rule (own splitter, 4905 rules, and tinycss2, 4039 top level rules): the list is IDENTICAL before and after; the merged tag has 0 top level parse errors; (2) headless Chromium 158 (see BROWSER), 26d against this file: the browser's own CSSOM rule list (all style sheets, 4083 rules, cssText one by one) is IDENTICAL and in the same order, the computed style of every element (3743, style elements left out) is identical and the Home screenshot is identical in phone Dark, Light, AMOLED, Dark Glass, Light Glass, Laptop Light and Laptop Dark 1280x800, 0 page errors. NOT checked: a real phone; the PDF reader opened with a real PDF (the rules are identical and in the same order, so the cascade cannot differ, but it was not run). CORRECTION to 26d: its scan started its first style region inside these notes (the text of a style tag in the 26b line was read as a real one), so the first style tag mcqBootCss (8 rules, the boot cover) was read together with the notes and never checked for unused names, and the 26d rule counts are a little off (the file has 4905 rules, not 4902); nothing wrong was deleted (none of the 34 names is left anywhere in the file outside these notes, proved again now). The notes no longer hold the text of any style or script tag, so a plain regex scan cannot be fooled again; still, walk the file and skip HTML comments first. TIP (found now): to prove a merge of style tags, flatten document.styleSheets, cssRules and cssText old against new (must be IDENTICAL in order) and leave every STYLE element out of the computed style hash so the element count stays equal.
 [x] 464.27 DONE (file index_v464_27.html; #appBuild = 'Build 464.27'; NO font removed, NO CSS, NO JS change). ASKED the user which of the 6 families (11 files, about 400 KB: Source Sans 3, Nunito, Atkinson Hyperlegible, OpenDyslexic, Literata, EB Garamond) he uses: he does not know which, wants letters easy to read for long periods, uses everything that feels good, and likes OpenDyslexic. DECISION: keep all 11 files (never break anything; a trim would save only about 2% of the file). CHANGED: only the build label and this line. NOT checked: a real phone; no browser was run (no code changed). Trim later only if the user asks.  [x] 464.28a DONE (file index_v464_28a.html; #appBuild = 'Build 464.28a'; NO code, CSS or HTML change): in the old NEXT box at the bottom of the head comment, the finished lines starting with [x] were deleted (296 lines, about 288 KB); every other line (facts, recipes, future builds) stays.  [x] 464.28b DONE (file index_v464_28b.html; #appBuild = 'Build 464.28b'; NO code, CSS or HTML change): 222 finished [x] lines deleted from the v464 BOX (about 232 KB); all other lines stay, including 7 open [ ] lines.  [x] 464.28c DONE (file index_v464_28c.html; #appBuild = 'Build 464.28c'; NO code, CSS or HTML change). TESTED in headless Chromium (Python Playwright, file:// load, touch phone): Home and Settings (opened with #setBtn) in Light, Dark and AMOLED at 393x851 and 320x568: 0 page errors, 0 console errors, no sideways scroll, nothing outside the screen, Settings shows 'Build 464.28b' label of that file before this change; the only buttons under 32 px are the Glass tuning sliders and colour inputs (pointer-events none on Home). NOT checked: Quiz, Flashcards, Reader and Memebook screens in this final pass (each was checked in its own earlier build), a real phone.
-PROJECT COMPLETE: 464.28 (28a, 28b, 28c) is [x]. Fonts 464.27 kept all 11 files. Only the user's own phone passes F3, T3, C5 stay open; a bug the user reports goes FIRST as one tiny build. IDEA, not measured yet (could be 26e before 27): @keyframes that no animation names, and custom properties (the ones that start with two dashes) that nothing reads. Details: the old list in the v464 BOX (search for 'PHASE 6').
+PROJECT COMPLETE: 464.28 (28a, 28b, 28c) is [x]. Fonts 464.27 kept all 11 files. Only the user's own phone passes F3, T3, C5 stay open; a bug the user reports goes FIRST as one tiny build. [x] 464.26e DONE (file index_v464_26e.html; #appBuild = 'Build 464.26e'; NO code, CSS or HTML change; the IDEA of this box, measured after 464.Q2). FOUND (Python scan of the file without its HTML comments): 20 @keyframes are defined and every name is used somewhere else in the file; 113 custom properties (the names that start with two dashes) are defined and every one is read (a var() or a JS read); no script builds a property name from pieces. Nothing to delete. CAUTION: a name that is only mentioned in a comment counts as read, so a few tiny tokens (for example --c-scrim, noted unused in 464.26c) could still be comment-only; that would save a few dozen bytes, so it was left alone on purpose. CHANGED: only the build label and this line. NOT checked: a browser or the real phone (no code changed).
 BROWSER (found in 464.26c: a headless Chromium CAN be had in the sandbox, no Playwright download): mkdir /tmp/bt; cd /tmp/bt; npm init -y; npm i @sparticuz/chromium puppeteer-core pngjs (pip install tinycss2 --break-system-packages gives a CSS parser). In node: process.env.AWS_EXECUTION_ENV='AWS_Lambda_nodejs20.x'; const m=require('@sparticuz/chromium'), chromium=m.default||m; puppeteer.launch({args:chromium.args, executablePath:await chromium.executablePath(), headless:'shell'}) = HeadlessChrome 158 (about 10 s to start). The TEST RECIPE below then works with puppeteer-core: page.setViewport({width:393,height:851,deviceScaleFactor:1,isMobile:true,hasTouch:true}); page.setRequestInterception and abort every request that is not file, data, blob or about; page.evaluateOnNewDocument for localStorage mcq_look, mcq_mgHint and the fixed Math.random and Date; wait until html loses the class mcqBoot; addStyleTag to stop animations; Buffer.from(shot).equals(Buffer.from(other)) for pixels. The STRONGEST check for a CSS change that must not alter a look: for EVERY element of document.querySelectorAll('*') take a hash of getComputedStyle(el).cssText, old file against new file, in Dark, Light, AMOLED, Dark Glass and Laptop; leave out style tags you merged or renamed (they shift the positions). The Memebook feed is NOT deterministic: do not compare its pixels.
 TEST RECIPE (the tool is not in the file; rebuild it small): node Playwright, chromium.launch(); newContext({viewport:{width:393,height:851},deviceScaleFactor:1,isMobile:true,hasTouch:true}); block every request that is not file:; addInitScript sets localStorage mcq_look = {"theme":"dark"} or {"theme":"amoled"} or {"theme":"light"} or {"theme":"dark","ui":"glass"} or {"theme":"light","ui":"glass"}; page.goto('file://...'); addStyleTag '*{transition:none!important;animation:none!important}'. For a pixel compare of old file against new file also fix Math.random and Date in an init script (the feed shuffles and shows 'x min ago'). Memebook: document.getElementById('mfOpen').click(); a post card has TWO [data-a=cm] buttons, use '.mfact [data-a=cm]'; posts can be made in the Add posts sheet, Import tab (Type= Text= By= Tag= Voice=name | text). Measuring: parse every colour with a 1x1 canvas (works for color-mix), background = alpha composite up the parents, skip emoji-only text, hint text = getComputedStyle(el,'::placeholder').color; contrast needs 4.5 (3 for text of 24 px, or 18.66 px bold); tap size = box plus an elementFromPoint hit area; cut text = scrollWidth > clientWidth, box outside the viewport, clipped by an ancestor; text on a gradient or a picture cannot be measured by colour: measure the gradient stops (Memebook gradients are all 4.5 to 1 or better, checked in 25b3).
 READER RECIPE (25c): reportlab PDF of 12 A4 pages (text at the top of each page); init script also sets localStorage mcq_mgHint = 1; page.evaluate window.mcqBkMemSet('test.pdf', Blob) then window.mcqReader.open('test.pdf', 3); wait until #rdBadge shows '/ 12'. Edit bar: click #bbEdit (class ed on .rd). EDIT TEXT: click '#rdEdBot .g-ed [data-t=para]', scroll #rdScroll so the first page canvas starts near y=100, touchscreen.tap at 30 percent of its width and 14.5 percent of its height (a text line), then click '#rdPop [data-a=pedit]' (class ing on .rd; #rdFR, #rdTxt and the Done bar #rdSel appear). ADD TEXT: leave with #edDone, #bbEdit again, click '[data-t=text]', tap an empty place (50 and 62 percent). PICTURE: leave editing, click #edImg while waiting for the filechooser event, setFiles a png (#rdPR gets class on). MANAGE PAGES: leave edit mode (#edDone, then #edX), click #bbManage, wait #rdMg:not(.hidden), click #mgRange (the hint is the #mgRng placeholder). DETAILS: click #rdInfo. Scan idea: for every visible element of the window measure text contrast (4.5), ::placeholder colour, button size (32), box outside innerWidth, overflow-x scrollers, cut text.
@@ -2795,16 +2811,19 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="qpt" id="qpTypes">
       <summary id="qpTypesSum">Question types (Normal only)</summary>
       <label><input type="checkbox" value="nm" checked> Normal</label>
-      <label><input type="checkbox" value="tf"> True or False</label>
-      <label><input type="checkbox" value="ar"> Assertion and Reason</label>
-      <label><input type="checkbox" value="ne"> NOT or EXCEPT</label>
-      <label><input type="checkbox" value="cc"> Clinical case</label>
-      <label><input type="checkbox" value="mt"> Match the following</label>
       <label><input type="checkbox" value="cu"> Curiosity (try before reading the chapter)</label>
-      <label><input type="checkbox" value="cd"> Definition or Explain (key-points card)</label>
       <label><input type="checkbox" value="la"> Long answer (theory, 8 to 10 marks, key-points card)</label>
-      <label><input type="checkbox" value="pb"> Problem-based (written case with parts, key-points card)</label>
-    <label><input type="checkbox" value="ms"> Mastery test (the whole chapter: facts, reasons and cases)</label>
+      <label><input type="checkbox" value="ms"> Mastery test (the whole chapter: facts, reasons and cases)</label>
+      <details class="qpt" id="qpTypesMore">
+        <summary id="qpTypesMoreSum">More types</summary>
+        <label><input type="checkbox" value="tf"> True or False</label>
+        <label><input type="checkbox" value="ar"> Assertion and Reason</label>
+        <label><input type="checkbox" value="ne"> NOT or EXCEPT</label>
+        <label><input type="checkbox" value="cc"> Clinical case</label>
+        <label><input type="checkbox" value="mt"> Match the following</label>
+        <label><input type="checkbox" value="cd"> Definition or Explain (key-points card)</label>
+        <label><input type="checkbox" value="pb"> Problem-based (written case with parts, key-points card)</label>
+      </details>
     </details>
     <h4 class="qph"><span class="isn" aria-hidden="true">2</span>Chapter PDF</h4>
     <div class="bkname" id="qpPdfName">No PDF chosen yet</div>
@@ -3583,12 +3602,12 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 464.28c</p>
+    <p id="appBuild">Build 464.Q4</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
 
-<div class="modal hidden" id="apModal" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="mbox"><h3 id="apTitle">Edit prompt</h3><select id="apSel" aria-label="Which prompt"></select><textarea id="apTxt" maxlength="8000" rows="12" spellcheck="false" aria-label="Prompt text"></textarea><div id="apChips"></div><p class="hint" id="apHint"></p><div class="row"><button class="btn" id="apSave" type="button">Save</button><button class="btn ghost" id="apReset" type="button">Reset to default</button><button class="btn ghost" id="apCancel" type="button">Cancel</button></div></div></div>
+<div class="modal hidden" id="apModal" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="mbox"><h3 id="apTitle">Edit prompt</h3><select id="apSel" aria-label="Which prompt"></select><textarea id="apTxt" rows="12" spellcheck="false" aria-label="Prompt text"></textarea><div id="apChips"></div><p class="hint" id="apHint"></p><div class="row"><button class="btn" id="apSave" type="button">Save</button><button class="btn ghost" id="apReset" type="button">Reset to default</button><button class="btn ghost" id="apCancel" type="button">Cancel</button></div></div></div>
 <div class="modal hidden" id="qgModal" role="dialog" aria-modal="true" aria-labelledby="qgTitle">
   <div class="mbox">
     <h3 id="qgTitle">Start quiz</h3>
@@ -5591,7 +5610,7 @@ function hpConfNeedsText(){
 function apAll(){ try{ var o=JSON.parse(sget('mcq_aiprompts')||'null'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
 window.mcqAiP={cap:false,
   use:function(id,a,fn,x){
-    var c=apAll()[id]; if(!c) return fn.apply(null,a);
+    var c=apAll()[id]||(x&&x.dflt); if(!c) return fn.apply(null,a); /* v464.P2: x.dflt = a default text with words, used when nothing is saved */
     var v={subject:a[0],chapter:a[1],pages:a[2]||''}, k; for(k in (x||{})) v[k]=x[k];
     return c.replace(/\{pages\}\n?|\{(\w+)\}/g,function(m,w){ w=w||'pages'; return (Object.prototype.hasOwnProperty.call(v,w)&&v[w]!=null)?v[w]:m; });
   },
@@ -5603,14 +5622,15 @@ window.mcqAiP={cap:false,
     return c.indexOf(d)>=0?c.split(d).join(r):c+'\n\n'+r;
   },
   edit:function(job){
-    var s=$('apSel'); s.innerHTML='';
-    (job==='help'?[['help','Help: I need to talk'],['helpconf','Help: a question confuses me']]:({syllabus:[['syllabus','Import syllabus']],chmap:[['chmap','Chapter map']],micro:[['micro','Micro-syllabus']],meme:[['meme','Memebook']],predict:[['predict','Predicted paper (concept bank)']],notes:[['notes','Notes prompt']],fnotes:[['fnotes','First-read notes']],concepts:[['concepts','Concept bank (past papers)']],practice:[['practice','Practice questions'],['curiosity','Practice: first-read (curiosity)'],['mock','Mock test questions']]}[job]||[['ask','Ask AI (in the quiz)']])).forEach(function(x){ s.add(new Option(x[1],x[0])); });
+    var s=$('apSel'), og=null; s.innerHTML='';
+    (job==='help'?[['help','Help: I need to talk'],['helpconf','Help: a question confuses me']]:({syllabus:[['syllabus','Import syllabus']],chmap:[['chmap','Chapter map']],micro:[['micro','Micro-syllabus']],meme:[['meme','Memebook']],predict:[['predict','Predicted paper (concept bank)']],notes:[['notes','Notes prompt']],fnotes:[['fnotes','First-read notes']],concepts:[['concepts','Concept bank (past papers)']],practice:[['practicenm','Practice: Normal'],['curiosity','Practice: first-read (curiosity)'],['practicela','Practice: Long answer'],['practicems','Practice: Mastery test'],['practice','Practice: several types together'],['practicetf','Practice: True or False'],['practicear','Practice: Assertion and Reason'],['practicene','Practice: NOT or EXCEPT'],['practicecc','Practice: Clinical case'],['practicemt','Practice: Match the following'],['practicecd','Practice: Definition or Explain'],['practicepb','Practice: Problem-based'],['mock','Mock test questions']]}[job]||[['ask','Ask AI (in the quiz)']])).forEach(function(x){ var op=new Option(x[1],x[0]); if(job==='practice'&&/^practice(tf|ar|ne|cc|mt|cd|pb)$/.test(x[0])){ if(!og){ og=document.createElement('optgroup'); og.label='Other types'; s.appendChild(og); } og.appendChild(op); } else s.add(op); });
     s.classList.toggle('hidden',s.length<2); apShow(); $('apModal').classList.remove('hidden'); $('apTxt').scrollTop=0;
   }};
 function apDefault(id){
   if(id==='ask') return AI_PROMPT_DEF;
   if(id==='notes') return NP_DEFAULT;
   if(id==='practice') return qpText0('{subject}','{chapter}','{n}',0,0,{tpl:1});
+  if(/^practice[a-z]{2}$/.test(id)) return qpOwnDef(id.slice(8)); /* v464.P1 */
   if(id==='curiosity') return qpTextFm0('{subject}','{chapter}','{n}',0,0,1);
   if(id==='mock') return mkfMsg('{subject}','{chapter}','{n}',1);
   if(id==='fnotes') return fnText('{subject}','{chapter}','{pages}\n',1);
@@ -5621,10 +5641,10 @@ function apDefault(id){
   window.mcqAiP.cap=true; try{ return id==='help'?helpMsg():helpConfMsg(); } finally{ window.mcqAiP.cap=false; }
 }
 function apShow(){
-  var id=$('apSel').value, D='{details} is replaced by your question, your choices and your About me.'; $('apTxt').maxLength=id==='notes'?NP_MAX:id==='ask'?4000:8000; $('apTxt').value=id==='ask'?aiPromptGet():id==='notes'?npBase():(apAll()[id]||apDefault(id));
-  $('apHint').textContent={meme:'Keep the Type=, Text=, By=, Tag= and Voice= lines, or the app cannot import the reply. {n} = number of posts, {themes} = your themes line.',predict:'Keep {concepts}, {headings} and the Q1, Q2 and [Concept] lines, or the app cannot read the reply. {subject}, {n} and {kind} change with your choices.',notes:'The chapter name, scope, Chapter map and Micro-syllabus are added after this text. The Notes window shows the same text.',fnotes:'Keep the ## headings, so the notes show properly. {aboutme} = your About me lines from Settings.',concepts:'Keep the Subject | Concept | Topic line, or the app cannot import the reply. {subjects} = your subject names.',ask:'Your question and options are added after this text. Empty = only the question and options are sent.',help:D,helpconf:D,syllabus:'Keep the Subject: and Chapter: lines, or the app cannot import the reply.',practice:'Keep {format}, or the app cannot import the reply. {kind}, {types}, {rules} and {format} change with the question types you pick. {aboutme} = your About me lines from Settings.',mock:'Keep the numbered question, the A to D options and the Ans=, Marks=, Topic=, Level= and Explanation lines, or the app cannot import the reply. {n} = number of questions. {aboutme} = your About me lines from Settings.',curiosity:'Keep the format lines and the Topic line, or the app cannot import the reply. {aboutme} = your About me lines from Settings.'}[id]||'These words are filled in when you copy the prompt. Tap one to insert it.';
+  var id=$('apSel').value, pk=/^practice[a-z]{2}$/.test(id)?'ptype':id, D='{details} is replaced by your question, your choices and your About me.'; $('apTxt').value=id==='ask'?aiPromptGet():id==='notes'?npBase():(apAll()[id]||apDefault(id));
+  $('apHint').textContent={meme:'Keep the Type=, Text=, By=, Tag= and Voice= lines, or the app cannot import the reply. {n} = number of posts, {themes} = your themes line.',predict:'Keep {concepts}, {headings} and the Q1, Q2 and [Concept] lines, or the app cannot read the reply. {subject}, {n} and {kind} change with your choices.',notes:'The chapter name, scope, Chapter map and Micro-syllabus are added after this text. The Notes window shows the same text.',fnotes:'Keep the ## headings, so the notes show properly. {aboutme} = your About me lines from Settings.',concepts:'Keep the Subject | Concept | Topic line, or the app cannot import the reply. {subjects} = your subject names.',ask:'Your question and options are added after this text. Empty = only the question and options are sent.',help:D,helpconf:D,syllabus:'Keep the Subject: and Chapter: lines, or the app cannot import the reply.',practice:'Used for two or more types, and for a single type until you save its own prompt. Keep {format}, or the app cannot import the reply. {kind}, {types}, {rules} and {format} change with the question types you pick. {aboutme} = your About me lines from Settings.',ptype:'Sent when only this type is ticked in Practice. Keep the format lines (the numbered question, options, Ans=, Marks=, Topic=, Point: and Explanation:), or the app cannot import the reply. {style} = your Difficulty and Style. {aboutme} = your About me lines from Settings.',mock:'Keep the numbered question, the A to D options and the Ans=, Marks=, Topic=, Level= and Explanation lines, or the app cannot import the reply. {n} = number of questions. {aboutme} = your About me lines from Settings.',curiosity:'Keep the format lines and the Topic line, or the app cannot import the reply. {aboutme} = your About me lines from Settings.'}[pk]||'These words are filled in when you copy the prompt. Tap one to insert it.';
   var box=$('apChips'), ph=['{subject}','{chapter}','{pages}']; box.innerHTML='';
-  ({meme:['{n}','{themes}'],predict:['{subject}','{n}','{kind}','{concepts}','{headings}'],fnotes:ph.concat(['{aboutme}']),concepts:['{subjects}'],help:['{details}'],helpconf:['{details}'],chmap:ph,micro:ph,practice:ph.concat(['{n}','{kind}','{types}','{rules}','{format}','{aboutme}']),curiosity:ph.concat(['{n}','{aboutme}']),mock:['{subject}','{chapter}','{n}','{aboutme}']}[id]||[]).forEach(function(x){
+  ({meme:['{n}','{themes}'],predict:['{subject}','{n}','{kind}','{concepts}','{headings}'],fnotes:ph.concat(['{aboutme}']),concepts:['{subjects}'],help:['{details}'],helpconf:['{details}'],chmap:ph,micro:ph,practice:ph.concat(['{n}','{kind}','{types}','{rules}','{format}','{aboutme}']),curiosity:ph.concat(['{n}','{aboutme}']),ptype:ph.concat(['{n}','{style}','{aboutme}']),mock:['{subject}','{chapter}','{n}','{aboutme}']}[pk]||[]).forEach(function(x){
     var c=document.createElement('button'); c.type='button'; c.className='btn ghost sm'; c.textContent=x;
     c.addEventListener('click',function(){ var a=$('apTxt'); a.focus(); a.setRangeText(x,a.selectionStart,a.selectionEnd,'end'); });
     box.appendChild(c);
@@ -5635,8 +5655,8 @@ $('apReset').addEventListener('click',function(){ $('apTxt').value=apDefault($('
 $('apCancel').addEventListener('click',function(){ $('apModal').classList.add('hidden'); });
 $('apSave').addEventListener('click',function(){
   var id=$('apSel').value, v=$('apTxt').value, same=!v.trim()||v.trim()===apDefault(id).trim();
-  if(id==='ask'){ var o=aiStore(); if(same) delete o.p; else o.p=v.slice(0,4000); aiSave(o); }
-  else if(id==='notes'){ if(same) sdel(NP_KEY); else sset(NP_KEY,v.replace(/\r/g,'').replace(/\s+$/,'').slice(0,NP_MAX)); }
+  if(id==='ask'){ var o=aiStore(); if(same) delete o.p; else o.p=v; aiSave(o); }
+  else if(id==='notes'){ if(same) sdel(NP_KEY); else sset(NP_KEY,v.replace(/\r/g,'').replace(/\s+$/,'')); }
   else{ var m=apAll(); if(same) delete m[id]; else m[id]=v; if(Object.keys(m).length) sset('mcq_aiprompts',JSON.stringify(m)); else sdel('mcq_aiprompts'); }
   $('apModal').classList.add('hidden');
 });
@@ -7691,7 +7711,7 @@ function libRestoreText(txt,hk){
     var aiAdded=0;
     if(data && data.ai && typeof data.ai==='object' && !Array.isArray(data.ai)){
       var cs=aiStore(), ch=false;
-      if(typeof data.ai.p==='string' && data.ai.p.trim() && !cs.p){ cs.p=data.ai.p.slice(0,4000); ch=true; }
+      if(typeof data.ai.p==='string' && data.ai.p.trim() && !cs.p){ cs.p=data.ai.p; ch=true; }
       if(typeof data.ai.u==='string' && aiOkUrl(data.ai.u) && !cs.u){ cs.u=data.ai.u.trim().slice(0,300); ch=true; }
       if(ch){ aiSave(cs); aiAdded=1; }
     }
@@ -8670,7 +8690,23 @@ var QP_WAYA=['How to write each Explanation (very important):',
 '- The words are yours, but the facts must be correct and standard.'].join('\n');
 function qpAbout(){ var m=meGet(), r=[]; [m.a,m.b,m.c].forEach(function(x){ x=(x||'').replace(/\s+/g,' ').trim(); if(x) r.push(x); }); return r.length?'About me (write so that it fits me):\n'+r.join('\n'):''; }
 /* v464.8i7b: Practice prompts. A custom text gets {subject} {chapter} {n} {pages} {kind} {types} {rules} {format} filled in (curiosity: no kind, types, rules, format); without one the built-in message is used unchanged */
-function qpText(sn,cn,n,pf,pt,o){ var d=qpText0(sn,cn,n,pf,pt,o), P=qpText0.P, t=function(x){ return x.replace(/\s+$/,''); }; return window.mcqAiP.use('practice',[sn,cn,qpPageLine(pf,pt)],function(){ return d; },{n:n,kind:P.kind,types:t(P.types),rules:t(P.rules),format:t(P.format),aboutme:P.aboutme}); }
+function qpText(sn,cn,n,pf,pt,o){ o=o||{}; var d=qpText0(sn,cn,n,pf,pt,o), P=qpText0.P, t=function(x){ return x.replace(/\s+$/,''); }, ty=o.types||['nm'], k=ty.length===1?ty[0]:'', id=(k&&apAll()['practice'+k])?'practice'+k:'practice', dflt=(id==='practice'&&k&&QP_OWN[k]&&!apAll().practice)?qpOwnDef(k):''; /* v464.P1: ONE ticked type with a saved prompt of its own sends that prompt; v464.P2: Normal, True or False and Match the following send their tailored default (dflt) when nothing is saved */ var r=window.mcqAiP.use(id,[sn,cn,qpPageLine(pf,pt)],function(){ return d; },{n:n,kind:P.kind,types:t(P.types),rules:t(P.rules),format:t(P.format),aboutme:P.aboutme,style:t((QP_DIFF[o.diff]||'')+(QP_STYLE[o.style]||'')),dflt:dflt}); return (id==='practice'&&!dflt)?r:r.replace(/\n{3,}/g,'\n\n'); }
+/* v464.P2: tailored parts for Normal, True or False and Match the following; each function changes the written-out parts P of that type (a text that is not found changes nothing) */
+var QP_TF=['True or False statements (very important):',
+'- Each statement is one clear claim that can be checked. No trick wording and no double negatives.',
+'- A false statement is a true statement with ONE key word changed (the direction, the structure, the stage or the dose), so that a half-prepared student feels sure it is true. Never make a statement false only by adding always, never or only.',
+'- About half of the statements are true. Spread A and B evenly and never give the same answer more than 3 times in a row.',
+'- For a false statement the Explanation gives the correct statement and its reason.'].join('\n');
+var QP_MT=['Wrong options (very important): every wrong option is a full match that differs from the correct match by swapping only two pairs.',
+'- The items of each list are look-alikes from the same group, so every pair needs real knowledge and no pair can be guessed from its wording.',
+'- Each list has exactly 4 items and each right-list item is used once. Spread the correct letter evenly over A to D.'].join('\n');
+var QP_OWN={
+ nm:function(P){ P.types='Use these question types:\n- '+QP_TYPES[0][1]+'\nAll questions are of this type.\n'; },
+ tf:function(P){ P.rules=P.rules.replace('Each question has 4 options, A to D, except True or False questions (2 options, A and B).','Each question has exactly 2 options: A. True and B. False.').replace('The wrong options are believable (they use common mistakes), not silly.','Every false statement is believable, not silly.').replace(QP_TRICK,QP_TF); P.format=P.format.replace('<question text>\n    A. <option>\n    B. <option>\n    C. <option>\n    D. <option>\nAns=<letter>','<one clear statement>\n    A. True\n    B. False\nAns=<A or B>'); },
+ mt:function(P){ P.rules=P.rules.replace(QP_TRICK,QP_MT); P.format=P.format.replace('<question text>\n    A. <option>','<question text>\nP. <left item>\nQ. <left item>\nR. <left item>\nS. <left item>\ni. <right item>\nii. <right item>\niii. <right item>\niv. <right item>\n    A. <full match, for example P-ii, Q-i, R-iv, S-iii>').replace('    B. <option>\n    C. <option>\n    D. <option>','    B. <another full match>\n    C. <another full match>\n    D. <another full match>'); }
+};
+/* v464.P1: default of ONE type prompt = the built-in message for that single type with kind, types, rules and format written out; {style} {aboutme} {pages} {subject} {chapter} {n} stay live */
+function qpOwnDef(k){ var d=qpText0('{subject}','{chapter}','{n}',0,0,{tpl:1,types:[k]}), P=qpText0.P, t=function(x){ return x.replace(/\s+$/,''); }, r=function(a,b){ d=d.replace(a,function(){ return b; }); }; if(QP_OWN[k]) QP_OWN[k](P); r('{kind}',P.kind); r('{types}',t('{style}\n'+P.types)); r('{rules}',t(P.rules)); r('{format}',t(P.format)); return d; }
 function qpTextFm(sn,cn,n,pf,pt){ return window.mcqAiP.use('curiosity',[sn,cn,qpPageLine(pf,pt)],function(){ return qpTextFm0(sn,cn,n,pf,pt); },{n:n,aboutme:qpAbout()}); }
 function qpText0(sn,cn,n,pf,pt,o){
   o=o||{}; var ty=o.types||['nm'];
@@ -8713,11 +8749,13 @@ function qpTypePick(){
 function qpTypeSync(){
   var t=qpTypePick();
   $('qpTypesSum').textContent=(t.length===1&&t[0]==='nm')?'Question types (Normal only)':'Question types ('+t.length+' chosen)';
+  /* v464.Q2: the fold More types holds the 7 rarer types; its summary counts the ticked ones and it opens by itself when one is ticked */
+  try{ var mo=$('qpTypesMore'), mc=mo.querySelectorAll('input[type=checkbox]:checked').length; $('qpTypesMoreSum').textContent=mc?'More types ('+mc+' ticked)':'More types'; if(mc) mo.open=true; }catch(e){}
   /* v127: Curiosity alone has its own message, so Difficulty and Style are hidden then */
   var onlyCu=(t.length===1&&t[0]==='cu');
   try{ $('qpDiff').parentNode.parentNode.style.display=onlyCu?'none':''; }catch(e){}
 }
-$('qpTypes').addEventListener('change',qpTypeSync); /* v464.M1: Mastery test is a whole-set type: ticking it clears the other types, ticking another type clears it, and clearing it alone brings Normal back. */ $('qpTypes').addEventListener('change',function(e){ var c=e.target, ms=document.querySelector('#qpTypes input[value=ms]'); if(!c||c.type!=='checkbox'||!ms) return; Array.prototype.forEach.call(document.querySelectorAll('#qpTypes input[type=checkbox]'),function(x){ if(x!==c&&x.checked&&(c===ms||x===ms)&&c.checked) x.checked=false; }); if(c===ms&&!ms.checked&&!qpTypePick().length){ var nm=document.querySelector('#qpTypes input[value=nm]'); if(nm) nm.checked=true; } qpTypeSync(); });
+$('qpTypes').addEventListener('change',qpTypeSync); /* v464.M1: Mastery test is a whole-set type: ticking it clears the other types, ticking another type clears it, and clearing it alone brings Normal back. */ $('qpTypes').addEventListener('change',function(e){ var c=e.target, ms=document.querySelector('#qpTypes input[value=ms]'), cu=document.querySelector('#qpTypes input[value=cu]'); if(!c||c.type!=='checkbox'||!ms) return; /* v464.Q3: Curiosity is a whole-set type too, like Mastery test */ var al=function(n){ return n===ms||n===cu; }; Array.prototype.forEach.call(document.querySelectorAll('#qpTypes input[type=checkbox]'),function(x){ if(x!==c&&x.checked&&(al(c)||al(x))&&c.checked) x.checked=false; }); if(al(c)&&!c.checked&&!qpTypePick().length){ var nm=document.querySelector('#qpTypes input[value=nm]'); if(nm) nm.checked=true; } qpTypeSync(); });
 function qtSend(t,b,orig,job){
   var u=aiTaskUrl(job||'practice'),full=u,filled=false;
   if(u.indexOf('{text}')>=0){
@@ -12725,6 +12763,7 @@ function hbCloseTop(){
     try{ if(window.mcqBadgeCancel&&window.mcqBadgeCancel()) return true; }catch(e){} /* v348 */
     if(vis($('rdBusy'))) return true;
     if(vis($('rdPrEd'))){ $('rdPrEdCancel').click(); return true; } /* v460.2b: Back closes the prompt editor first */
+    var mgp=$('mgPeek'); if(mgp&&!mgp.classList.contains('hidden')){ $('mgPkClose').click(); return true; } /* v464.28d: Back closes the full screen page first */
     if(vis($('rdMg'))){ $('rdMgClose').click(); return true; } /* v438.1: Back closes Manage first */
     if(vis($('rdSheet'))){ $('rdSheetClose').click(); return true; }
     if(vis($('rdDet'))){ $('rdDetClose').click(); return true; } if(vis($('rdCust'))){ $('rdCustClose').click(); return true; } /* v408 */
@@ -14171,7 +14210,7 @@ window.hubSync=function(id){
   <div id="rdDim"></div>
   <div class="rdsheet hidden" id="rdCust" role="dialog" aria-label="Customise reader"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Customise reader</div><button class="rdx" id="rdCustClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><div class="rcr"><span class="rcl">Text selection colour</span><div class="rdseg sw" id="rcSel"><button type="button" data-v="b" aria-label="Blue">Blue</button><button type="button" data-v="y" aria-label="Yellow">Yellow</button><button type="button" data-v="g" aria-label="Green">Green</button><button type="button" data-v="p" aria-label="Pink">Pink</button></div></div><div class="rcr"><span class="rcl">Select by</span><div class="rdseg" id="rcBy"><button type="button" data-v="a" title="Auto: mouse selects letters, finger selects words">Auto</button><button type="button" data-v="w" title="Words: whole words only">Words</button><button type="button" data-v="l" title="Letters: letter by letter">Letters</button></div></div><div class="rcr"><span class="rcl">Page number badge</span><div class="rdseg" id="rcBadge"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></div></div></div><div class="rcg"><div class="rcr st"><span class="rcl">Dim pages</span><div class="rdseg" id="rcDim"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Medium</button><button type="button" data-v="3">Dark</button></div></div><div class="rcr"><span class="rcl">Double-tap or double-click zoom</span><div class="rdseg" id="rcDz"><button type="button" data-v="2">2×</button><button type="button" data-v="2.5">2.5×</button><button type="button" data-v="3">3×</button></div></div><div class="rcr"><span class="rcl">Your own zoom, 1.1 to 10</span><div class="rdseg"><input type="number" id="rcDzIn" inputmode="decimal" min="1.1" max="10" step="0.1" placeholder="e.g. 2.3" aria-label="Your own zoom size"><button type="button" id="rcDzSet">Set</button></div></div><div class="rcr"><span class="rcl">Gap between pages</span><div class="rdseg" id="rcGap"><button type="button" data-v="t">Tight</button><button type="button" data-v="n">Normal</button><button type="button" data-v="w">Wide</button></div></div></div><button type="button" class="rdb" id="rcReset">Reset to default</button></div></div>
   <div class="rdbusy hidden" id="rdBusy"><div id="rdBusyMsg"></div></div>
-  <div class="rdmg hidden" id="rdMg" role="dialog" aria-label="Manage pages"><div class="mgtop"><button type="button" class="mgx" id="rdMgClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mgtt"><b>Manage pages</b><span id="rdMgSub"></span></div></div><div class="mgbar"><button type="button" id="mgAll">All</button><button type="button" id="mgNone">None</button><button type="button" id="mgInv">Invert</button><button type="button" id="mgRange" aria-expanded="false">Range</button></div><div class="mgrange hidden" id="mgRangeRow"><input type="text" id="mgRng" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 5-12 or 1,3,8-10" aria-label="Pages to select"><button type="button" id="mgRngGo">Select</button></div><div class="mggrid" id="mgGrid"></div><div class="mgfoot"><div class="mgmenu hidden" id="mgMenu"><button type="button" data-m="up">Earlier</button><button type="button" data-m="down">Later</button><button type="button" data-m="start">To start</button><button type="button" data-m="end">To end</button></div><div class="mgmsg" id="mgMsg" role="status"></div><button type="button" class="mgres hidden" id="mgOpenRes">Open the new PDF in the reader</button><div class="mgacts"><button type="button" class="pri" id="mgExtract">Extract</button><button type="button" id="mgSave">Save all</button></div><div class="mgacts mged"><button type="button" id="mgDelete">Delete</button><button type="button" id="mgDup" aria-label="Duplicate the selected pages" title="Duplicate the selected pages">Copy</button><button type="button" id="mgMove" aria-expanded="false">Move</button><button type="button" id="mgRot">Rotate</button><button type="button" id="mgUndo">Undo</button></div></div></div>
+  <div class="rdmg hidden" id="rdMg" role="dialog" aria-label="Manage pages"><div class="mgtop"><button type="button" class="mgx" id="rdMgClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mgtt"><b>Manage pages</b><span id="rdMgSub"></span></div></div><div class="mgbar"><button type="button" id="mgAll">All</button><button type="button" id="mgNone">None</button><button type="button" id="mgInv">Invert</button><button type="button" id="mgRange" aria-expanded="false">Range</button></div><div class="mgrange hidden" id="mgRangeRow"><input type="text" id="mgRng" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 5-12 or 1,3,8-10" aria-label="Pages to select"><button type="button" id="mgRngGo">Select</button></div><div class="mggrid" id="mgGrid"></div><div class="mgfoot"><div class="mgmenu hidden" id="mgMenu"><button type="button" data-m="up">Earlier</button><button type="button" data-m="down">Later</button><button type="button" data-m="start">To start</button><button type="button" data-m="end">To end</button></div><div class="mgmsg" id="mgMsg" role="status"></div><button type="button" class="mgres hidden" id="mgOpenRes">Open the new PDF in the reader</button><div class="mgacts"><button type="button" class="pri" id="mgExtract">Extract</button><button type="button" id="mgSave">Save all</button></div><div class="mgacts mged"><button type="button" id="mgDelete">Delete</button><button type="button" id="mgDup" aria-label="Duplicate the selected pages" title="Duplicate the selected pages">Copy</button><button type="button" id="mgMove" aria-expanded="false">Move</button><button type="button" id="mgRot">Rotate</button><button type="button" id="mgUndo">Undo</button></div></div><div class="mgpk hidden" id="mgPeek" role="dialog" aria-modal="true" aria-label="Page preview"><div class="mgpkbar"><button type="button" class="mgpkb" id="mgPkClose" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b class="mgpkt" id="mgPkNum"></b><span class="mgpknav"><button type="button" class="mgpkb" id="mgPkPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="mgpkb" id="mgPkNext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div class="mgpkbody" id="mgPkBody"></div></div></div>
   <input type="file" id="rdFile" accept="image/*" hidden>
 </div>
 <style id="rdAllCss">
@@ -17543,7 +17582,7 @@ function mgOpen(){
   try{ $('rdMgClose').focus(); }catch(e){}
 }
 function mgDrop(){ /* silent: used by mgClose and realClose */
-  if(!MG) return; try{ if(MG.io) MG.io.disconnect(); }catch(e){}
+  if(!MG) return; try{ mgPkClose(); }catch(e){} try{ if(MG.io) MG.io.disconnect(); }catch(e){}
   var g=$('mgGrid'); if(g) g.innerHTML=''; MG=null; mgMenu(false);
   var r=$('rdMg'); if(r) r.classList.add('hidden');
 }
@@ -17551,6 +17590,60 @@ function mgClose(){
   if(!MG||MG.working) return;
   if(MG.undo.length&&!MG.clean){ ask('Leave Manage? The changes you made to the pages are not saved. Press Save all first to keep them.',function(){ if(MG&&!MG.working){ mgDrop(); heavyBack(); } },{yes:'Leave',danger:true}); return; }
   mgDrop(); heavyBack();
+}
+/* v464.28d: a long press (0.4 s) or a right-click on a page opens it full screen. Swipe, the arrow buttons or the arrow keys go to the next or earlier page; X, Esc and the phone Back close it. */
+var MGLP={t1:0,t2:0,x:0,y:0,el:null,skip:false};
+function mgLpOff(){ clearTimeout(MGLP.t1); clearTimeout(MGLP.t2); MGLP.t1=MGLP.t2=0; if(MGLP.el) MGLP.el.classList.remove('lp'); MGLP.el=null; }
+function mgPkIx(id){ var k=-1; if(MG) MG.ord.forEach(function(it,i){ if(it.id===id) k=i; }); return k; }
+function mgPkShow(id){
+  var tok=MG, k=mgPkIx(id); if(!tok||k<0) return;
+  var it=tok.ord[k], doc=S&&(S.colcut&&S.doc&&S.doc.real?S.doc.real:S.doc), b=$('mgPkBody'), n=(tok.pkn=(tok.pkn||0)+1);
+  if(tok.pkr){ try{ tok.pkr.cancel(); }catch(e){} tok.pkr=null; }
+  tok.pk=id; b.innerHTML=''; b.classList.add('ld'); $('mgPeek').classList.remove('hidden');
+  $('mgPkNum').textContent='Page '+(k+1)+' of '+tok.ord.length; $('mgPkPrev').disabled=k<1; $('mgPkNext').disabled=k>=tok.ord.length-1;
+  try{ $('mgPkClose').focus(); }catch(e){}
+  if(!doc) return;
+  doc.getPage(it.p).then(function(pg){
+    if(MG!==tok||tok.pkn!==n) return;
+    var rot=((pg.rotate||0)+it.r)%360, v0=pg.getViewport({scale:1,rotation:rot}), fit=Math.min(Math.max(80,b.clientWidth-16)/v0.width,Math.max(80,b.clientHeight-16)/v0.height),
+        sc=Math.min(fit*Math.min(3,window.devicePixelRatio||1),4096/Math.max(v0.width,v0.height),Math.sqrt(9e6/(v0.width*v0.height))),
+        vp=pg.getViewport({scale:sc,rotation:rot}), cv=document.createElement('canvas'), rt;
+    cv.width=Math.max(1,Math.round(vp.width)); cv.height=Math.max(1,Math.round(vp.height));
+    cv.style.width=Math.round(v0.width*fit)+'px'; cv.style.height=Math.round(v0.height*fit)+'px';
+    rt=pg.render({canvasContext:cv.getContext('2d'),viewport:vp}); tok.pkr=rt;
+    return rt.promise.then(function(){
+      if(MG!==tok||tok.pkn!==n) return;
+      tok.pkr=null; b.classList.remove('ld'); b.innerHTML=''; b.appendChild(cv); try{ pg.cleanup(); }catch(e){}
+    });
+  }).then(null,function(){ if(MG===tok&&tok.pkn===n){ b.classList.remove('ld'); b.textContent='This page could not be drawn.'; } });
+}
+function mgPkGo(d){ if(!MG||!MG.pk) return; var k=mgPkIx(MG.pk), j=k+d; if(k<0||j<0||j>=MG.ord.length) return; mgPkShow(MG.ord[j].id); }
+function mgPkClose(){
+  var tok=MG; if(!tok||!tok.pk) return; var id=tok.pk; tok.pk=0; tok.pkn=(tok.pkn||0)+1;
+  if(tok.pkr){ try{ tok.pkr.cancel(); }catch(e){} tok.pkr=null; }
+  var b=$('mgPkBody'); b.innerHTML=''; b.classList.remove('ld'); $('mgPeek').classList.add('hidden');
+  var c=tok.els[id]; if(c){ try{ c.scrollIntoView({block:'nearest'}); }catch(e){} try{ c.focus({preventScroll:true}); }catch(e){} }
+}
+function mgPkInit(){
+  var g=$('mgGrid'), bd=$('mgPkBody'), sx=0, sy=0, sw=false, rz=0;
+  g.addEventListener('pointerdown',function(e){
+    mgLpOff(); MGLP.skip=false;
+    if(!MG||MG.working||MG.pk||(e.pointerType==='mouse'&&e.button!==0)) return;
+    var c=e.target.closest('.mgc'); if(!c) return;
+    MGLP.el=c; MGLP.x=e.clientX; MGLP.y=e.clientY;
+    MGLP.t1=setTimeout(function(){ if(MGLP.el) MGLP.el.classList.add('lp'); },150);
+    MGLP.t2=setTimeout(function(){ var el=MGLP.el; mgLpOff(); if(!el||!MG) return; MGLP.skip=true; mgPkShow(+el.getAttribute('data-id')); },400);
+  });
+  g.addEventListener('pointermove',function(e){ if(MGLP.el&&(Math.abs(e.clientX-MGLP.x)>10||Math.abs(e.clientY-MGLP.y)>10)) mgLpOff(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){ g.addEventListener(n,mgLpOff); });
+  g.addEventListener('contextmenu',function(e){ e.preventDefault(); var c=e.target.closest('.mgc'); if(c&&MG&&!MG.working&&!MG.pk){ mgLpOff(); MGLP.skip=true; mgPkShow(+c.getAttribute('data-id')); } });
+  $('mgPkClose').addEventListener('click',mgPkClose);
+  $('mgPkPrev').addEventListener('click',function(){ mgPkGo(-1); });
+  $('mgPkNext').addEventListener('click',function(){ mgPkGo(1); });
+  bd.addEventListener('pointerdown',function(e){ sx=e.clientX; sy=e.clientY; sw=true; });
+  bd.addEventListener('pointerup',function(e){ if(!sw) return; sw=false; var dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) mgPkGo(dx<0?1:-1); });
+  bd.addEventListener('pointercancel',function(){ sw=false; });
+  window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ if(MG&&MG.pk) mgPkShow(MG.pk); },200); });
 }
 /* ----- edits (every edit first takes a snapshot for Undo) ----- */
 function mgSnap(){ MG.undo.push(MG.ord.map(function(it){ return {id:it.id,r:it.r}; })); if(MG.undo.length>40) MG.undo.shift(); MG.clean=false; }
@@ -17702,6 +17795,12 @@ function mgKey(e){
   if(!MG) return;
   var dl=document.getElementById('dlgModal'); if(dl&&!dl.classList.contains('hidden')) return; /* an app dialog is open: it handles the key */
   var inp=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''), k=e.key, mod=e.ctrlKey||e.metaKey;
+  if(MG.pk){ /* v464.28d: the full screen page is open: only Esc and the arrows work */
+    if(k==='Escape'){ e.preventDefault(); e.stopPropagation(); mgPkClose(); }
+    else if(k==='ArrowLeft'||k==='ArrowRight'||k==='PageUp'||k==='PageDown'){ e.preventDefault(); e.stopPropagation(); mgPkGo(k==='ArrowLeft'||k==='PageUp'?-1:1); }
+    else if(k==='Delete'||k==='Backspace'||mod){ e.preventDefault(); e.stopPropagation(); }
+    return;
+  }
   if(k==='Escape'){
     e.preventDefault(); e.stopPropagation();
     if(!$('mgRangeRow').classList.contains('hidden')){ mgRangeToggle(); try{ if(inp) e.target.blur(); }catch(x){} }
@@ -17729,14 +17828,15 @@ function mgInit(){
   $('mgMove').addEventListener('click',function(){ mgMenu($('mgMenu').classList.contains('hidden')); });
   $('mgMenu').addEventListener('click',function(e){ var b=e.target.closest('[data-m]'); if(b) mgMoveDo(b.getAttribute('data-m')); });
   $('rdMg').addEventListener('click',function(e){ if(!e.target.closest('#mgMenu,#mgMove')) mgMenu(false); });
-  $('mgGrid').addEventListener('click',function(e){ var c=e.target.closest('.mgc'); if(c) mgTap(c,e.shiftKey); });
-  $('mgGrid').addEventListener('keydown',function(e){ if(e.key!==' '&&e.key!=='Enter') return; var c=e.target.closest('.mgc'); if(c){ e.preventDefault(); mgTap(c); } });
+  $('mgGrid').addEventListener('click',function(e){ if(MGLP.skip){ MGLP.skip=false; e.stopPropagation(); return; } var c=e.target.closest('.mgc'); if(c) mgTap(c,e.shiftKey); }); /* v464.28d: the click after a long press is not a tap */
+  $('mgGrid').addEventListener('keydown',function(e){ if((e.key!==' '&&e.key!=='Enter')||(MG&&MG.pk)) return; var c=e.target.closest('.mgc'); if(c){ e.preventDefault(); mgTap(c); } });
   $('mgDup').addEventListener('click',mgDup);
   $('mgRange').addEventListener('click',mgRangeToggle);
   $('mgRngGo').addEventListener('click',mgRangeGo);
   $('mgRng').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); mgRangeGo(); } });
   $('mgOpenRes').addEventListener('click',mgOpenRes);
   window.addEventListener('keydown',mgKey,true);
+  mgPkInit(); /* v464.28d */
 }
 function calmWrap(){
   var r=$('rd'), sc=$('rdScroll'); if(!r||!sc||$('rdTop')) return;
@@ -25205,6 +25305,21 @@ html[data-ui="glass"][data-theme="light"] #rdDetList .dtmute,html[data-ui="glass
 }
 html .aknum.aknew,html .akcounts .aknew,html .akwhen.aknew{color:#6cb2ff}
 html[data-theme="light"] .aknum.aknew,html[data-theme="light"] .akcounts .aknew,html[data-theme="light"] .akwhen.aknew{color:#185fb0}
+/* v464.28d: Manage pages: long press on a page = full screen preview */
+#rdMg .mgc{-webkit-touch-callout:none}
+#rdMg .mgt{transition:transform .12s ease}
+#rdMg .mgc.lp .mgt{transform:scale(.94)}
+#rdMg .mgpk{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;background:#101216;color:#fff}
+#rdMg .mgpk.hidden{display:none!important}
+#rdMg .mgpkbar{display:flex;align-items:center;gap:6px;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#rdMg .mgpkt{flex:1;min-width:0;text-align:center;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rdMg .mgpknav{display:flex;gap:6px}
+#rdMg .mgpkb{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center}
+#rdMg .mgpkb:disabled{opacity:.35}
+#rdMg .mgpkb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rdMg .mgpkbody{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px));touch-action:pan-y;font-size:14px}
+#rdMg .mgpkbody canvas{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+#rdMg .mgpkbody.ld::after{content:"Loading\2026";position:absolute}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
