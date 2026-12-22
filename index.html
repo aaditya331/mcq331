@@ -1,4 +1,13 @@
-<!-- MCQ APP POLISH, PROJECT 465. READ THIS FIRST. Latest build: 465.30. 466 IS DONE: "Next" now = first unticked 465 build.
+<!-- MCQ APP. READ THIS FIRST. Latest build: 467.3.
+PROJECT 467, RESUME READING (in-app PDF reader only). 467 IS DONE: "Next" now = first unticked 465 build.
+GOAL: like MS Word, on reopening a book offer to jump back to the exact spot, with a small bookmark tab.
+[x] 467.1 Save place per book (key mcq_rdpos, functions rp*) and "Pick up where you left off" card (#rdRes).
+[x] 467.2 No page slider (he finds it ugly on phones; do not add one). Card tucks into a bookmark tab on the right edge
+    (6 s or first scroll); tap = jump, then "Back to page N". A visit under 60 s keeps the older saved place.
+[x] 467.3 On/off switch in Customise reader (#rdCust, default on); check themes, full screen (.rd.imm), edit mode,
+    Columns view, sideways and page by page. Full screen, edit mode, drawing and a real phone NOT tested.
+Files: index_v467_N.html. All rules below still apply.
+OLDER NOTES, PROJECT 465. Latest 465 build: 465.30. 466 IS DONE: "Next" now = first unticked 465 build.
 PROJECT 466, LEARNING PRINCIPLES (after 465.15c). "Next" = ONLY the first unticked 466 build, one per reply.
 465.16+ waits until 466 is done. Free plan: search only what the step needs, keep replies short.
 GOAL, on by default: show why my pick was wrong, commit before the reveal, track how sure I was, check AI answers.
@@ -2791,7 +2800,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 465.30</p>
+    <p id="appBuild">Build 467.3</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -13587,7 +13596,7 @@ window.hubSync=function(id){
 <div class="rdsheet hidden" id="rdSheet" role="dialog" aria-label="View mode"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">View mode</div><button class="rdx" id="rdSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h4>Layout</h4><div class="rdgrp"><div id="rdDirs"><button type="button" data-d="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>Vertical</button><button type="button" data-d="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Horizontal</button></div><label class="rdwk"><span>Page by page<small>One page at a time instead of scrolling</small></span><input type="checkbox" id="rdPbp"></label><div class="rdwk" id="cpRow"><span>Crop pages<small id="cpHint">Cut columns, headers and footers</small></span><button type="button" id="cpOpen">Edit</button></div><label class="rdwk cpOld"><span>Columns (cut each page in 2)<small>For books with 2 columns. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdCols"></label><div class="rdct hidden cpOld" id="rdColTune"><div class="rdwk rdprev"><span>Preview<small id="rdCtPg">Page 1</small></span><canvas id="rdCtPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>This page<small id="rdCtWhHint">Page 1 is cut in 2</small></span><button type="button" id="rdCtWhole">Whole page</button></div><div class="rdwk"><span>Find two column pages<small id="rdCtFdHint">Other pages stay whole</small></span><button type="button" id="rdCtFind">Scan</button></div><div class="rdfd hidden"><i id="rdCtFdBar"></i></div><div class="rdwk"><span>Split at<small>Where each page is cut</small></span><div class="rdstp"><button type="button" data-ck="sp" data-cd="-1" aria-label="Split at: less">−</button><b id="rdCt_sp">0%</b><button type="button" data-ck="sp" data-cd="1" aria-label="Split at: more">+</button></div></div><div class="rdwk"><span>Overlap<small>A word at the cut is not lost</small></span><div class="rdstp"><button type="button" data-ck="ov" data-cd="-1" aria-label="Overlap: less">−</button><b id="rdCt_ov">0%</b><button type="button" data-ck="ov" data-cd="1" aria-label="Overlap: more">+</button></div></div><div class="rdwk"><span>Outer margins<small>Makes text bigger</small></span><div class="rdstp"><button type="button" data-ck="tr" data-cd="-1" aria-label="Outer margins: less">−</button><b id="rdCt_tr">0%</b><button type="button" data-ck="tr" data-cd="1" aria-label="Outer margins: more">+</button></div></div><div class="rdwk rdct-cw"><span>Column width<small>Narrower means smaller text</small></span><div class="rdstp"><button type="button" data-ck="cw" data-cd="-10" aria-label="Column width: less">−</button><b id="rdCt_cw">100%</b><button type="button" data-ck="cw" data-cd="10" aria-label="Column width: more">+</button></div></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdCtReset">Reset</button></div></div><label class="rdwk cpOld"><span>Cut headers and footers<small>Hides the top and bottom strip of each page. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdTrim"></label><div class="rdwk hidden cpOld" id="rdTrimRow"><span>Top and bottom cut<small id="rdTrimHint">Top 6% · Bottom 5%</small></span><button type="button" id="rdTrimAdj">Adjust</button></div></div><h4>Theme</h4><div class="rdgrp"><div id="rdBgs"><button type="button" data-bg="o"><i>Aa</i>Original</button><button type="button" data-bg="p"><i>Aa</i>Paper</button><button type="button" data-bg="e"><i>Aa</i>Eye comfort</button><button type="button" data-bg="n"><i>Aa</i>Night</button></div></div><h4>Options</h4><div class="rdgrp"><label class="rdwk"><span>Keep screen on<small>The screen will not dim while you read</small></span><input type="checkbox" id="rdWake"></label><label class="rdwk"><span>Crisp text<small>For scanned pages: darkens faint letters</small></span><input type="checkbox" id="rdCrisp"></label><label class="rdwk" style="display:none"><span>Full screen<small>Hides the browser address bar</small></span><input type="checkbox" id="rdFs"></label></div><div id="rdTrimPg" class="hidden"><div class="rdhd"><button class="rdx" id="rdTrBack" type="button" aria-label="Back to View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rdstitle">Top and bottom cut</div><button class="rdx" id="rdTrX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp"><div class="rdwk rdprev"><span>Preview<small id="rdTrPgn">Page 1</small></span><canvas id="rdTrPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>Top cut<small>Hides the strip above the text</small></span><b class="rdtrv" id="rdTr_vt">6%</b></div><input class="rdtrr" type="range" id="rdTrVt" min="0" max="40" step="1" value="6" aria-label="Top cut"><div class="rdwk"><span>Bottom cut<small>Hides the strip below the text</small></span><b class="rdtrv" id="rdTr_vb">5%</b></div><input class="rdtrr" type="range" id="rdTrVb" min="0" max="40" step="1" value="5" aria-label="Bottom cut"><div class="rdwk"><span>Auto<small id="rdTrAuHint">Reads 8 pages</small></span><button type="button" id="rdTrAuto">Scan</button></div><div class="rdfd hidden"><i id="rdTrAuBar"></i></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdTrReset">Reset</button></div></div></div></div></div>
   <div class="rdsheet hidden" id="rdDet" role="dialog" aria-label="Details"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Details</div><button class="rdx" id="rdDetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp" id="rdDetList"></div></div></div>
   <div id="rdDim"></div>
-  <div class="rdsheet hidden" id="rdCust" role="dialog" aria-label="Customise reader"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Customise reader</div><button class="rdx" id="rdCustClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><div class="rcr"><span class="rcl">Text selection colour</span><div class="rdseg sw" id="rcSel"><button type="button" data-v="b" aria-label="Blue">Blue</button><button type="button" data-v="y" aria-label="Yellow">Yellow</button><button type="button" data-v="g" aria-label="Green">Green</button><button type="button" data-v="p" aria-label="Pink">Pink</button></div></div><div class="rcr"><span class="rcl">Select by</span><div class="rdseg" id="rcBy"><button type="button" data-v="a" title="Auto: mouse selects letters, finger selects words">Auto</button><button type="button" data-v="w" title="Words: whole words only">Words</button><button type="button" data-v="l" title="Letters: letter by letter">Letters</button></div></div><div class="rcr"><span class="rcl">Page number badge</span><div class="rdseg" id="rcBadge"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></div></div></div><div class="rcg"><div class="rcr st"><span class="rcl">Dim pages</span><div class="rdseg" id="rcDim"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Medium</button><button type="button" data-v="3">Dark</button></div></div><div class="rcr"><span class="rcl">Double-tap or double-click zoom</span><div class="rdseg" id="rcDz"><button type="button" data-v="2">2×</button><button type="button" data-v="2.5">2.5×</button><button type="button" data-v="3">3×</button></div></div><div class="rcr"><span class="rcl">Your own zoom, 1.1 to 10</span><div class="rdseg"><input type="number" id="rcDzIn" inputmode="decimal" min="1.1" max="10" step="0.1" placeholder="e.g. 2.3" aria-label="Your own zoom size"><button type="button" id="rcDzSet">Set</button></div></div><div class="rcr"><span class="rcl">Gap between pages</span><div class="rdseg" id="rcGap"><button type="button" data-v="t">Tight</button><button type="button" data-v="n">Normal</button><button type="button" data-v="w">Wide</button></div></div></div><button type="button" class="rdb" id="rcReset">Reset to default</button></div></div>
+  <div class="rdsheet hidden" id="rdCust" role="dialog" aria-label="Customise reader"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Customise reader</div><button class="rdx" id="rdCustClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><div class="rcr"><span class="rcl">Text selection colour</span><div class="rdseg sw" id="rcSel"><button type="button" data-v="b" aria-label="Blue">Blue</button><button type="button" data-v="y" aria-label="Yellow">Yellow</button><button type="button" data-v="g" aria-label="Green">Green</button><button type="button" data-v="p" aria-label="Pink">Pink</button></div></div><div class="rcr"><span class="rcl">Select by</span><div class="rdseg" id="rcBy"><button type="button" data-v="a" title="Auto: mouse selects letters, finger selects words">Auto</button><button type="button" data-v="w" title="Words: whole words only">Words</button><button type="button" data-v="l" title="Letters: letter by letter">Letters</button></div></div><div class="rcr"><span class="rcl">Page number badge</span><div class="rdseg" id="rcBadge"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></div></div><div class="rcr"><span class="rcl">Pick up where you left off</span><div class="rdseg" id="rcRes"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div></div><div class="rcg"><div class="rcr st"><span class="rcl">Dim pages</span><div class="rdseg" id="rcDim"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Medium</button><button type="button" data-v="3">Dark</button></div></div><div class="rcr"><span class="rcl">Double-tap or double-click zoom</span><div class="rdseg" id="rcDz"><button type="button" data-v="2">2×</button><button type="button" data-v="2.5">2.5×</button><button type="button" data-v="3">3×</button></div></div><div class="rcr"><span class="rcl">Your own zoom, 1.1 to 10</span><div class="rdseg"><input type="number" id="rcDzIn" inputmode="decimal" min="1.1" max="10" step="0.1" placeholder="e.g. 2.3" aria-label="Your own zoom size"><button type="button" id="rcDzSet">Set</button></div></div><div class="rcr"><span class="rcl">Gap between pages</span><div class="rdseg" id="rcGap"><button type="button" data-v="t">Tight</button><button type="button" data-v="n">Normal</button><button type="button" data-v="w">Wide</button></div></div></div><button type="button" class="rdb" id="rcReset">Reset to default</button></div></div>
   <div class="rdbusy hidden" id="rdBusy"><div id="rdBusyMsg"></div></div>
   <div class="rdmg hidden" id="rdMg" role="dialog" aria-label="Manage pages"><div class="mgtop"><button type="button" class="mgx" id="rdMgClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mgtt"><b>Manage pages</b><span id="rdMgSub"></span></div></div><div class="mgbar"><button type="button" id="mgAll">All</button><button type="button" id="mgNone">None</button><button type="button" id="mgInv">Invert</button><button type="button" id="mgRange" aria-expanded="false">Range</button></div><div class="mgrange hidden" id="mgRangeRow"><input type="text" id="mgRng" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 5-12 or 1,3,8-10" aria-label="Pages to select"><button type="button" id="mgRngGo">Select</button></div><div class="mggrid" id="mgGrid"></div><div class="mgfoot"><div class="mgmenu hidden" id="mgMenu"><button type="button" data-m="up">Earlier</button><button type="button" data-m="down">Later</button><button type="button" data-m="start">To start</button><button type="button" data-m="end">To end</button></div><div class="mgmsg" id="mgMsg" role="status"></div><button type="button" class="mgres hidden" id="mgOpenRes">Open the new PDF in the reader</button><div class="mgacts"><button type="button" class="pri" id="mgExtract">Extract</button><button type="button" id="mgSave">Save all</button></div><div class="mgacts mged"><button type="button" id="mgDelete">Delete</button><button type="button" id="mgDup" aria-label="Duplicate the selected pages" title="Duplicate the selected pages">Copy</button><button type="button" id="mgMove" aria-expanded="false">Move</button><button type="button" id="mgRot">Rotate</button><button type="button" id="mgUndo">Undo</button></div></div><div class="mgpk hidden" id="mgPeek" role="dialog" aria-modal="true" aria-label="Page preview"><div class="mgpkbar"><button type="button" class="mgpkb" id="mgPkClose" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b class="mgpkt" id="mgPkNum"></b><span class="mgpknav"><button type="button" class="mgpkb" id="mgPkPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="mgpkb" id="mgPkNext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div><div class="mgpkbody" id="mgPkBody"></div></div></div>
   <input type="file" id="rdFile" accept="image/*" hidden>
@@ -15289,6 +15298,7 @@ function ui(){
   if(!S) return;
   colPkUi(); /* v464.8d4d */
   lsSet(RLK,JSON.stringify({n:S.name,p:colPg()})); /* v343 */
+  try{ if(RP.name===S.name&&RP.seen!==colPg()){ RP.seen=colPg(); rpScroll(); } }catch(e){} /* 467.3: page turns count too */
   try{ var cr=$('rdContRow'); if(cr) cr.remove(); }catch(e){} /* v351 */
   try{ if(window.mcqCoverOff) window.mcqCoverOff(); }catch(e){} /* v346 */
   try{ $('rd').classList.toggle('rdh',S.tool==='hand'); pbpFit(); }catch(e){} /* v347 */
@@ -15702,6 +15712,40 @@ async function writeOriginal(h,name,after){
   }
 }
 
+/* 467.2: reading place per book. Saved only after you scroll. While an older place is on offer, a visit under 60 s keeps it. */
+var RPK='mcq_rdpos', RP={name:'',touch:false,moved:false,hold:false,t0:0,deb:0,tm:0,again:0,prev:null,on:false,mode:''};
+var RPMARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>', RPUNDO='<svg class="rr-u" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>';
+function rpAll(){ try{ return JSON.parse(lsGet(RPK)||'{}')||{}; }catch(e){ return {}; } }
+function rpNow(){ var o={p:colPg(),f:0,s:'',n:colOf(),t:Date.now()}, m=S.colcut&&S.colcut.map[S.page], r=contOn()&&S.cp&&S.cp[S.page]; if(m) o.s=m.side; if(r&&r.d.offsetHeight&&S.dir!=='h') o.f=Math.round(($('rdScroll').scrollTop-$('rdCont').offsetTop-r.d.offsetTop)/r.d.offsetHeight*1000)/1000; return o; }
+function rpSave(){ clearTimeout(RP.deb); if(!RP.moved||!S||S.name!==RP.name) return; if(RP.hold&&Date.now()-RP.t0<60000&&Math.abs(colPg()-RP.prev.p)>1) return; RP.hold=false;
+  var a=rpAll(), k; a[RP.name]=rpNow(); k=Object.keys(a); if(k.length>60){ k.sort(function(x,y){ return a[x].t-a[y].t; }); delete a[k[0]]; } lsSet(RPK,JSON.stringify(a)); }
+function rpHide(){ clearTimeout(RP.tm); RP.mode=''; var e=$('rdRes'); if(e) e.remove(); }
+function rpAgo(t){ var m=Math.floor((Date.now()-t)/60000), h=Math.floor(m/60), d=Math.floor(h/24); if(m<2) return 'just now'; if(m<60) return m+' min ago'; if(h<24) return h+(h===1?' hour ago':' hours ago'); return d+(d===1?' day ago':' days ago'); }
+function rpJump(o){ rpHide(); if(!S) return; var i=colHalf(o.p), m=S.colcut&&S.colcut.map[i+1]; if(o.s&&m&&m.n===o.p&&m.side===o.s) i++; clearTimeout(RP.again); goPage(i);
+  function set(){ var r=S&&contOn()&&S.cp&&S.cp[i]; if(r&&S.dir!=='h') $('rdScroll').scrollTop=$('rdCont').offsetTop+r.d.offsetTop+o.f*r.d.offsetHeight; }
+  set(); RP.again=setTimeout(set,400); }
+/* mode: card (full offer), tab (small bookmark), back (undo a jump) */
+function rpShow(mode,o){
+  rpHide(); RP.mode=mode; var e=document.createElement('div'); e.id='rdRes'; e.className=mode; e.setAttribute('role','status');
+  e.innerHTML='<button type="button" class="rr-go">'+(mode==='back'?RPUNDO:RPMARK)+(mode==='card'?'<span><b>Pick up where you left off</b><small></small></span></button><button type="button" class="rr-x" aria-label="Dismiss">&times;</button>':'<b></b></button>');
+  var go=e.querySelector('.rr-go');
+  if(mode==='card'){ e.querySelector('small').textContent='Page '+o.p+', read '+rpAgo(o.t); e.querySelector('.rr-x').onclick=rpHide; RP.tm=setTimeout(function(){ rpShow('tab',o); },6000); }
+  else e.querySelector('b').textContent=mode==='tab'?o.p:'Back to page '+o.p;
+  if(mode==='tab') go.setAttribute('aria-label','Go to your saved place, page '+o.p);
+  if(mode==='back'){ go.onclick=function(){ RP.hold=true; RP.t0=Date.now(); rpJump(o); rpShow('tab',RP.prev); }; RP.tm=setTimeout(rpHide,6000); }
+  else go.onclick=function(){ var from=rpNow(); RP.hold=false; rpJump(o); if(from.p!==o.p) rpShow('back',from); };
+  $('rd').appendChild(e);
+}
+function rpTouch(){ RP.touch=true; clearTimeout(RP.again); }
+function rpScroll(){ if(!RP.touch) return; RP.moved=true; if(RP.mode==='card') rpShow('tab',RP.prev); clearTimeout(RP.deb); RP.deb=setTimeout(function(){ rpSave(); if(S&&RP.mode==='tab'&&colPg()===RP.prev.p) rpHide(); },500); }
+function rpStart(name,prev){
+  rpHide(); RP.name=name; RP.prev=prev; RP.touch=RP.moved=false; RP.t0=Date.now(); RP.seen=colPg();
+  RP.hold=!!(lsGet('mcq_rcres')!=='0'&&prev&&prev.n===colOf()&&prev.p!==colPg()&&prev.p>1);
+  if(!RP.on){ RP.on=true; $('rdScroll').addEventListener('scroll',rpScroll,{passive:true}); ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){ (t==='keydown'?document:$('rd')).addEventListener(t,rpTouch,{passive:true}); }); document.addEventListener('visibilitychange',function(){ if(document.hidden) rpSave(); }); }
+  if(RP.hold) rpShow('card',prev);
+}
+function rpEnd(){ rpSave(); RP.touch=RP.moved=false; clearTimeout(RP.again); rpHide(); }
+
 /* ---------- open and close ---------- */
 function open(name,page){
   if(S||opening) return;
@@ -15716,7 +15760,7 @@ function open(name,page){
       if(cc) S.colcut={map:doc.map,real:doc.real.numPages,cfg:cc}; /* before the first ui() */ S.mk0=mkSig(S.marks); S.sz0=S.blob.size; try{ S.pj=uhPages(); uhLoad(name); }catch(e){ S.uhoff=true; } /* v421 */
       $('rdTitle').textContent=String(name).replace(/^\(PDF extractor\) /,'').replace(/\.pdf$/i,'');
       $('rdOv').style.pointerEvents='none'; $('rdMenu').classList.add('hidden'); $('rdTools').scrollLeft=0;
-      busy(''); opening=false; applyBg(); ui(); modeSync(); wakeOn();
+      var rpPrev=rpAll()[name]; busy(''); opening=false; applyBg(); ui(); modeSync(); wakeOn(); try{ rpStart(name,rpPrev); }catch(e){}
       try{ if(window.mcqOpenScanStart) window.mcqOpenScanStart(name,blob); }catch(e){} /* v447.3b3: quiet scan, see the top note */
     });
   }).catch(function(e){
@@ -15726,6 +15770,7 @@ function open(name,page){
   });
 }
 function realClose(){
+  try{ rpEnd(); }catch(e){}
   try{ mgDrop(); }catch(e){} /* v438.1 */
   try{ contReset(); barReset(); }catch(e){}
   try{ $('rdScroll').style.paddingBottom=''; }catch(e){}
@@ -17259,7 +17304,7 @@ function dtZoom(){ var v=parseFloat(lsGet('mcq_rcdz')); return (v>=1.1&&v<=ZMAX)
 function dimPlace(){ var sc=$('rdScroll'), d=$('rdDim'); if(!sc||!d) return; d.style.top=sc.offsetTop+'px'; d.style.left=sc.offsetLeft+'px'; d.style.width=sc.clientWidth+'px'; d.style.height=sc.clientHeight+'px'; }
 function custUi(){
   var v=lsGet('mcq_rcsel')||'b', bd=lsGet('mcq_rcbadge')==='0'?'0':'1', dm=rcPick('mcq_rcdim',['0','1','2','3'],'0'), dz=String(dtZoom()), gp=rcPick('mcq_rcgap',['t','n','w'],'n'), sb=rcPick('mcq_rcsby',['a','w','l'],'a'); /* v457.10a4 */
-  [['rcSel',v],['rcBy',sb],['rcBadge',bd],['rcDim',dm],['rcDz',dz],['rcGap',gp]].forEach(function(p){ Array.prototype.forEach.call($(p[0]).querySelectorAll('[data-v]'),function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===p[1])); }); });
+  [['rcSel',v],['rcBy',sb],['rcBadge',bd],['rcRes',lsGet('mcq_rcres')==='0'?'0':'1'],['rcDim',dm],['rcDz',dz],['rcGap',gp]].forEach(function(p){ Array.prototype.forEach.call($(p[0]).querySelectorAll('[data-v]'),function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===p[1])); }); });
   var di=$('rcDzIn'); if(di&&document.activeElement!==di) di.value=dz; /* v427.1 */
   $('rd').classList.toggle('nobadge',bd==='0'); $('rdDim').style.opacity=RC_DIM[dm]; $('rd').style.setProperty('--rcgap',RC_GAP[gp]+'px'); dimPlace();
 }
@@ -17299,6 +17344,7 @@ function initLook(){
   $('rdCustClose').addEventListener('click',function(){ sheet('rdCust',false); });
   $('rdCust').addEventListener('click',function(e){ if(e.target===this) sheet('rdCust',false); });
   $('rcSel').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet('mcq_rcsel',b.getAttribute('data-v')); custUi(); if(S&&S.sx) draw(); });
+  $('rcRes').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; var v=b.getAttribute('data-v'); lsSet('mcq_rcres',v); if(v==='0'){ RP.hold=false; rpHide(); } custUi(); });
   $('rcBadge').addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet('mcq_rcbadge',b.getAttribute('data-v')); custUi(); });
   /* v405 */
   [['rcDim','mcq_rcdim'],['rcDz','mcq_rcdz'],['rcGap','mcq_rcgap'],['rcBy','mcq_rcsby']].forEach(function(p){ $(p[0]).addEventListener('click',function(e){ var b=e.target.closest('[data-v]'); if(!b) return; lsSet(p[1],b.getAttribute('data-v')); custUi(); }); });
@@ -24905,6 +24951,20 @@ html:not(.lap) #mfFeed .mftop{gap:4px!important}
 html[data-theme="dark"]{--rbar-a:76%}@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--rbar-a:76%}}
 html[data-ui="glass"][data-rbars="clear"] #rd #rdTop .rdbar,html[data-ui="glass"][data-rbars="clear"] #rd #rdBB{background:color-mix(in srgb,var(--card) var(--rbar-a,60%),transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(1.7)!important;backdrop-filter:blur(12px) saturate(1.7)!important}
 @media (prefers-reduced-transparency:reduce){html[data-ui="glass"][data-rbars="clear"] #rd #rdTop .rdbar,html[data-ui="glass"][data-rbars="clear"] #rd #rdBB{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* 467.1 resume card */
+#rdRes{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 136px*var(--ds,1));z-index:7;display:flex;align-items:center;max-width:calc(100% - 24px);background:linear-gradient(var(--card),var(--card)),var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+#rdRes button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:56px}
+#rdRes .rr-go{display:flex;align-items:center;gap:12px;padding:10px 4px 10px 14px;text-align:left;line-height:1.35}
+#rdRes svg{width:22px;height:22px;flex:none;fill:var(--accent)}
+#rdRes b{display:block;font-size:.875rem}#rdRes small{display:block;font-size:.8125rem;opacity:.75}
+#rdRes .rr-x{min-width:44px;font-size:1.35rem;opacity:.65}
+.rd.ed #rdRes,.rd.cdraw #rdRes{display:none}
+#rdRes.tab,#rdRes.back{right:0;border-right:0;border-radius:22px 0 0 22px;animation:rrIn .22s ease-out}
+#rdRes.tab .rr-go,#rdRes.back .rr-go{min-height:44px;gap:8px;padding:0 14px}
+#rdRes.tab svg,#rdRes.back svg{width:18px;height:18px}
+#rdRes svg.rr-u{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rrIn{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#rdRes.tab,#rdRes.back{animation:none}}
 </style>
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
