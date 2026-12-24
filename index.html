@@ -2,6 +2,48 @@
 USER: free plan (6 hour wait at the limit). One small build per "Next" or "Continue"; split big ones into a and b.
 Say the changes in a few lines before editing and keep replies small. Bugs he reports from the phone go first.
 
+GOAL 479 (his request, DO FIRST; on "next" do the first one not DONE, then mark it): break undo and hold to fill.
+Then continue GOAL 478. File name follows the build: index_v479_1.html.
+479.1 DONE: #fbCover 'Undo break' (.fbcUn, 2 min, only after Break now; F.bk in mcq_focus_v1; restores study time left).
+479.2 DONE: PDF to Markdown writes [PDF page N] before each page (both versions; original numbers for typed pages);
+the practice prompt's PdfPage line tells the AI to use them. These markers are wanted output.
+479.3 DONE: same markers when quick() is skipped (table-heavy PDFs): paged() marks the exact version too.
+479.4 DONE (with 478.6: the Draw button covered the pill): hold to fill on Break now (#fbNow and the chip menu .fbMi). One shared helper, same look and rules as #dlgOk.hold
+(800ms, short tap shows a hint, keyboard works, plain tap under reduced motion). Also fix 478.6 (pill clipped) here.
+479.5 DONE: hold to fill on 'Snooze N min anyway'; Break now under 1 min no longer says 45 minutes. GOAL 479 complete.
+
+GOAL 478 (his report; on "next" do the first one not DONE, then mark it): no black strip, and every menu scrolls the
+same way, like a premium app. Then finish goal 477. Break nothing.
+478.1 DONE: glass wallpaper html::before is 100lvh tall (inset:0 left a strip when the address bar hid).
+478.2 DONE in 479.6: page behind must not scroll while a .modal, sheet (.aksheet, .rdsheet) or full screen is open (html:has(> :where(body) > X:not(.hidden))
+{overflow:hidden}); their scrollers get overscroll-behavior:contain. .modal lacks it; #setModal #bookModal #isModal #pxModal
+#opModal already scroll inside .mbox. NOT #qlBox (quiz stays scrollable behind it for preview; only contain it).
+478.3a DONE in 479.7: phone pop-ups share one pinned title and X (tp, tpMark, qset, ap, op sat low; is was cut).
+478.3b DONE in 479.8: laptop pop-ups have the pinned round X; duplicate Close/Cancel hidden.
+478.3c DONE in 479.9: reader and feed sheets have the pinned title and round X.
+478.4 DONE in 479.10: "How sure are you?" switch in Quiz look (#qlSure).
+478.5 DONE in 479.11: **bold** shows as bold in questions, options and lists (mdBold).
+478.6 DONE in 479.4: "Break now" pill looks clipped at the bottom on his phone; check and fix.
+
+GOAL 477 (his request; on "next" do the first one not DONE, then mark it): "How sure are you?" only in Mastery test sets,
+and he can hide it there from Index > Quiz look. Premium, consistent, break nothing.
+477.1 DONE: row, S/N/G hint and tap-to-confirm only in mastery sets (sureGate + CSS); #qgSure row shown only for them.
+
+NEXT BUILDS (on "next": do the first one not DONE, then mark it). Goal: maths reads cleanly on every question screen.
+476.2 DONE: fmPlain() inside chem(): quiz question, options, explanations show LaTeX as plain text. Saved text unchanged.
+476.3 DONE (goal reached, WHEN NOTHING IS LEFT applies): same on Review answers, All questions, Memebook (they use esc(q.q), it.q, it.o: wrap with chem());
+add "Papers" to the Search shortcuts (Home and Menu have it); check those screens, notes, flashcards on phone and laptop.
+
+476.4 DONE (phone bug): clean wait screen (ntpWait) while a notes PDF is made; ntpSig no longer follows the build number.
+
+476.5 DONE (bug hunt): notes page chip fades after scrolling; Search question results use mcqChem.
+
+476.6 DONE (he chose: book reader, prepare in background): back during preparation keeps it running (#ntr.ntr-bg), message when ready.
+476.7 DONE: after a save, leaving the notes screen prepares the PDF in the background (ntpDue); menu button hidden on the wait screen.
+476.8 DONE (bug hunt): short maths ($n$, $k$) and _{2} ^{2} outside $ now read cleanly.
+476.9 DONE (phone bug): pasting a long AI answer no longer freezes (all text boxes).
+476.10 DONE (phone report): Ask AI as big as Help, AI arrow inside it; question buttons are icon-over-label tiles.
+
 PLAN (his request, one build per "next"; remove lines when done). Goal: notes prompt is one tap, AI picked from a list, no extra window.
 475.1 DONE: no Notes prompt window; copy + open directly (window.mcqNpSend, whole chapter); AI list beside the notes button.
 His next reports (do first): notes slow to open, lag on Save, formulas shown raw, notes PDF to Drive.
@@ -1727,6 +1769,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <h4 class="sh">Calm mode</h4>
     <div class="lkrow"><button class="qg-chip" type="button" data-qk="cm:n" aria-pressed="false">Off</button><button class="qg-chip" type="button" data-qk="cm:y" aria-pressed="false">On</button></div>
     <p class="hint">Calm mode hides the question numbers, the timer and the keyboard hint on the quiz screen. Index, Back, Next and More stay.</p>
+    <div class="lkline qbline"><span><b>How sure are you?</b><small>Mastery test sets only</small></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="How sure are you?" id="qlSure"><i></i></button></div>
     <details class="qlfold" id="qlBtnFold"><summary><h4 class="sh">Buttons</h4></summary><div class="qlfb">
     <div class="lkline qbline"><span><b>Index</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the Index button" data-qs="bi"><i></i></button></div>
     <div class="lkline qbline"><span><b>Timer</b></span><button class="qg-sw" type="button" role="switch" aria-checked="true" aria-label="Show the timer" data-qs="bt"><i></i></button></div>
@@ -2824,7 +2867,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 476.1</p>
+    <p id="appBuild">Build 479.12</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -3601,9 +3644,14 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var ELS={};
 'H Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Mo Ag Cd Sn Sb Te I Xe Cs Ba Pt Au Hg Pb Bi'.split(' ').forEach(function(e){ELS[e]=1});
 var MOLEC={H:1,N:1,O:1,F:1,Cl:1,Br:1,I:1,S:1,P:1};
+window.mcqChem=chem; /* 476.3: same display on lists and Memebook */
+/* 478.5: **bold** in question and option text; h is already escaped, saved text unchanged */
+function mdBold(h){ return String(h).replace(/(^|[^A-Za-z0-9*])\*\*(?=\S)(.*?[^\s*])\*\*(?![A-Za-z0-9*])/g,'$1<strong class="md">$2</strong>'); }
+function mdSet(el,t){ el.innerHTML=mdBold(esc(t)); }
+window.mcqBold=mdBold;
 function chem(s){
   if(s==null) return '';
-  s=String(s);
+  s=String(s); if(window.mcqFmPlain) s=window.mcqFmPlain(s);
   var sub={'0':'\u2080','1':'\u2081','2':'\u2082','3':'\u2083','4':'\u2084','5':'\u2085','6':'\u2086','7':'\u2087','8':'\u2088','9':'\u2089'};
   var sup={'0':'\u2070','1':'\u00b9','2':'\u00b2','3':'\u00b3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079','+':'\u207a','-':'\u207b'};
   function toSub(d){var r='';for(var j=0;j<d.length;j++)r+=sub[d.charAt(j)]||d.charAt(j);return r;}
@@ -4377,7 +4425,7 @@ function render(){
   $('pos').textContent=(i+1)+' / '+qs.length;
   $('sc').textContent='Score: '+score;
   $('fill').style.width=(i/qs.length*100)+'%';
-  $('qt').textContent=chem(q.q);
+  mdSet($('qt'),chem(q.q));
   try{ qaStampQs(); qaShow(q); }catch(e){}
   picShow(q);
   $('chk').classList.toggle('hidden',!q.check);
@@ -4391,7 +4439,7 @@ function render(){
     b.className='opt'; b.dataset.k=o.k;
     var k=document.createElement('b'); k.textContent=o.k;
     var bd=document.createElement('span'); bd.className='obody';
-    var t=document.createElement('span'); t.className='ot'; t.textContent=chem(o.t);
+    var t=document.createElement('span'); t.className='ot'; mdSet(t,chem(o.t));
     bd.appendChild(t);
     b.appendChild(k); b.appendChild(bd);
     b.addEventListener('click',function(){pick(o.k)});
@@ -4414,10 +4462,11 @@ function fadeIn(el){ if(!el) return; el.classList.remove('fadein'); void el.offs
 function fadeFeedback(){ fadeIn($('fb')); if(!$('ex').classList.contains('hidden')) fadeIn($('ex')); }
 var pendK=''; /* 466.3c: option marked, answer not shown yet */
 function sureWait(on){ var r=$('mstConf'); r.classList.toggle('wait',on); r.querySelector('.mstCl').textContent=on?'How sure are you? Tap one to see the answer':'How sure are you?'; }
-function sureGate(){ return !!sureOn&&!reviewing&&!exam&&!(qs[i]&&qs[i].card); }
+function sureGate(){ return !!sureOn&&document.documentElement.hasAttribute('data-mst')&&!reviewing&&!exam&&!(qs[i]&&qs[i].card); }
 function pick(k,now){
   if(paused) return;
   if(!now&&!answered&&!mstCv&&sureGate()){ pendK=k; Array.prototype.forEach.call($('opts').children,function(b){b.classList.toggle('sel',b.dataset.k===k)}); $('fb').textContent=''; $('fb').className='fb'; sureWait(true); setNext('Show answer'); return; }
+  if(pendK) Array.prototype.forEach.call($('opts').children,function(b){b.classList.remove('sel')});
   pendK='';
   var chg=false; /* v464.8i1: in exam mode the answer can be changed until the end: take the old result back, then count the new one */
   if(answered){
@@ -4512,7 +4561,7 @@ function cardList(q,ticks,locked){
     var lb=document.createElement('label'); lb.className='cpt'+(locked?' lock '+(ticks&&ticks[j]?'ok':'miss'):'');
     var c=document.createElement('input'); c.type='checkbox'; c.disabled=!!locked;
     if(locked&&ticks) c.checked=!!ticks[j];
-    var sp=document.createElement('span'); sp.textContent=chem(t);
+    var sp=document.createElement('span'); mdSet(sp,chem(t));
     lb.appendChild(c); lb.appendChild(sp); wrap.appendChild(lb);
   });
   return wrap;
@@ -4587,7 +4636,7 @@ function showEx(q){
   clRich(ex,chem(et));
   if(q.tw){ /* 466.6: What if, the answer stays folded until tapped */
     var tm=String(q.tw).match(/^([\s\S]*?)\s*(?:=>|\u21d2|\u2192)\s*([\s\S]+)$/), tq=tm?tm[1]:'What if?', d=document.createElement('details'), sm=document.createElement('summary');
-    sm.textContent=chem(/^what if/i.test(tq)?tq:'What if: '+tq); d.appendChild(sm); clRich(d,chem(tm?tm[2]:String(q.tw)));
+    mdSet(sm,chem(/^what if/i.test(tq)?tq:'What if: '+tq)); d.appendChild(sm); clRich(d,chem(tm?tm[2]:String(q.tw)));
     d.addEventListener('toggle',function(){ try{ if(pen) fit(); }catch(e){} }); ex.appendChild(d);
   }
   ex.classList.remove('hidden');
@@ -4798,11 +4847,11 @@ function saveEditsToLibrary(){
 }
 function refreshCurrent(){
   var q=qs[i]; if(!q) return;
-  $('qt').textContent=chem(q.q);
+  mdSet($('qt'),chem(q.q));
   var box=$('opts');
   for(var j=0;j<q.opts.length&&j<box.children.length;j++){
     var b=box.children[j], sp=b.querySelector('.ot');
-    if(sp) sp.textContent=chem(q.opts[j].t);
+    if(sp) mdSet(sp,chem(q.opts[j].t));
   }
   Array.prototype.forEach.call(box.children,function(b){b.classList.remove('ok','bad','sel')});
   $('ex').innerHTML=''; $('ex').classList.add('hidden');
@@ -5081,7 +5130,7 @@ $('hpConf').addEventListener('click',function(){ hpConfSync(); if($('hpConf').ge
 
 function next(){
   if(reviewing){show('done');return}
-  if(pendK&&!answered&&sureGate()){ pick(pendK,true); return; }
+  if(pendK&&!answered){ pick(pendK,true); return; }
   if(!answered&&!results[i]){skipped++;results[i]={s:'skipped',t:0}}
   saveActive();
   i++;
@@ -5644,8 +5693,8 @@ function printPaper(text,title){
   h+='<p class="hint">'+r.list.length+(r.list.length===1?' question':' questions')+'. No answer key.</p>';
   h+='<p class="noprint"><button onclick="window.print()">Print / Save as PDF</button></p>';
   r.list.forEach(function(q,idx){
-    h+='<div class="q"><p class="qt">'+(idx+1)+'. '+esc(chem(q.q)).replace(/\n/g,'<br>')+'</p>';
-    q.opts.forEach(function(o){ h+='<p class="opt">'+esc(o.k)+'. '+esc(chem(o.t))+'</p>'; });
+    h+='<div class="q"><p class="qt">'+(idx+1)+'. '+mdBold(esc(chem(q.q))).replace(/\n/g,'<br>')+'</p>';
+    q.opts.forEach(function(o){ h+='<p class="opt">'+esc(o.k)+'. '+mdBold(esc(chem(o.t)))+'</p>'; });
     h+='</div>';
   });
   h+='</body></html>';
@@ -7538,7 +7587,7 @@ function qtOpenQuestions(sid,mode){
   [].slice.call(document.querySelectorAll('[data-qtq]')).forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-qtq')===qtQMode?'true':'false');});
   var list=$('qtQList'),rows=qtQData[qtQMode];list.innerHTML='';
   if(!rows.length)list.appendChild(uiEmpty(qtQMode==='missed'?'No mistakes yet. Wrong and skipped questions, and right guesses, will show up here.':qtQMode==='flagged'?'Nothing flagged yet. Use Review later in a quiz.':'No questions yet.'));
-  else rows.forEach(function(item,k){var div=document.createElement('div');div.className='qt-qrow';div.innerHTML='<strong>'+(k+1)+'.</strong> '+esc(String(item.q.q||''))+'<small>'+esc(item.chapter||'Chapter unavailable')+' · '+esc(item.set.name||'Test set')+'</small>';list.appendChild(div);});
+  else rows.forEach(function(item,k){var div=document.createElement('div');div.className='qt-qrow';div.innerHTML='<strong>'+(k+1)+'.</strong> '+window.mcqBold(esc(window.mcqChem(String(item.q.q||''))))+'<small>'+esc(item.chapter||'Chapter unavailable')+' · '+esc(item.set.name||'Test set')+'</small>';list.appendChild(div);});
   var pb=$('qtQPractice'); pb.disabled=!rows.length; pb.textContent=rows.length?('Practice '+(qtQMode==='missed'?'mistaken':qtQMode==='flagged'?'flagged':'all')+' ('+rows.length+')'):'Practice';
   var tw=$('qtQTwin'), tn=qtQMode==='missed'?qtTwinRows().length:0; tw.classList.toggle('hidden',!tn); tw.textContent=tw.dataset.l=tn>30?'Twin questions (30)':'Twin questions';
   var pd=$('qtQPaste'); pd.classList.toggle('hidden',!tn); $('qtQTwinMsg').textContent=''; if(pd.dataset.s!==sid){ pd.dataset.s=sid; pd.open=false; $('qtQTwinSrc').value=''; }
@@ -7745,7 +7794,7 @@ function qgOpen(cfg){
   $('qgErr').textContent='';
   /* v452.1c1: all questions; Shuffle and Negative marking start from the LAST values used (kept in #shuf and #neg, saved in mcq_qset, see qgGo) */
   var c=$('qgCount'); c.max=tot; c.value=tot;
-  qgSetShuf(!!shuffle); $('qgSure').setAttribute('aria-checked',String(sureOn));
+  qgSetShuf(!!shuffle); $('qgSure').setAttribute('aria-checked',String(sureOn)); $('qgSure').parentNode.style.display=cfg.mst?'':'none';
   $('qgNeg').value=$('neg').value||'0';
   var ch=$('qgChips'), nums=[10,20,50].filter(function(n){ return n<tot; });
   ch.innerHTML=''; nums.concat([tot]).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='qg-chip'; b.setAttribute('data-n',n); b.textContent=(n===tot?'All':n); ch.appendChild(b); });
@@ -8087,7 +8136,7 @@ function qpText0(sn,cn,n,pf,pt,o){
   var cardFmt='1. <question text>\nType=short\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nPoint: <key point with its reason>\nMarks=<number from 1 to 5>\nTopic='+cn+'\nPdfPage=<page number shown in the PDF viewer for the page where the answer is found, digits only; leave this line out if not sure>\nExplanation: <the model answer in 2 to 4 lines, in my style: simple, easy to remember, ready to write in the exam>';
   if(newW) cardFmt=cardFmt.replace('Marks=<number from 1 to 5>','Marks=<whole number, as the type rule says>').replace('Explanation: <the model answer in 2 to 4 lines, in my style: simple, easy to remember, ready to write in the exam>','Explanation: <the full model answer, in my style, ready to write in the exam>');
   var fmt=onlyCd?cardFmt:(mixCd?(mcqFmt+'\n\nA '+(newW?'written-answer question (no options)':'Definition or Explain card')+' uses this format instead:\n\n'+cardFmt):mcqFmt);
-  var pl=o.tpl?'{pages}\n':qpPageLine(pf,pt), ex=onlyCd?'':'PdfPage line: give the page number shown in the PDF viewer (page 1 is the first page of the PDF), not the number printed on the page. Use the page where the idea of the question is explained. If you are not sure of the page, leave the PdfPage line out. Never guess.\nLevel line: Recall = a fact to remember; Understanding = needs a reason or mechanism; Clinical = a short patient case; Higher = a multi-step clinical or reasoning question. Choose the one that fits each question.\n';
+  var pl=o.tpl?'{pages}\n':qpPageLine(pf,pt), ex=onlyCd?'':'PdfPage line: give the page number shown in the PDF viewer (page 1 is the first page of the PDF), not the number printed on the page. Use the page where the idea of the question is explained. If you are not sure of the page, leave the PdfPage line out. Never guess. If the text you were given has [PDF page N] lines, the text under each one is on PDF page N, so use that number.\nLevel line: Recall = a fact to remember; Understanding = needs a reason or mechanism; Clinical = a short patient case; Higher = a multi-step clinical or reasoning question. Choose the one that fits each question.\n';
   var P={kind:kind,types:(QP_DIFF[o.diff]||'')+(QP_STYLE[o.style]||'')+tl,rules:optLine+'\n'+quality,format:fmt+'\n\n'+ex,aboutme:qpAbout()}; qpText0.P=P;
   if(o.tpl) P={kind:'{kind}',types:'{types}\n\n',rules:'{rules}\n\n',format:'{format}\n\n',aboutme:'{aboutme}'};
   return 'I attached a PDF of the chapter \"'+cn+'\" (subject: '+sn+').\n'+
@@ -8491,14 +8540,14 @@ $('pxMd').addEventListener('click',function(){
   if(!pxBlob){ pxMsg('Choose a PDF first.'); return; }
   var pg=pxPages(); if(!pg) return;
   var base=String(pxBlob.name||'pdf').replace(/\.pdf$/i,'');
-  function send(blob,name){ pxMsg(''); pxHide(); window.mcqPdfMd([new File([blob],name,{type:'application/pdf'})]); }
+  function send(blob,name,from){ pxMsg(''); pxHide(); var f=new File([blob],name,{type:'application/pdf'}); f.pdfFrom=from; window.mcqPdfMd([f]); }
   if(!pg.from&&!pg.to){ send(pxBlob,base+'.pdf'); return; }
   if(pxTotal){
     if(pg.from>pxTotal){ pxMsg('The PDF has only '+pxTotal+' pages. The From page is too big.'); $('pxFrom').focus(); return; }
     if(pg.to>pxTotal){ pg.to=pxTotal; $('pxTo').value=pxTotal; }
   }
   pdfCutRun({book:'',blob:pxBlob,from:pg.from||1,to:pg.to||0,btn:$('pxMd'),say:pxMsg,nf:'The PDF was not found. Choose it again.',
-    give:function(blob,last){ send(blob,base+' pages '+(pg.from||1)+'-'+last+'.pdf'); }},null);
+    give:function(blob,last){ send(blob,base+' pages '+(pg.from||1)+'-'+last+'.pdf',pg.from||1); }},null);
 });
 $('lapNav').addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('button[data-ln="pdfx"]'):null; if(b) pxShow(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('pxModal').classList.contains('hidden')) pxHide(); });
@@ -9716,8 +9765,8 @@ function aqLive(){
   if(p.bad) msg+=' '+p.bad+' could not be read.';
   st.className='aq-st '+((noAns||p.dup||p.bad)?'':'ok'); st.textContent=msg;
   var h=''; p.all.slice(0,3).forEach(function(q,k){
-    h+='<p><strong>'+(k+1)+'.</strong> '+esc(q.q).replace(/\n/g,'<br>')+'<br>';
-    q.opts.forEach(function(o){ h+=(o.k===q.ans?'<span class="ak">'+o.k+'. '+esc(o.t)+' \u2713</span>':o.k+'. '+esc(o.t))+'<br>'; });
+    h+='<p><strong>'+(k+1)+'.</strong> '+window.mcqBold(esc(window.mcqChem(q.q))).replace(/\n/g,'<br>')+'<br>';
+    q.opts.forEach(function(o){ h+=(o.k===q.ans?'<span class="ak">'+o.k+'. '+window.mcqBold(esc(window.mcqChem(o.t)))+' \u2713</span>':o.k+'. '+window.mcqBold(esc(window.mcqChem(o.t))))+'<br>'; });
     if(q.exp) h+='<em>'+esc((function(x){ return x.length>140?x.slice(0,140)+'\u2026':x; })(String(q.exp).replace(/\*\*/g,'')))+'</em>';
     h+='</p>';
   });
@@ -9882,15 +9931,15 @@ function qaRender(){
   if(!qaCtx.items.length){ box.appendChild(uiEmpty('No questions yet.','Practice',function(){ var c=qaCtx; qaClose(); if(c) qpOpen(c.sid,c.cid); })); return; }
   qaCtx.items.forEach(function(it,k){
     var q=it.q;
-    if(term){ var hay=(q.q||'')+' '+q.opts.map(function(o){ return o.t; }).join(' '); if(hay.toLowerCase().indexOf(term)<0) return; }
+    if(term){ var hay=(q.q||'')+' '+q.opts.map(function(o){ return o.t; }).join(' '); hay=window.mcqBold(hay).replace(/<\/?strong[^>]*>/g,''); if(hay.toLowerCase().indexOf(term)<0) return; }
     shown++;
     var d=document.createElement('details'); d.className='qa-item';
     var body='';
-    if(q.card){ (q.pts||[]).forEach(function(t){ body+='<div>\u2022 '+esc(t)+'</div>'; }); }
-    else q.opts.forEach(function(o){ body+='<div'+(o.k===q.ans?' class="ok"':'')+'>'+o.k+'. '+esc(o.t)+(o.k===q.ans?' \u2713':'')+'</div>'; });
+    if(q.card){ (q.pts||[]).forEach(function(t){ body+='<div>\u2022 '+window.mcqBold(esc(window.mcqChem(t)))+'</div>'; }); }
+    else q.opts.forEach(function(o){ body+='<div'+(o.k===q.ans?' class="ok"':'')+'>'+o.k+'. '+window.mcqBold(esc(window.mcqChem(o.t)))+(o.k===q.ans?' \u2713':'')+'</div>'; });
     if(!q.card&&!q.ans) body+='<div class="sub">No answer key.</div>';
-    if(q.exp) body+='<div class="ex">'+esc(String(q.exp).replace(/\*\*/g,''))+'</div>';
-    d.innerHTML='<summary><strong>'+(k+1)+'.</strong> '+esc(String(q.q||'')).replace(/\n/g,'<br>')+'<small>'+esc(it.set.name)+' \u00b7 Q'+(it.ix+1)+'</small></summary><div class="qa-body">'+body+'</div>';
+    if(q.exp) body+='<div class="ex">'+esc(window.mcqChem(String(q.exp).replace(/\*\*/g,'')))+'</div>';
+    d.innerHTML='<summary><strong>'+(k+1)+'.</strong> '+window.mcqBold(esc(window.mcqChem(String(q.q||'')))).replace(/\n/g,'<br>')+'<small>'+esc(it.set.name)+' \u00b7 Q'+(it.ix+1)+'</small></summary><div class="qa-body">'+body+'</div>';
     box.appendChild(d);
   });
   if(!shown) box.innerHTML='<p class="sub">No question matches your search.</p>';
@@ -10317,8 +10366,10 @@ dResize(); dSync();
 $('exam').addEventListener('click',function(){ examOn=!examOn; this.textContent='Exam mode: '+(examOn?'on':'off'); this.setAttribute('aria-pressed',examOn); $('minsL').classList.toggle('hidden',!examOn); });
 $('shuf').addEventListener('click',function(){ shuffle=!shuffle; this.textContent='Shuffle: '+(shuffle?'on':'off'); this.setAttribute('aria-pressed',shuffle); });
 var sureOn=true;
-function sureSet(on){ sureOn=!!on; document.documentElement.toggleAttribute('data-nosure',!sureOn); }
+function sureSet(on){ sureOn=!!on; document.documentElement.toggleAttribute('data-nosure',!sureOn); var b=document.getElementById('qlSure'); if(b) b.setAttribute('aria-checked',String(sureOn)); }
 window.sureReset=function(){ sureSet(true); qsSaveSet(); };
+/* 478.4: the same setting in Quiz look */
+(function(){ var b=$('qlSure'); if(b) b.addEventListener('click',function(){ sureSet(!sureOn); qsSaveSet(); try{ mstConfSync(); }catch(e){} }); })();
 function qsSaveSet(){ sset('mcq_qset',JSON.stringify({su:sureOn?1:0,sh:shuffle?1:0,ng:$('neg').value,mn:$('mins').value})); }
 $('shuf').addEventListener('click',qsSaveSet);
 $('neg').addEventListener('change',qsSaveSet);
@@ -11863,9 +11914,9 @@ function tpMarkOpen(){
     var sm=document.createElement('summary'), a=document.createElement('span'), g=document.createElement('small');
     a.textContent='Q'+(k+1)+' \u00b7 '+r2(tpMk(q))+(tpMk(q)===1?' mark':' marks'); g.setAttribute('data-got','1'); sm.appendChild(a); sm.appendChild(g); d.appendChild(sm);
     var b=document.createElement('div'); b.className='tp-mb';
-    var p=document.createElement('p'); p.className='tp-qt'; p.textContent=chem(q.q); b.appendChild(p);
+    var p=document.createElement('p'); p.className='tp-qt'; mdSet(p,chem(q.q)); b.appendChild(p);
     var l=cardList(q,null,false); l.removeAttribute('id'); b.appendChild(l);
-    if(q.exp){ var et=String(q.exp).replace(/\*\*/g,''), ma=document.createElement('div'); ma.className='tp-ma'; if(et.indexOf('\n')<0&&/Part\s*\d+\s*:[\s\S]*Part\s*\d+\s*:/.test(et)) et=et.replace(/\s+(?=Part\s*\d+\s*:)/g,'\n'); ma.textContent='Model answer: '+chem(et); b.appendChild(ma); }
+    if(q.exp){ var et=window.mcqChem(String(q.exp).replace(/\*\*/g,'')), ma=document.createElement('div'); ma.className='tp-ma'; if(et.indexOf('\n')<0&&/Part\s*\d+\s*:[\s\S]*Part\s*\d+\s*:/.test(et)) et=et.replace(/\s+(?=Part\s*\d+\s*:)/g,'\n'); ma.textContent='Model answer: '+chem(et); b.appendChild(ma); }
     d.appendChild(b); box.appendChild(d);
   });
   tpMarkUi(); $('tpMarkModal').classList.remove('hidden');
@@ -19137,14 +19188,13 @@ html[data-qos="f"] #qlSample .qlo{background:transparent;border-color:transparen
   <div class="mfmenu hidden" id="mfMenu" role="menu" aria-label="Post options"></div>
   <div class="modal hidden" id="mfCm" role="dialog" aria-modal="true" aria-label="Comments">
     <div class="mbox mfsh">
-      <h3 id="mfCmT" style="margin:0 0 10px;font-size:16px"></h3>
+      <div class="mfhd"><h3 id="mfCmT"></h3><button class="btn ghost mfx" id="mfCmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="mfCmL" style="max-height:48vh;overflow-y:auto;margin:0 -12px 10px"></div>
       <div class="row"><input type="text" id="mfCmIn" maxlength="400" placeholder="Write a comment..." aria-label="Write a comment" style="flex:1"><button class="btn" id="mfCmSend" type="button">Send</button></div>
-      <div class="row"><button class="btn ghost" id="mfCmX" type="button">Close</button></div>
     </div>
   </div>
   <div class="modal hidden" id="mfSheet" role="dialog" aria-modal="true" aria-label="Add posts">
-    <div class="mbox mfsh">
+    <div class="mbox mfsh"><div class="mfhd"><h3>Add posts</h3><button class="btn ghost mfx" id="mfX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="mfseg"><button class="btn ghost sm" data-m="w" type="button">Write</button><button class="btn ghost sm" data-m="i" type="button">Import</button><button class="btn ghost sm" data-m="a" type="button">Ask AI</button></div>
       <div id="mfW">
         <select id="mfType" aria-label="Post type"><option value="thought">Thought</option><option value="quote">Quote</option><option value="joke">Joke</option><option value="meme">Meme</option><option value="fact">Fact</option></select>
@@ -19168,7 +19218,7 @@ html[data-qos="f"] #qlSample .qlo{background:transparent;border-color:transparen
         <button class="btn ghost" id="mfToImp" type="button" style="margin-top:8px;width:100%">Next: paste the AI&rsquo;s answer &rarr;</button>
       </div>
       <p class="mfmsg" id="mfSm" role="status"></p>
-      <div class="row"><button class="btn" id="mfGo" type="button">Post</button><button class="btn ghost" id="mfX" type="button">Close</button></div>
+      <div class="row"><button class="btn" id="mfGo" type="button">Post</button></div>
     </div>
   </div>
 </div>
@@ -19293,22 +19343,22 @@ function dvHtml(p){
   var bk=(it.pg||it.bk)?'<button type="button" data-a="bk">\uD83D\uDCD6 Open book</button>':'';
   if(p.t==='qz'){
     var ans=p.pick||'';
-    body='<div class="mfq">'+esc(it.q)+'</div><div class="mfopts">'+it.o.map(function(o){
+    body='<div class="mfq">'+window.mcqBold(esc(window.mcqChem(it.q)))+'</div><div class="mfopts">'+it.o.map(function(o){
       var c=''; if(ans){ if(o.k===it.a) c=' ok'; else if(o.k===ans) c=' no'; }
-      return '<button type="button" class="mfopt'+c+'" data-a="pk" data-k="'+esc(o.k)+'"'+(ans?' disabled':'')+'><b>'+esc(o.k)+'</b><span>'+esc(o.t)+'</span></button>';
+      return '<button type="button" class="mfopt'+c+'" data-a="pk" data-k="'+esc(o.k)+'"'+(ans?' disabled':'')+'><b>'+esc(o.k)+'</b><span>'+window.mcqBold(esc(window.mcqChem(o.t)))+'</span></button>';
     }).join('')+'</div>';
     if(ans){
       var good=(ans===it.a), h2='<b>'+(good?'Correct.':'Not quite. The answer is '+esc(it.a)+'.')+'</b>';
-      if(!good&&it.w&&it.w[ans]) h2+='<p>Why '+esc(ans)+' is not it: '+esc(it.w[ans])+'</p>';
-      if(it.e) h2+='<p>'+esc(it.e)+'</p>'; else if(it.w&&it.w[it.a]) h2+='<p>'+esc(it.w[it.a])+'</p>';
+      if(!good&&it.w&&it.w[ans]) h2+='<p>Why '+esc(ans)+' is not it: '+esc(window.mcqChem(it.w[ans]))+'</p>';
+      if(it.e) h2+='<p>'+esc(window.mcqChem(it.e))+'</p>'; else if(it.w&&it.w[it.a]) h2+='<p>'+esc(window.mcqChem(it.w[it.a]))+'</p>';
       body+='<div class="mfans">'+h2+'</div>';
     }
     body+='<div class="mfrow">'+bk+(ans?'<button type="button" data-a="rt">\u21BB Try again</button>':'')+'</div>';
     if(it.tp) body+='<div class="mftag">#'+esc(it.tp)+'</div>';
   } else {
-    if(it.card) body='<div class="mfq">'+esc(it.q)+'</div><ul class="mfpts">'+it.pts.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
-    else if(it.e.length<=240) body='<div class="mfbig" style="background:linear-gradient(135deg,'+g+')">'+esc(it.e)+'</div>';
-    else body='<div class="mftx">'+esc(it.e)+'</div>';
+    if(it.card) body='<div class="mfq">'+window.mcqBold(esc(window.mcqChem(it.q)))+'</div><ul class="mfpts">'+it.pts.map(function(t){ return '<li>'+window.mcqBold(esc(window.mcqChem(t)))+'</li>'; }).join('')+'</ul>';
+    else if(it.e.length<=240) body='<div class="mfbig" style="background:linear-gradient(135deg,'+g+')">'+esc(window.mcqChem(it.e))+'</div>';
+    else body='<div class="mftx">'+esc(window.mcqChem(it.e))+'</div>';
     body+='<div class="mfsrc">From '+esc(it.sn)+(it.cn?' \u00B7 '+esc(it.cn):'')+'</div>'+(bk?'<div class="mfrow">'+bk+'</div>':'');
   }
   var rx=rxOf(p.r), nc=(p.cm?p.cm.length:0);
@@ -19785,7 +19835,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
     var p=t.getAttribute('data-qk').split(':'), o=mcqQLook.get(); o[p[0]]=p[1];
     mcqQLook.save(o); mcqQLook.apply(o); ui();
   });
-  var qr=document.getElementById('qlReset'); if(qr) qr.addEventListener('click',function(){ mcqQLook.reset(); ui(); }); /* v280 */
+  var qr=document.getElementById('qlReset'); if(qr) qr.addEventListener('click',function(){ mcqQLook.reset(); if(window.sureReset) window.sureReset(); ui(); }); /* v280 */
   var lk=document.getElementById('lkBox'); if(lk) lk.addEventListener('click',function(){ setTimeout(ui,0); });
   ui();
 }catch(err){ console.error('v279',err); } })();
@@ -20583,6 +20633,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
       {id:'sb',g:'Study',n:'Subjects & chapters',s:'Your chapter list on Home',k:'subjects chapters practice syllabus topics'},
       {id:'tr',g:'Tools',n:'Tracker',s:'Routine, chapters and notes',k:'tracker routine notes progress'},
       {id:'tm',g:'Tools',n:'Timer',s:'Study timer',k:'timer clock focus'},
+      {id:'pp',g:'Tools',n:'Papers',s:'Practice papers',k:'papers paper practice exam'},
       {id:'px',g:'Tools',n:'PDF extractor',s:'Save only some pages as a new PDF',k:'pdf extractor pages extract split'},
       {id:'pm',g:'Tools',n:'PDF to Markdown',s:'Turn a PDF into clean text',k:'pdf to markdown md text convert word docx'},
       {id:'st',g:'App',n:'Settings',s:'Theme, layout, backup and more',k:'settings preferences options theme backup'}
@@ -20620,7 +20671,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
       if(id==='mf'){ var m=$('mfOpen'); if(m) m.click(); }
       else if(id==='ak'){ var a=$('akOpen'); if(a) a.click(); }
       else if(id==='st'){ var s=$('setBtn'); if(s) s.click(); }
-      else if(id==='tr'||id==='tm'||id==='px'||id==='pm'){ var nb=document.querySelector('#lapNav [data-ln="'+(id==='tr'?'tracker':id==='tm'?'timer':id==='pm'?'pdfmd':'pdfx')+'"]'); if(nb) nb.click(); } /* v450.4c: same method as the side menu */
+      else if(id==='tr'||id==='tm'||id==='px'||id==='pm'||id==='pp'){ var nb=document.querySelector('#lapNav [data-ln="'+(id==='tr'?'tracker':id==='tm'?'timer':id==='pm'?'pdfmd':id==='pp'?'papers':'pdfx')+'"]'); if(nb) nb.click(); } /* v450.4c: same method as the side menu */
       else{ var p=$(id==='mk'?'mockPanel':id==='sb'?'qtPanel':'libPanel'); if(p) p.scrollIntoView({behavior:(document.documentElement.getAttribute('data-anim')==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'),block:'start'}); }
     }
     function goSetting(i){
@@ -20705,7 +20756,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
         ['ch','Chapters',cl,function(x){ var a='data-s="'+esc(x.s.id)+'" data-c="'+esc(x.c.id)+'"'; return row('data-t="ch" '+a,x.c.name,x.s.name+' \u00b7 tap to practice','<button type="button" class="sqpf" data-pf="1" '+a+'>PDF</button>'); }],
         ['sub','Subjects',sl,function(s){ var n=(s.ch||[]).length; return row('data-t="sub" data-s="'+esc(s.id)+'"',s.name,n?n+(n===1?' chapter':' chapters'):'No chapters yet'); }],
         ['set','Settings',own.concat(grp),function(i){ var it=SI[i]; return row('data-t="set" data-i="'+i+'"',it.t,'Settings \u00b7 '+(it.p||it.g)); }], /* v464.18c: group rows also say the page (they said Settings group) */
-        ['q','Questions',ql,function(x){ var a='data-s="'+esc(x.sid)+'" data-c="'+esc(x.cid)+'"'; return row('data-t="q" '+a,x.q,x.sn+(x.cn?' \u00b7 '+x.cn:''),x.bk?'<button type="button" class="sqpf" data-pf="1" '+a+' data-pg="'+(x.pg||0)+'" data-pv="'+(x.pv||0)+'">PDF</button>':''); }],
+        ['q','Questions',ql,function(x){ var a='data-s="'+esc(x.sid)+'" data-c="'+esc(x.cid)+'"'; return row('data-t="q" '+a,window.mcqBold(window.mcqChem(x.q)).replace(/<\/?strong[^>]*>/g,''),x.sn+(x.cn?' \u00b7 '+x.cn:''),x.bk?'<button type="button" class="sqpf" data-pf="1" '+a+' data-pg="'+(x.pg||0)+'" data-pv="'+(x.pv||0)+'">PDF</button>':''); }],
         ['doc','Documents',dl,function(i){ var d=DOCS[i]; return row('data-t="doc" data-i="'+i+'"',d.n,d.f||'Documents'); }],
         ['bk','PDF books',bl,function(x){ return row('data-t="bk" data-s="'+esc(x.s)+'" data-c="'+esc(x.c)+'"',x.b,x.sn+(x.n>1?' \u00b7 '+x.n+' chapters':'')); }]
       ].filter(function(g){ return g[2].length; });
@@ -24638,8 +24689,8 @@ html:not(.lap) #resultDocxModal .actions .btn{box-sizing:border-box;min-height:c
 .cph{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 4px;border-bottom:1px solid var(--line-soft)}
 #cpBack{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 #cpBack svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cpt{flex:1;min-width:0;display:flex;flex-direction:column}
-.cpt b{font-size:var(--fs-head)}
+#cpEd .cpt{flex:1;min-width:0;display:flex;flex-direction:column}
+#cpEd .cpt b{font-size:var(--fs-head)}
 .cpt small{font-size:var(--fs-small);color:var(--mute)}
 #cpReset{min-height:44px;padding:0 12px;font-weight:700;color:var(--accent)}
 .cps{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:rgba(127,127,127,.16)}
@@ -24978,10 +25029,10 @@ html body #fnRead .fnr-hook{font-size:1.1875rem;line-height:1.6;font-weight:400}
 #done #rcCard .rcn:empty{display:none}
 #done #rcCard.rc0>:is(.lbl,.big){display:none}
 #done #rcCard.rc0 .rcn{margin:0}
-/* 466.3b: switch off hides the row, except in mastery sets */
-html[data-nosure]:not([data-mst]) #mstConf{display:none}
+/* 477.1: the row is for mastery sets only, and the switch hides it there too */
+html:not([data-mst]) #mstConf,html[data-nosure] #mstConf{display:none}
 #mstConf.wait button[data-c]{border-color:var(--c-brand)}
-html[data-nosure]:not([data-mst]) .qkeys .ksure{display:none}
+html:not([data-mst]) .qkeys .ksure,html[data-nosure] .qkeys .ksure{display:none}
 #qtQPaste{margin:10px 0;padding:0 12px;border:1px solid var(--line-soft);border-radius:12px}
 #qtQPaste summary{padding:12px 0;cursor:pointer;font-weight:600}
 #qtQPaste textarea{width:100%;box-sizing:border-box}
@@ -25497,6 +25548,65 @@ html[data-anim="off"],html[data-anim="off"] *{scroll-behavior:auto!important}
 /* 475.7: glass sticky titles turn solid once content is under them; always solid without scroll-linked animation */
 @supports (animation-timeline:scroll()){html[data-ui="glass"] .modal .mbox>h3:first-child{animation:g5c1-top linear both;animation-timeline:scroll(nearest block);animation-range:0px 16px}}
 @supports not (animation-timeline:scroll()){html[data-ui="glass"] .modal .mbox>h3:first-child{background:var(--g-solid)!important}}
+#ntpWait{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+#ntpWait b{font-size:1.1rem}#ntpWait span,#ntpWait small{opacity:.7}
+#ntpWait i{width:min(240px,70%);height:6px;border-radius:3px;background:var(--accent-soft);overflow:hidden}
+#ntpWait s{display:block;height:100%;background:var(--accent)}
+#ntr .ntr-badge{transition:opacity .25s}#ntr .ntr-badge.ntr-fade{opacity:0}
+html[data-anim="off"] #ntr .ntr-badge{transition:none}@media (prefers-reduced-motion:reduce){#ntr .ntr-badge{transition:none}}
+#ntr.ntr-bg{opacity:0!important;z-index:-1!important}#ntr.ntr-bg,#ntr.ntr-bg *{pointer-events:none!important}
+#ntr:has(>#ntpWait) #ntrMenuBtn{visibility:hidden}
+/* 476.10: Ask AI same size as Help, AI picker inside its right edge; question actions are icon-over-label tiles. Not Laptop mode. */
+html:not(.lap) #qmore .gb .askrow{position:relative}
+html:not(.lap) #qmore .gb .askrow #askAi{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:9px;row-gap:2px;width:100%;min-height:calc(56px*var(--ds,1));padding-left:calc(52px*var(--ds,1));padding-right:calc(52px*var(--ds,1))}
+html:not(.lap) #qmore .gb .askrow #askAi::before{content:"";grid-row:1/span 2;align-self:center;width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM19 15v6M16 18h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM19 15v6M16 18h6'/%3E%3C/svg%3E") center/contain no-repeat}
+html:not(.lap) #qmore .gb #askAi small{grid-column:2;text-align:left}
+html:not(.lap) #qmore .gb #askAi small::before{content:none}
+html:not(.lap) #qmore .gb .askrow #askAiMenu{position:absolute;top:0;right:0;width:calc(52px*var(--ds,1));height:100%;min-height:0;margin:0;background:transparent;border:0;box-shadow:none;color:var(--c-text-mute)}
+html:not(.lap) #qmore .gb .askrow #askAiMenu::before{content:"";position:absolute;left:0;top:28%;height:44%;width:1px;background:var(--c-text-mute);opacity:.35}
+html:not(.lap) #qmore .gb.qmg-on :is(#copy,#editBtn,#addQBtn,#openBook){flex-direction:column;gap:7px;min-height:calc(68px*var(--ds,1))}
+/* 478.1: glass wallpaper stays as tall as the screen with the address bar hidden (no black strip at the bottom) */
+html[data-ui="glass"]::before{bottom:auto;height:100vh;height:100lvh}
+/* 479.1: undo for a break started with Break now */
+#fbCover .fbcUn{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:100%;min-height:56px;margin-top:6px;padding:8px 16px;border:0;border-radius:var(--r-m);background:#fff;color:#000;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fbCover .fbcUn b{font-size:var(--fs-body)}
+#fbCover .fbcUn small{font-size:var(--fs-small);opacity:.65;font-variant-numeric:tabular-nums}
+#fbCover .fbcUn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#fbCover.fbcWait .fbcUn{pointer-events:none;opacity:.5}
+#fbCover .fbcUn[hidden],#fbCover:not([data-m=break]) .fbcUn,#fbCover[data-f=sad] .fbcUn,#fbCover.fbcCan[data-m=break] .fbcLog{display:none}
+/* 479.4: hold to fill on Break now; on the phone quiz screen the pill sits left, clear of the Draw button */
+.fbHold{position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fbHold::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);opacity:.25;transform:scaleX(0);transform-origin:0 50%;transition:transform .18s ease-out}
+.fbHold.on::after{transform:scaleX(1);transition:transform .8s linear}
+html:not(.lap):has(> :where(body) > :where(main) > #quiz:not(.hidden)) #fbNow:not([hidden]){position:relative;inset:auto;z-index:auto;margin:12px auto calc(12px + env(safe-area-inset-bottom,0px)) 16px}
+/* 479.5: hold to fill on Snooze anyway, on the dark break cover */
+#fbCover .fbcAny.fbHold{border-radius:var(--r-m)}
+#fbCover .fbcAny.fbHold::after{background:#fff;opacity:.18}
+/* 479.6 (478.2): the page stays still behind sheets, pop-ups and full screens. #qlBox is left out on purpose. */
+html:has(> :where(body) > :where(.modal,.rdsheet,.aksheetbg,.akzoom,.rd,#mfFeed,#akScr,#sqBox,#picView):not(.hidden)),html:has(> :where(body) > #hsSide.on),html:has(> :where(body) > #fbCover.fbcOn){overflow:hidden}
+.modal,.modal .mbox,.aksheetbg,.aksheet,.akzoom,.rdsheet,.rdsbox,#qlBox,#akScr,#sqBody,#mfFeed,#mfCmL,#ppView,#rdTools,#rdPkScroll,#cmTools,#cmOut,#cmMapBox,#cmView,#msBox,#msView,#fnrEd,#qaList,#qsSoList,#pmlist,#pmview,.idxbody,#idxFil{overscroll-behavior:contain}
+/* 479.7 (478.3a): phone pop-up titles all sit at the same height and stay whole when scrolled */
+html:not(.lap) :is(#tpModal,#tpMarkModal,#qsetModal,#apModal,#opModal) .mbox{padding-top:0}
+html:not(.lap) :is(#tpModal,#tpMarkModal,#qsetModal,#apModal,#opModal,#isModal) .mbox>h3:first-child{top:0!important}
+/* 479.8 (478.3b): laptop pop-ups get the same pinned round X as phones; the buttons it replaces are hidden */
+html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) .mbox>h3:first-child,html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) #hpStep1>h3,html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) #hpStep2>h3{display:flow-root}
+html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) .mbox>h3:first-child::before,html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) #hpStep1>h3::before,html.lap .modal:not(#dlgModal,#indexModal,#mfCm,#mfSheet,#mkModal,#mkProgModal,#mkHistModal,#mkSubjModal,#mkFreshModal,#fnRead) #hpStep2>h3::before{content:"";float:right;width:40px;height:40px;margin:-6px -52px 0 0;border-radius:50%;box-shadow:inset 0 0 0 1px var(--c-line-soft);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377858f' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center/20px 20px no-repeat var(--c-surface-2);width:36px;height:36px;margin:-4px 0 0 8px;cursor:pointer}
+html.lap :is(#pmclose,#apCancel,#tpClose,#qpCancel,#bkCancel,#pxClose,#resultDocxCancel,#finCancel,#hpClose,#imCancel,#isCancel,#opClose,#qcClose,#cmClose,#msClose,#fnClose,#qtDelCancel,#qtQClose,#aqpCancel,#aqCancel,#qaClose,#qsClose,#qsMoreClose,#qsRenameCancel,#qsAttemptsClose,#ecancel,#lmClose,#setClose,#qgCancel,#rcancel,#histClose,#qsetClose),html.lap .row:has(>:is(#pmclose,#apCancel,#tpClose,#qpCancel,#bkCancel,#pxClose,#resultDocxCancel,#finCancel,#hpClose,#imCancel,#isCancel,#opClose,#qcClose,#cmClose,#msClose,#fnClose,#qtDelCancel,#qtQClose,#aqpCancel,#aqCancel,#qaClose,#qsClose,#qsMoreClose,#qsRenameCancel,#qsAttemptsClose,#ecancel,#lmClose,#setClose,#qgCancel,#rcancel,#histClose,#qsetClose):only-child){display:none!important}
+html.lap :is(#isModal,#opModal,#bookModal,#pxModal) .mbox>h3:first-child{top:0!important}
+html.lap #opModal .mbox{padding-top:0}
+html.lap #opModal .mbox>h3:first-child{position:sticky;z-index:2;margin:0;padding:22px 0 12px;background:var(--card);border-bottom:1px solid var(--line-soft)}
+/* 479.9 (478.3c): reader and feed sheets keep the title and round X pinned */
+.rdsheet .rdsbox>.rdhd{position:sticky;top:0;z-index:3;flex:none;background:inherit;padding:8px 2px;margin:0}
+:is(#mfCm,#mfSheet) .mbox{padding-top:0}
+:is(#mfCm,#mfSheet) .mfhd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 0 8px;background:inherit}
+:is(#mfCm,#mfSheet) .mfhd h3{flex:1;min-width:0;margin:0;font-size:17px}
+:is(#mfCm,#mfSheet) .mfx{flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center}
+#mfCm .mfhd .mfx,#mfSheet .mfhd .mfx{order:2!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;margin:0 0 0 auto!important;border-radius:50%!important}
+.mfx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#mfGo{flex:1}
+html[data-ui=glass] .rdsheet .rdsbox>.rdhd,html[data-ui=glass] :is(#mfCm,#mfSheet) .mfhd{background:var(--g-solid)}
+#qlBody .qbline small{display:block;font-weight:400;font-size:var(--fs-small);color:var(--c-text-mute)}
+strong.md{font:inherit!important;font-weight:800!important;color:inherit!important;margin:0!important;display:inline!important}
 </style>
 <script type="text/js-worker" id="pmengine">
 // Offline: every engine download is kept in IndexedDB and read from there next time.
@@ -25621,7 +25731,8 @@ def tidy(md):
             elif k in repeated:
                 seen.add(k)
         chunks[i] = "\n".join(lines)
-    return finish("\n\n".join(c.strip("\n") for c in chunks if c.strip())), n, removed
+    sure = form or len(chunks) == n
+    return finish("\n\n".join(("\x01%d\x01\n" % (i + 1) if sure else "") + c.strip("\n") for i, c in enumerate(chunks) if c.strip())), n, removed
 
 import unicodedata
 from pdfminer.converter import PDFPageAggregator
@@ -25667,6 +25778,7 @@ def read():
             postMessage(f"Reading page {len(pages) + 1}" + (f" of {TOTAL[0]}" if TOTAL[0] else ""))
             interpreter.process_page(page)
             layout = device.get_result()
+            RAW.append("\x01%d\x01\n" % (len(pages) + 1))
             flat(layout)
             RAW.append("\f")
             boxes = [[(l, fix(l.get_text())) for l in b] for b in walk(layout) if isinstance(b, LTTextBox)]
@@ -25978,6 +26090,7 @@ def book_tidy(md):
     blocks, removed, seen = [], 0, set()
     for i, (w, h, boxes, art, chars, turned) in enumerate(pages):
         removed += turned
+        start = len(blocks)
         tables = {}
         for b in boxes:
             if re.match(r"Table\s*\d", b[0][1]):
@@ -26051,8 +26164,11 @@ def book_tidy(md):
                     blocks.append("\n".join(text).strip("\n"))
             if id(b) in tables:
                 blocks.append(tables[id(b)][1])
+        if len(blocks) > start:
+            blocks[start] = "\x01%d\x01\n" % (i + 1) + blocks[start]
     # A sentence interrupted by a caption or table continues first, then the caption follows.
-    aside = lambda s: CAPTION.match(s) or s.startswith("|")
+    bare = lambda s: re.sub(r"^\x01\d+\x01\n", "", s)
+    aside = lambda s: CAPTION.match(bare(s)) or bare(s).startswith("|")
     out = []
     while blocks:
         b = blocks.pop(0)
@@ -26060,19 +26176,19 @@ def book_tidy(md):
             j = 0
             while j < len(blocks) and aside(blocks[j]):
                 j += 1
-            if j < len(blocks) and (blocks[j][:1].islower() or re.search(r"\b(the|a|an|of|to|and|or|is|are|in|by|with)$", b)):
+            if j < len(blocks) and (bare(blocks[j])[:1].islower() or re.search(r"\b(the|a|an|of|to|and|or|is|are|in|by|with)$", b)):
                 blocks.insert(0, b + "\n" + blocks.pop(j))
                 continue
         out.append(b)
     text = re.sub(r"\n{3,}", "\n\n", "\n\n".join(out))
     known = {w.lower() for w in re.findall(r"[^\W\d_]+-[^\W\d_]+", text)}
     def unbreak(m):
-        a, b, rest = m.groups()
+        a, mk, b, rest = m.groups()
         if not b[0].islower() or b in ("and", "or", "und", "oder"):
             return m[0]
         keep = a.lower() in ("self", "well") or (a + "-" + b).lower() in known
-        return (a + "-" + b if keep else a + b) + rest + "\n"
-    return re.sub(r"([^\W\d_]+)-\n+([^\W\d_]+)(\S*)[ \n]?", unbreak, text) + "\n", n, removed
+        return mk + (a + "-" + b if keep else a + b) + rest + "\n"
+    return re.sub(r"([^\W\d_]+)-\n+((?:\x01\d+\x01\n)?)([^\W\d_]+)(\S*)[ \n]?", unbreak, text) + "\n", n, removed
 
 def quick():
     with pc.pdf_context(None), pdfplumber.open(PDF) as pdf:
@@ -26088,7 +26204,7 @@ def quick():
     out, n, removed = book_tidy("\f")
     md = pc._merge_partial_numbering_lines("".join(RAW))
     md = re.sub(r"\n{3,}", "\n\n", "\n".join(l.rstrip() for l in re.split(r"\r?\n", md)))
-    return json.dumps({"exact": md, "tidy": out, "pages": n, "removed": removed, "failed": False})
+    return json.dumps({"exact": mark(md), "tidy": mark(out), "pages": n, "removed": removed, "failed": False})
 
 def flat(o):
     if isinstance(o, LTContainer):
@@ -26099,7 +26215,23 @@ def flat(o):
     if isinstance(o, LTTextBox):
         RAW.append("\n")
 
-RAW, TOTAL = [], [0]
+RAW, TOTAL, FIRST = [], [0], [1]
+
+def mark(s):
+    s = re.sub(r"[\n\f ]*\x01(\d+)\x01\n*", lambda m: "\n\n[PDF page %d]\n\n" % (int(m[1]) + FIRST[0] - 1), s)
+    return re.sub(r"\n{3,}", "\n\n", s).lstrip("\n")
+
+def paged(md, pages):
+    # Page marks for MarkItDown's own text. They go in only when the pages add up to md, so a number is never wrong.
+    tag = lambda i, t: "\x01%d\x01" % (i + 1) + t
+    if len(pages) == 1:
+        return tag(0, md)
+    if "\f" in md:
+        cut = md.rstrip().split("\f")
+        return "\f".join(map(tag, range(len(cut)), cut)) if len(cut) == len(pages) else md
+    if finish("\n\n".join(p for p in pages if p.strip()).strip()) != md:
+        return md
+    return finish("\n\n".join(tag(i, p) for i, p in enumerate(pages)))
 
 def run():
     postMessage("Extracting text")
@@ -26112,13 +26244,25 @@ def run():
     except Exception:
         pass
     TOTAL[0] = 0
-    md = engine.convert_local(PDF).markdown
+    seen, real = {}, pc._extract_form_content_from_words
+    def spy(page):  # keeps what MarkItDown reads on each page, so there is no second pass
+        body = real(page)
+        seen[page.page_number] = (page.extract_text() or "").strip() if body is None else body
+        return body
+    pc._extract_form_content_from_words = spy
+    try:
+        md = engine.convert_local(PDF).markdown
+    finally:
+        pc._extract_form_content_from_words = real
     failed = False
     try:
         out, n, removed = book_tidy(md) or tidy(md)
     except Exception:
         out, n, removed, failed = md, 0, 0, True
-    return json.dumps({"exact": md, "tidy": out, "pages": n, "removed": removed, "failed": failed})
+    exact = paged(md, [seen[k] for k in sorted(seen)])
+    if out == md:
+        out = exact
+    return json.dumps({"exact": mark(exact), "tidy": mark(out), "pages": n, "removed": removed, "failed": failed})
 `);
   return py;
 })();
@@ -26126,7 +26270,8 @@ ready.then(async () => postMessage({ready:true, offline:!missed && await store('
 onmessage = async ({data}) => {
   try {
     const py = await ready;
-    py.FS.writeFile('/tmp/input.pdf', new Uint8Array(data));
+    py.FS.writeFile('/tmp/input.pdf', new Uint8Array(data.bytes));
+    py.runPython('FIRST[0]=' + (data.from|0 || 1));
     postMessage(JSON.parse(py.runPython('run()')));
   } catch (e) {
     postMessage({error:String(e), broken:!e.type});
@@ -26339,7 +26484,7 @@ async function next() {
     if (current !== item) return;
     if (!new TextDecoder('latin1').decode(bytes.slice(0, 1024)).includes('%PDF-'))
       return finish(failed('This file is damaged or isn’t really a PDF.'));
-    worker.postMessage(bytes, [bytes]);
+    worker.postMessage({bytes, from: item.file.pdfFrom || 1}, [bytes]);
   } catch {
     if (current === item) finish(failed('Couldn’t read that file.'));
   }
@@ -26663,11 +26808,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.default
       b=document.getElementById(ids[i][1]); e.preventDefault(); if(b) b.click(); else m.classList.add('hidden'); return;
     }
   });
+  /* 479.8: Esc for the pop-ups whose Close button the laptop X replaced (only when it is the one pop-up open) */
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'||e.defaultPrevented||dlgOpen()) return;
+    var o=document.querySelectorAll('.modal:not(.hidden)'); if(o.length!==1||!/^(tpModal|tpMarkModal|opModal|qtQModal|aqPick)$/.test(o[0].id)) return;
+    var t=MAP[o[0].id]&&document.getElementById(MAP[o[0].id]); e.preventDefault(); if(t) t.click(); else o[0].classList.add('hidden');
+  },true);
   document.addEventListener('click',function(e){
     var h=e.target; if(!h||!h.matches||!h.matches('.mbox>h3:first-child,#hpStep1>h3,#hpStep2>h3')) return;
-    if(!PH.matches||document.documentElement.classList.contains('lap')) return;
+    if(!PH.matches&&!document.documentElement.classList.contains('lap')) return;
     var m=h.closest('.modal'); if(!m||!(m.id in MAP)) return;
-    if(m.id==='setModal'&&m.classList.contains('sf-on')) return; /* v456.1a: Settings has the back arrow now, no tap-the-right-end close */
+    if(m.id==='setModal'&&m.classList.contains('sf-on')&&!document.documentElement.classList.contains('lap')) return; /* v456.1a: Settings has the back arrow now, no tap-the-right-end close */
     if(e.clientX<h.getBoundingClientRect().right-48) return;
     var t=MAP[m.id]?document.getElementById(MAP[m.id]):null; if(MAP[m.id]&&!t) return;
     window.mcqStep=0; if(t) t.click();
@@ -28407,7 +28558,8 @@ window.FullPageGlass={open,close};
   function frameApi(){ try{ var f=window.mcqHubFrame&&window.mcqHubFrame('timer'); return (f&&f.contentWindow&&f.contentWindow.mcqTimerApi)||null; }catch(e){ return null; } }
   var pend='',auto=false,prev=null,C=null,mode='',back=null,N=null,lin=Date.now(),idleStudy=0,SH=null,awayMs=0,backA=null,AWAY=300000,WAKE=300000,awayS='ask',awayT=0,awayTake=0,awayDay='',awayAll=0,fixEl=null,wakeT=0,off=false,chipA=null,chipB=null,chipK='',menuEl=null,menuFor=null,stud=0;
   /* v464.8l3: mascot (moods calm, sad, happy), rotating break tips, reasons shown on the first tap on Snooze. */
-  var pick=0, askAt=0, waitT=0, why=Math.floor(Math.random()*5);
+  var bk=null, UNDO=120000; /* 479.1: the break started by Break now */
+  var pick=0, anySay=null, waitT=0, why=Math.floor(Math.random()*5);
   var TIPS=['Stand up and stretch.','Drink a glass of water.','Rest your eyes: look 20 feet (6 m) away for 20 seconds.','Walk around for a minute.','Relax your shoulders and take 5 slow breaths.'];
   var WHY=['A short rest helps your memory keep what you just studied.','Your eyes have been working hard. Give them a few minutes.','You will think more clearly after a real break.','Your back and neck need to move.','One snooze easily turns into three.'];
   var PET='<svg viewBox="0 0 160 150" focusable="false">'
@@ -28487,18 +28639,20 @@ window.FullPageGlass={open,close};
     var s=el('div','fbcS'), stay=el('button','fbcStay','Take the break'), any=el('button','fbcAny');
     b5.type=b10.type=p.type=stay.type=any.type='button'; b5.onclick=function(){ ask(+b5.getAttribute('data-n')); }; b10.onclick=function(){ ask(+b10.getAttribute('data-n')); }; p.onclick=startStudy;
     stay.onclick=function(){ calm(T.get()); focusCover(); };
-    any.onclick=function(){ if(Date.now()-askAt>=700) snooze(pick); }; /* a fast double tap never skips the sad screen */
+    /* 479.5: snoozing is hold to fill; fbcWait still blocks a double tap under reduced motion */
+    anySay=holdBtn(any,function(){ return 'Hold to snooze '+pick+' min anyway'; },function(){ return 'Snooze '+pick+' min anyway'; },function(){ if(C.getAttribute('data-f')==='sad') snooze(pick); });
+    var un=el('button','fbcUn'); un.type='button'; un.hidden=true; un.innerHTML='<b>Undo break</b><small></small>'; un.onclick=undoBreak; w.appendChild(un);
     r.appendChild(b5); r.appendChild(b10); w.appendChild(r); s.appendChild(stay); s.appendChild(any); w.appendChild(s); w.appendChild(p); C.appendChild(w); document.body.appendChild(C);
   }
   function txt(c,x){ var e=C.querySelector(c); if(e.textContent!==x) e.textContent=x; }
   function face(f){ C.setAttribute('data-f',f); }
   function focusCover(){ try{ C.focus({preventScroll:true}); }catch(e){} }
   function guard(){ C.classList.add('fbcWait'); clearTimeout(waitT); waitT=setTimeout(function(){ C.classList.remove('fbcWait'); },700); }
-  function calm(g){ face('calm'); txt('.fbcK','Break time'); txt('.fbcM','You studied '+(stud||g.studyMin)+' minutes. Now rest for '+g.breakMin+' minutes.'); }
+  function calm(g){ face('calm'); txt('.fbcK','Break time'); txt('.fbcM',(!stud&&bk)?'Rest for '+g.breakMin+' minutes now.':'You studied '+(stud||g.studyMin)+' minutes. Now rest for '+g.breakMin+' minutes.'); } /* after Break now under 1 min there are no minutes to name */
   function ask(min){
     if(!T||mode!=='break') return;
-    pick=min; askAt=Date.now(); why=(why+1)%WHY.length; guard(); face('sad');
-    txt('.fbcK','Are you sure?'); txt('.fbcM',WHY[why]); txt('.fbcAny','Snooze '+min+' min anyway'); focusCover();
+    pick=min; why=(why+1)%WHY.length; guard(); face('sad');
+    txt('.fbcK','Are you sure?'); txt('.fbcM',WHY[why]); anySay(); focusCover();
   }
   function show(m,g){
     if(!C) build();
@@ -28509,14 +28663,22 @@ window.FullPageGlass={open,close};
       else{ face('happy'); txt('.fbcK','Break over'); txt('.fbcT','Welcome back'); txt('.fbcM','Ready for the next '+g.studyMin+' minutes?'); }
       focusCover();
     }
+    if(m==='break'){ var u=canUndo(), ub=C.querySelector('.fbcUn'); ub.hidden=!u; C.classList.toggle('fbcCan',u); if(u) txt('.fbcUn small','Back to your '+clk(bk.left)+' of study'); }
     if(m==='break'){ txt('.fbcT',clk(g.left)); txt('.fbcTip',TIPS[Math.floor(Math.max(0,g.breakMin*60000-g.left)/20000)%TIPS.length]); }
   }
   function hide(){
     if(!mode) return; mode=''; C.classList.remove('fbcOn'); C.removeAttribute('data-m');
-    try{ var F9=ld(); if(F9.last){ F9.last=null; sv(F9); } }catch(e){} /* the entry is only for the cover that follows it */
+    try{ var F9=ld(); bk=null; if(F9.last||F9.bk){ F9.last=null; F9.bk=null; sv(F9); } }catch(e){} /* the entry is only for the cover that follows it */
     try{ if(back&&back.focus&&document.contains(back)) back.focus({preventScroll:true}); }catch(e){} back=null;
   }
   function snooze(min){ if(!T||mode!=='break') return; T.run('study',min*60000); if(auto){ try{ T.cycles(-1); }catch(e){} } pend=''; auto=false; savePend(); prev=null; hide(); try{ log(T.get()); }catch(e){} }
+  function canUndo(){ return !!(bk&&Date.now()-bk.at<UNDO); }
+  function undoBreak(){ /* 479.1: as if Break now was never pressed: same time left, those seconds count as study */
+    if(!T||mode!=='break'||!canUndo()) return;
+    var b=bk; T.run('study',b.left); pend=''; auto=false; savePend(); prev=null; hide();
+    try{ log(T.get()); var F=ld(), D=(F.days||{})[dkey(b.at)], n=D?Math.min(Date.now()-b.at,D.brk):0;
+      if(D){ D.brk-=n; D.study+=n; if(F.run) F.run.sum=(F.run.sum||0)+b.sum+n; send(F); sv(F); } }catch(e){}
+  }
   function startStudy(){ if(!T||mode!=='over') return; var g=T.get(); T.run('study',(g.studyMin||45)*60000); pend=''; auto=false; savePend(); prev=null; hide(); try{ log(T.get()); }catch(e){} }
   /* v464.8l5b2a: the cover tells what was just logged ('Logged 45 min of study. Undo'). F.last = {ms, day, at, t} = the study stretch that just ended (t = minutes taken back).
      Undo moves them from study to break (the Tracker gets the minus), Put back reverses it. Only a fresh entry (2 min) of at least 1 min is shown. */
@@ -28642,7 +28804,7 @@ window.FullPageGlass={open,close};
     if(g.phase==='study'&&g.status==='running'&&g.left>0) its=[['Break now',breakNow],['Pause focus',pauseFocus]]; else if(g.status==='paused') its=[['Resume focus',resumeFocus]];
     if(!its.length) return;
     chipK=g.status==='paused'?'paused':g.phase; menuEl=el('div','fbMenu'); menuEl.setAttribute('role','menu'); menuEl.setAttribute('aria-label','Focus');
-    its.forEach(function(it){ var i=el('button','fbMi',it[0]); i.type='button'; i.setAttribute('role','menuitem'); i.onclick=function(){ menuClose(); it[1](); }; menuEl.appendChild(i); });
+    its.forEach(function(it){ var i=el('button','fbMi',it[0]); i.type='button'; i.setAttribute('role','menuitem'); if(it[1]===breakNow) holdBtn(i,'Hold for break','Break now',function(){ menuClose(); breakNow(); }); else i.onclick=function(){ menuClose(); it[1](); }; menuEl.appendChild(i); });
     document.body.appendChild(menuEl); menuFor=b; b.setAttribute('aria-expanded','true');
     var r=b.getBoundingClientRect(), w=menuEl.offsetWidth, h=menuEl.offsetHeight, x=Math.max(8,Math.min(r.left,innerWidth-w-8)), y=r.bottom+6; if(y+h>innerHeight-8) y=Math.max(8,r.top-6-h);
     menuEl.style.left=x+'px'; menuEl.style.top=y+'px'; try{ menuEl.firstChild.focus({preventScroll:true}); }catch(e){}
@@ -28694,6 +28856,25 @@ window.FullPageGlass={open,close};
   function hookFrames(){ hookDoc(document); [].forEach.call(document.querySelectorAll('iframe'),function(f){ try{ hookDoc(f.contentDocument); }catch(e){} }); } /* only frames that already exist; a reloaded frame is hooked again */
   /* v464.8l5a: 'Break now' = a small floating button while a study stretch runs (it moves into the header chip menu in 464.8l6a). */
   function timerShown(){ try{ var f=window.mcqHubFrame('timer'); return !!(f&&f.contentWindow&&f.contentWindow.innerWidth>0); }catch(e){ return false; } } /* the Timer screen has its own buttons */
+  /* 479.4: hold to fill, same rules as Hold to delete (800 ms). Keyboard and screen reader clicks, and reduced motion, act at once. */
+  function holdBtn(b,hold,plain,act){
+    var still=false, t=0, h=0, done=false; try{ still=matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
+    function say(){ var x=still?plain:hold; b.textContent=typeof x==='function'?x():x; } /* a label can be a function (it changes) */
+    if(still){ say(); b.onclick=act; return say; }
+    b.classList.add('fbHold'); say();
+    function stop(){ clearTimeout(t); t=0; b.classList.remove('on'); }
+    b.addEventListener('pointerdown',function(e){ if(e.button) return; done=false; clearTimeout(h); say(); b.classList.add('on');
+      t=setTimeout(function(){ stop(); done=true; try{ navigator.vibrate(15); }catch(x){} act(); },800); });
+    ['pointerup','pointercancel','pointerleave','blur'].forEach(function(n){ b.addEventListener(n,stop); });
+    b.addEventListener('pointermove',function(e){ if(t&&!b.contains(document.elementFromPoint(e.clientX,e.clientY))) stop(); });
+    b.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    b.addEventListener('click',function(e){
+      if(!e.detail){ act(); return; }
+      if(done){ done=false; return; }
+      b.textContent='Keep holding'; clearTimeout(h); h=setTimeout(say,1200);
+    });
+    return say;
+  }
   function breakNow(){
     if(!T||mode) return; var g=T.get();
     if(!(g.phase==='study'&&g.status==='running'&&g.left>0)) return;
@@ -28701,13 +28882,14 @@ window.FullPageGlass={open,close};
     T.run('break',(g.breakMin||15)*60000);
     prev=null; /* the Timer counted no cycle (the study did not end by itself), so a later Snooze must not take one back */
     try{ log(T.get()); }catch(e){}
+    try{ var F=ld(), L=F.last; bk=F.bk={at:Date.now(),left:g.left,sum:L&&Date.now()-L.at<5000?L.ms:0}; sv(F); }catch(e){}
     update();
   }
   /* v464.8l6b3: the floating button shows only where no chip can be seen (the chip menu has Break now too) */
   function chipShown(){ return [chipA,chipB].some(function(c){ if(!c||c.hidden) return false; var r=c.getBoundingClientRect(); if(!r.width) return false; if(r.bottom<=0) return true; var e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!e&&c.contains(e); }); }
   function nowBtn(g){
     var on=!mode&&g.phase==='study'&&g.status==='running'&&g.left>0&&!timerShown()&&!chipShown();
-    if(!N){ if(!on) return; N=el('button','fbNow','Break now'); N.id='fbNow'; N.type='button'; N.setAttribute('aria-label','Break now: end this study stretch and start the break'); N.onclick=breakNow; document.body.appendChild(N); }
+    if(!N){ if(!on) return; N=el('button','fbNow','Break now'); N.id='fbNow'; N.type='button'; N.setAttribute('aria-label','Break now: end this study stretch and start the break'); holdBtn(N,'Hold for break','Break now',breakNow); document.body.appendChild(N); }
     if(N.hidden===on) N.hidden=!on;
   }
   function update(){
@@ -28740,7 +28922,7 @@ window.FullPageGlass={open,close};
     if(!T){ if(++tries<80) setTimeout(boot,250); return; }
     try{ bootLog(); }catch(e){}
     var g=T.get();
-    var F0=ld(); pend=F0.pend||''; auto=!!F0.auto; off=!!F0.off; AWAY=pref(F0,'away')*60000; if(off){ pend=''; auto=false; }
+    var F0=ld(); pend=F0.pend||''; auto=!!F0.auto; bk=F0.bk||null; off=!!F0.off; AWAY=pref(F0,'away')*60000; if(off){ pend=''; auto=false; }
     if(pend==='over'&&Date.now()-(F0.pendAt||0)>7200000) pend='';
     if(g.status==='running'&&g.left>0){ /* the clock continues (the page was reloaded) */ }
     else if(pend==='over'&&g.phase==='study'&&g.status==='idle'){ /* the break is over: the cover waits for the tap on Start studying */ }
@@ -29001,6 +29183,27 @@ function fmTex(t){
   function seq(end){ var o=''; while(i<s.length&&s[i]!==end) o+=atom(); return o; }
   return seq().replace(/ {2,}/g,' ');
 }
+/* 476.2: LaTeX in questions reads as plain text; saved text is never changed */
+/* 476.8: is $...$ maths? Also short unspaced ones ($n$, $2$, $x+y$); never money or $PATH: */
+function fmIsMath(t){ return /\\[a-zA-Z]|[\^_=]/.test(t)||/^(?=\S{1,12}$)[A-Za-z0-9α-ωΑ-Ω(+\-−|](?:\S*[A-Za-z0-9α-ωΑ-Ω)\]|%+\-−′'°])?$/.test(t); }
+function fmPlain(s){
+  if(!/\$|\\|[\^_]\{/.test(s)||typeof fmTex!=='function'||typeof FM_SYM!=='object'||!FM_SYM) return s;
+  function map(t,a,b){ var o='',i,k; for(i=0;i<t.length;i++){ k=a.indexOf(t[i]); if(k<0) return null; o+=b[k]; } return o; }
+  function par(t){ return /^[\w.°√α-ωΔ²³]+$/.test(t)?t:'('+t+')'; }
+  function flat(h){ var p; do{ p=h;
+    h=h.replace(/<(sup|sub)>([^<]*)<\/\1>/g,function(m,g,t){
+      var u=g==='sup'?map(t,'0123456789+−-n','⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻ⁿ'):map(t,'0123456789+−-','₀₁₂₃₄₅₆₇₈₉₊₋₋'); return u!==null?u:(g==='sup'?'^':'_')+par(t); })
+    .replace(/<span class="fmfr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,function(m,a,b,o,all){
+      return (/\w/.test(all[o-1]||'')?' ':'')+par(a)+'/'+par(b)+(/[A-Za-z(√α-ω]/.test(all[o+m.length]||'')?' ':''); });
+  }while(h!==p);
+  return h.replace(/<br>/g,'\n').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'); }
+  var hit=false, out=s.replace(/\$\$([\s\S]+?)\$\$|\\{1,2}\(([\s\S]+?)\\{1,2}\)|\\{1,2}\[([\s\S]+?)\\{1,2}\]|\$(?!\s)([^$\n]+?)\$(?!\d)/g,function(m,a,b,c,d){
+    var t=a||b||c||d||''; if(a===undefined&&!fmIsMath(t)) return m; hit=true; return flat(fmTex(t)); });
+  if(!hit&&/\\(?:[dt]?frac|text|mathrm)\s*\{/.test(s)&&!/`|\*\*/.test(s)) out=flat(fmTex(s));
+  if(!/`/.test(out)) out=out.replace(/([\^_])\{([^{}]{1,8})\}/g,function(m,c,x){ var g=c==='^'?'sup':'sub'; return flat('<'+g+'>'+x+'</'+g+'>'); });
+  return out;
+}
+window.mcqFmPlain=fmPlain;
 function fmPre(t){
   return t.replace(/^([ \t]*)(?:\$\$|\\{1,2}\[)[ \t]*\n([\s\S]+?)\n[ \t]*(?:\$\$|\\{1,2}\])/gm,function(m,sp,b){ return sp+'$$'+b.replace(/\s*\n\s*/g,' ')+'$$'; })
     .replace(/^([ \t]*\$\$[^\n$]+\$\$)[ \t]*(?=\S)/gm,'$1\n\n')
@@ -29012,7 +29215,7 @@ function fmInl(s){
   s=String(s).replace(/`[^`]*`|\$\$([\s\S]+?)\$\$|\\{1,2}\(([\s\S]+?)\\{1,2}\)|\\{1,2}\[([\s\S]+?)\\{1,2}\]|\$(?!\s)([^$\n]+?)\$(?!\d)/g,function(m,a,b,c,d){
     if(m.charAt(0)==='`') return m;
     var t=a||b||c||d||'';
-    return (a===undefined&&!mathish.test(t))?m:keep(fmTex(t));
+    return (a===undefined&&!fmIsMath(t))?m:keep(fmTex(t));
   });
   if(!hold.length&&/\\(?:[dt]?frac|text|mathrm)\s*\{/.test(s)&&!/`|\*\*/.test(s)) return fmTex(s);
   s=s.replace(/([\^_])\{([^{}]{1,8})\}/g,function(m,c,x){ var tg=c==='^'?'sup':'sub'; return keep('<'+tg+'>'+esc(x)+'</'+tg+'>'); });
@@ -29213,7 +29416,7 @@ function save(ta,er,btn){
   put(rec,function(ok){
     btn.disabled=false;
     if(!ok){ er.textContent='Could not save in this browser. Keep your own copy of the text.'; return; }
-    delete drafts[c.cid]; ta.value=''; if(ctx!==c) return;
+    delete drafts[c.cid]; ta.value=''; if(ctx!==c) return; ntpDue=true;
     $('ntrAdd').classList.add('hidden'); $('ntrMake').classList.add('hidden'); refresh(rec.id);
   });
 }
@@ -29232,7 +29435,7 @@ function render(jump){
   var c=ctx; ntpDb(c.cid||c.cn).then(function(hit){
     if(my!==tok||!vis(root)) return;
     apply();
-    if(toPdf&&hit&&hit.sig===ntpSig()){ toPdf=false; ntpShow(c,hit.blob); } else start();
+    if(toPdf&&hit&&hit.sig===ntpSig()){ toPdf=false; ntpShow(c,hit.blob); } else { ntpWait('Laying out pages\u2026'); start(); }
   });
 }
 /* cut the notes into pages: blocks move to the next page whole; long lists and tables split by item or row */
@@ -29287,7 +29490,7 @@ function layout(jump){
       if(qi<q.length){ place(q[qi++]); continue; }
       var p=list[k++], t=D.createElement('div'); t.innerHTML=html(p.text); hlPaint([].slice.call(t.querySelectorAll(HLQ)),p.hl,true); page(); pg.setAttribute('data-part',p.id); q=[].slice.call(t.children); qi=0; /* each part starts on a new page */
     }
-    if(qi<q.length||k<list.length){ ttl.textContent='Preparing notes\u2026'; setTimeout(step,0); return; }
+    if(qi<q.length||k<list.length){ if($('ntpWait')) ntpWait('Laying out pages\u2026 '+pages().length); else ttl.textContent='Preparing notes\u2026'; setTimeout(step,0); return; }
     laying=false; ttl.textContent=ctx.cn;
   [].forEach.call(P.children,function(g){ var b=g.firstChild; if(b.scrollHeight>b.clientHeight+1) g.classList.add('ntlong'); }); /* never cut text */
   var at=typeof jump==='string'?P.querySelector('[data-part="'+jump+'"]'):null;
@@ -29298,7 +29501,7 @@ function layout(jump){
   })();
 }
 /* ---- 473.2: controls ---- */
-var lay=0, laying=false;
+var lay=0, laying=false, ntpDue=false;
 var cur=0, V={m:'scroll',c:'white',z:1}, posT=0, tapT=0, lastT=0;
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k))||{}; }catch(e){ return {}; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -29315,7 +29518,7 @@ function badge(){
   var ps=pages(), b=$('ntrBadge'), sc=$('ntrScroll'); if(!ps.length){ b.classList.add('hidden'); return; }
   var i=paged()?cur:pos().p;
   if(!paged()&&sc.scrollTop>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-4) i=ps.length-1;
-  b.textContent=(i+1)+' / '+ps.length; b.classList.remove('hidden');
+  b.textContent=(i+1)+' / '+ps.length; b.classList.remove('hidden','ntr-fade'); clearTimeout(b.t); b.t=setTimeout(function(){ b.classList.add('ntr-fade'); },1200); /* 476.5 */
 }
 function go(i,f){
   var ps=pages(), sc=$('ntrScroll'); if(!ps.length) return;
@@ -29469,7 +29672,7 @@ function tools(){
     else if(t==='ed'){ var q=part(id); if(!q) return; var dr=drafts['e'+id]; ed.value=dr!=null?dr:q.text; ed.setAttribute('data-id',id); ed.toggleAttribute('data-dirty',dr!=null); er.textContent=dr!=null?'Showing your unsaved changes.':''; show('ntrEd'); }
     else if(t==='save'){ var k=ed.getAttribute('data-id'), v=unfence(ed.value);
       if(!v.trim()){ er.textContent='The text is empty. To remove a part, use Hold to delete.'; return; }
-      update(k,'text',v,function(ok){ if(!ok){ er.textContent='Could not save in this browser.'; return; } delete drafts['e'+k]; $('ntrEd').classList.add('hidden'); refresh(true); }); }
+      update(k,'text',v,function(ok){ if(!ok){ er.textContent='Could not save in this browser.'; return; } delete drafts['e'+k]; $('ntrEd').classList.add('hidden'); ntpDue=true; refresh(true); }); }
   });
   root.addEventListener('pointerdown',function(e){ var b=e.target.closest('.ntr-del'); if(!b) return; clearTimeout(holdT); b.classList.add('on'); holdT=setTimeout(function(){ b.classList.remove('on'); remove(b.getAttribute('data-id')); },900); });
   ['pointerup','pointercancel','pointerout'].forEach(function(n){ root.addEventListener(n,function(e){ var b=e.target.closest('.ntr-del'); if(!b) return; clearTimeout(holdT); b.classList.remove('on'); }); });
@@ -29644,7 +29847,7 @@ async function makePdf(){
   if(my!==tok) return;
   if(hit&&hit.sig===sig) return ntpShow(c,hit.blob);
   root.ntrBusy=true;
-  try{ for(var p0=0;p0<all0.length;p0++){ ttl.textContent='Preparing page '+(p0+1)+' of '+all0.length; await new Promise(function(ok){ setTimeout(ok,0); }); if(my!==tok){ if(ctx) ttl.textContent=ctx.cn; return; } page(all0[p0],p0); } } finally{ root.ntrBusy=false; }
+  try{ for(var p0=0;p0<all0.length;p0++){ ntpWait('Page '+(p0+1)+' of '+all0.length,p0/all0.length); await new Promise(function(ok){ setTimeout(ok,root.classList.contains('ntr-bg')?60:0); }); if(my!==tok){ if(ctx) ttl.textContent=ctx.cn; return; } page(all0[p0],p0); } } catch(e){ ntpWait(); throw e; } finally{ root.ntrBusy=false; }
   var map='', i, j;
   for(i=0;i<256;i+=100){ var m=Math.min(100,256-i); map+=m+' beginbfrange\n'; for(j=i;j<i+m;j++){ var h=('0'+j.toString(16)).slice(-2); map+='<'+h+'00> <'+h+'ff> <'+h+'00>\n'; } map+='endbfrange\n'; }
   var top={l:0,k:[]}, st=[top];
@@ -29664,18 +29867,26 @@ async function makePdf(){
   var blob=new Blob(out,{type:'application/pdf'}), nm=ntpName(c);
   ntpDb(key,{sig:sig,blob:blob,n:nm,w:ntpHash(JSON.stringify([nm,list.map(function(p){ return [p.title,p.text,p.hl]; })])),up:hit&&hit.up}).then(function(){ if(window.mcqNtUp) window.mcqNtUp(); }); ntpShow(c,blob);
 }
-function ntpShow(c,blob){ var name='Notes - '+c.cn+'.pdf'; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=blob; window.mcqBkMemSet(name,blob); close(); window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ window.mcqReader.open(name); }finally{ window.mcqRdPend=null; } }
+function ntpShow(c,blob){ var name='Notes - '+c.cn+'.pdf'; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=blob; window.mcqBkMemSet(name,blob); var bg=root.classList.contains('ntr-bg'); ntpDue=false; ntpWait(); close(); if(bg) return ntpSay('Notes ready: '+c.cn); window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ window.mcqReader.open(name); }finally{ window.mcqRdPend=null; } }
+/* 476.4: one clean wait screen while a notes PDF is made; pages stay laid out underneath */
+function ntpSay(m){ var t=window.mcqToast||window.qToast; if(t) t(m); }
+function ntpWait(msg,f){
+  var w=$('ntpWait'); if(msg==null){ if(w) w.remove(); return; }
+  if(!w){ w=D.createElement('div'); w.id='ntpWait'; w.setAttribute('role','status'); w.innerHTML='<b>Preparing your notes</b><span></span><i><s></s></i><small>You can go back. This carries on and you’ll get a message.</small>'; root.appendChild(w); }
+  w.style.top=Math.max($('ntrScroll').getBoundingClientRect().top,$('ntrTitle').parentNode.getBoundingClientRect().bottom)+'px'; w.style.background=getComputedStyle(root).backgroundColor;
+  w.children[1].textContent=msg; w.children[2].style.visibility=f==null?'hidden':'visible'; w.children[2].firstChild.style.width=Math.round((f||0)*100)+'%';
+}
 /* 475.2: the built PDF is kept and reused until the notes or their look change */
 function ntpSig(){ /* 475.4: from the raw notes and the look, so it needs no laid-out pages */
   var g=D.createElement('div'); g.className='ntpg'; $('ntrPages').appendChild(g);
-  var y=getComputedStyle(g), t=[$('appBuild').textContent,JSON.stringify(lsGet('mcq_look')),y.fontFamily,y.color,y.backgroundColor,JSON.stringify(list.map(function(p){ return [p.id,p.title,p.text,p.hl]; }))].join('|');
+  var y=getComputedStyle(g), t=['Build 476.3' /* notes PDF format: change only when notes rendering or makePdf changes, never per build */,JSON.stringify(lsGet('mcq_look')),y.fontFamily,y.color,y.backgroundColor,JSON.stringify(list.map(function(p){ return [p.id,p.title,p.text,p.hl]; }))].join('|');
   g.remove();
  return 'v2:'+ntpHash(t); }
 function ntpHash(t){ var h=2166136261, i; for(i=0;i<t.length;i++) h=Math.imul(h^t.charCodeAt(i),16777619); return t.length+':'+(h>>>0); }
 function ntpName(c){ var f={}; try{ f=window.mcqNtPdf.info(c.sid,c.cid)||{}; }catch(e){} var b=String(f.book||'').replace(/\.pdf$/i,''); return (b?(f.own?b:b+' - '+c.cn):[c.sn,c.cn].filter(Boolean).join(' - '))+' - Notes.pdf'; } /* 475.5 */
 function ntpDb(key,val){ return new Promise(function(done){ try{ var q=indexedDB.open('mcq_ntpdf',1); q.onupgradeneeded=function(){ q.result.createObjectStore('pdf'); }; q.onerror=function(){ done(null); }; q.onsuccess=function(){ try{ var d=q.result, t=d.transaction('pdf',val?'readwrite':'readonly'), o=t.objectStore('pdf'), r=val?o.put(val,key):o.get(key); t.oncomplete=function(){ d.close(); done(r.result); }; t.onabort=function(){ d.close(); done(null); }; }catch(x){ done(null); } }; }catch(x){ done(null); } }); }
 function open(c){
-  build(); ctx=c; list=[]; root.classList.remove('ntr-has','ntr-paged','ntr-nobars');
+  build(); if(root.classList.contains('ntr-bg')){ var same=$('ntpWait')&&ctx&&ctx.cid===c.cid&&ctx.sid===c.sid; root.classList.remove('ntr-bg'); if(same){ ctx.back=c.back; return; } } ntpWait(); ntpDue=false; ctx=c; list=[]; root.classList.remove('ntr-has','ntr-paged','ntr-nobars');
   $('ntrTitle').textContent=c.cn;
   $('ntrMenu').classList.add('hidden'); $('ntrAdd').classList.add('hidden'); $('ntrMake').classList.add('hidden'); $('ntrBadge').classList.add('hidden');
   $('ntrPages').innerHTML='<p class="ntr-load">Loading\u2026</p>'; root.classList.remove('hidden'); $('ntrScroll').scrollTop=0;
@@ -29683,12 +29894,17 @@ function open(c){
   refresh(null);
 }
 function close(){
-  if(!root) return; toPdf=false; printDone(); $('ntrHl').classList.add('hidden'); remember(); laying=false; tok++; root.classList.add('hidden'); $('ntrPages').innerHTML='';
+  if(!root) return; var bg=root.classList.contains('ntr-bg');
+  if(!bg&&($('ntpWait')||(ntpDue&&list.length))){ /* 476.6, 476.7: keep preparing, or start after a save */
+    var fresh=!$('ntpWait'), back2=ctx&&ctx.back; ntpDue=false; if(fresh) remember(); root.classList.add('ntr-bg'); if(ctx) ctx.back=null;
+    if(fresh){ ntpWait('Laying out pages\u2026'); if(laying) toPdf=true; else setTimeout(makePdf,60); }
+    ntpSay(fresh?'Preparing your notes in the background':'Still preparing. You can carry on.'); if(back2) back2(); return; }
+  ntpWait(); toPdf=false; printDone(); $('ntrHl').classList.add('hidden'); if(!bg) remember(); laying=false; tok++; root.classList.remove('ntr-bg'); root.classList.add('hidden'); $('ntrPages').innerHTML='';
   var back=ctx&&ctx.back; ctx=null; list=[]; if(back) back();
 }
 /* phone Back and Esc: closes one thing; false = nothing of ours to close */
 function step(){
-  if(!vis(root)) return false;
+  if(!vis(root)||root.classList.contains('ntr-bg')) return false;
   if(D.querySelector('.modal:not(.hidden)')) return false; /* a window above closes first */
   var s=root.querySelector('.rdsheet:not(.hidden)'); if(s){ s.classList.add('hidden'); return true; }
   close(); return true;
@@ -29709,6 +29925,20 @@ document.addEventListener('click',function(){ setTimeout(function(){
     else m.scrollIntoView({block:'nearest'});
   });
 },0); },true);
+</script>
+<script>
+/* 476.9 (phone bug): the browser's own insert of a long paste froze the app. Long text goes into a text box in one step. */
+(function(){
+  function put(e,text){
+    var t=e.target;
+    if(e.defaultPrevented||!e.cancelable||!t||t.tagName!=='TEXTAREA'||t.readOnly||t.disabled||t.maxLength>-1||!text||text.length<2000) return;
+    e.preventDefault(); t.setRangeText(text.replace(/\r\n?/g,'\n'),t.selectionStart,t.selectionEnd,'end');
+    t.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  document.addEventListener('paste',function(e){ var d=e.clipboardData; if(d&&!d.files.length) put(e,d.getData('text/plain')); });
+  /* keyboard clipboard buttons send no paste event */
+  document.addEventListener('beforeinput',function(e){ if(/^insert(Text|FromPaste|ReplacementText)$/.test(e.inputType)) put(e,e.data||(e.dataTransfer&&e.dataTransfer.getData('text/plain'))); });
+})();
 </script>
 </body>
 </html>
