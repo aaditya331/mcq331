@@ -2,12 +2,22 @@
 USER: free plan (6 hour wait at the limit). One small build per "Next" or "Continue"; split big ones into a and b.
 Say the changes in a few lines before editing and keep replies small. Bugs he reports from the phone go first.
 
-PLAN: nothing is left. New requests are listed here and removed when done.
+PLAN (his request, one build per "next"; remove lines when done). Goal: notes prompt is one tap, AI picked from a list, no extra window.
+475.1 DONE: no Notes prompt window; copy + open directly (window.mcqNpSend, whole chapter); AI list beside the notes button.
+His next reports (do first): notes slow to open, lag on Save, formulas shown raw, notes PDF to Drive.
+475.2 DONE: notes PDF (makePdf) built page by page, cached in IndexedDB mcq_ntpdf; hyphenated words not squeezed.
+475.3 DONE: notes renderer (fmTex/fmPre/fmInl): show LaTeX (\text, \frac, $$, double backslashes) as readable maths, drop escapes like 7\., keep headings off formula lines. Never alter saved notes text.
+475.4 DONE: a kept notes PDF opens with no page layout (ntpSig = raw notes, look, build); long notes lay out in chunks (flag laying).
+475.5 DONE: a new notes PDF goes to Drive in the books folder, named after the chapter's book (window.mcqNtUp; appProperties.nt keeps it out of book sync).
+475.6 DONE: Drive books and notes go in subject folders inside MCQ Practice books (listAll/subDir/tidy). Sync books moves old files, never copies.
+475.7 DONE: chevron AI pickers, #pmPill at the top, solid glass sticky titles (--g-solid), unused Notes prompt window removed.
 WHEN NOTHING IS LEFT (his rule): "Next" means find bugs and inconsistencies in the app yourself and fix them.
 Do not keep asking him (screenshots, which bug, which item). Look for them yourself and decide.
 
 RULES: break nothing. Never touch the protected draw tool (only CSS placement of #penBtn). Never rename ids or
 storage keys. New CSS goes at the end of style id uiCss. GitHub and Drive details inside backups are wanted.
+CSS: in html:has() or body:has() give the direct path, e.g. html:has(> :where(body) > #rd:not(.hidden)).
+A bare #id there searches the whole page on every change and makes the app lag.
 Every build: raise #appBuild, name the file to match (Build 476.1 is index_v476_1.html), test in headless Chromium
 (laptop tests need real scrollbars: ignore_default_args=["--hide-scrollbars"]). Never read the whole file; search it.
 This box is for rules, not build history.
@@ -1883,7 +1893,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <label for="mkfCh">Chapter</label><select id="mkfCh" aria-label="Chapter"></select>
     <label for="mkfN">How many questions</label><input type="number" id="mkfN" min="5" max="60" value="20">
     <p class="hint">Attach the chapter PDF in the AI chat if you can. If you do not, the AI uses standard MBBS textbooks.</p>
-    <div class="airow"><label class="aichip"><select id="mkfAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="mkfCopy" type="button">Copy and open</button></div>
+    <div class="airow"><label class="aichip"><select id="mkfAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="mkfCopy" type="button">Copy and open</button></div>
     <label for="mkfSrc">Paste the AI answer</label>
     <textarea id="mkfSrc" aria-label="Paste the AI answer here"></textarea>
     <div class="err" id="mkfErr" role="alert"></div>
@@ -2045,7 +2055,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
       <p class="hint" style="margin-top:0">Tick this when you attach the small PDF from Download chapter PDF. Then the message tells the AI to use the whole PDF, and the From and To pages are not used. The app remembers this for each chapter.</p>
     </details>
     <h4 class="qph"><span class="isn" aria-hidden="true">3</span>Ask your AI</h4>
-    <div class="airow"><label class="aichip"><select id="qpAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="qpCopy" type="button">Copy and open</button></div>
+    <div class="airow"><label class="aichip"><select id="qpAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="qpCopy" type="button">Copy and open</button></div>
     <p class="hint">Attach the chapter PDF there, send, then paste the answer below.</p>
     <h4 class="qph"><span class="isn" aria-hidden="true">4</span>Paste the answer</h4>
     <textarea id="qpSrc" aria-label="Paste the AI answer here" placeholder="Paste the AI answer here"></textarea>
@@ -2062,7 +2072,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <h3>Import syllabus</h3>
     <p class="hint ihelp" style="margin-top:0">Your AI turns a syllabus or a book contents page into subjects and chapters. Only new ones are added; nothing is deleted or changed.</p>
     <div class="istep"><span class="isn" aria-hidden="true">1</span><div class="isb"><b>Ask your AI</b><small>Copy the message and open your AI site. Attach your syllabus or the book&rsquo;s contents page there yourself, then send.</small>
-      <div class="airow"><label class="aichip"><select id="isAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="isCopy" type="button">Copy and open</button></div></div></div>
+      <div class="airow"><label class="aichip"><select id="isAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="isCopy" type="button">Copy and open</button></div></div></div>
     <div class="istep"><span class="isn" aria-hidden="true">2</span><div class="isb"><b>Paste the answer</b><small>Paste what the AI sent back.</small>
       <textarea id="isSrc" aria-label="Paste the AI answer here" placeholder="Paste the AI answer here"></textarea></div></div>
     <details class="hintmore isadv"><summary>Page offset (optional)</summary>
@@ -2114,7 +2124,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="cmmake" id="cmMake"><summary id="cmMakeT">Make a chapter map</summary>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
         <p class="hint" id="cmPgNote" style="margin-top:8px"></p>
-        <div class="airow"><label class="aichip"><select id="cmAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="cmCopy" type="button">Copy and open</button></div>
+        <div class="airow"><label class="aichip"><select id="cmAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="cmCopy" type="button">Copy and open</button></div>
       </div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -2135,7 +2145,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="cmmake" id="fnMake" open><summary id="fnMakeT">Make first-read notes</summary>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
       <p class="hint" id="fnPgNote" style="margin-top:8px"></p>
-      <div class="airow"><label class="aichip"><select id="fnAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="fnCopy" type="button">Copy and open</button></div>
+      <div class="airow"><label class="aichip"><select id="fnAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="fnCopy" type="button">Copy and open</button></div>
     </div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
     <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -2161,31 +2171,6 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
   </div>
 </div>
 
-<div class="modal hidden" id="npModal" role="dialog" aria-modal="true" aria-label="Notes prompt">
-  <div class="mbox">
-    <h3 id="npTitle">Notes prompt</h3>
-    <p class="hint" id="npSub"></p>
-    <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>What should the AI write?</b>
-      <div class="cmseg" id="npSeg" role="group" aria-label="Scope"><button class="cmsb" id="npWhole" type="button" aria-pressed="true">Whole chapter</button><button class="cmsb" id="npUnit" type="button" aria-pressed="false">One unit</button></div>
-      <input type="text" id="npUnitT" class="hidden" list="npUnits" maxlength="200" placeholder="Which unit? Pick one or type it" aria-label="Unit to write">
-      <datalist id="npUnits"></datalist>
-    </div>
-    <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>What goes into the message</b><div class="hint" id="npIncl" style="margin:0"></div></div>
-    <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Copy and open the AI</b>
-      <div class="err" id="npErr" role="alert"></div>
-      <div class="airow"><label class="aichip"><select id="npAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn" id="npCopy" type="button">Copy and open</button></div>
-    </div>
-    <div class="cmstep"><b><span class="stn" aria-hidden="true">4</span>Attach the PDF, send, then save the answer</b><p class="hint ihelp" style="margin:0">On the AI site, attach this chapter&rsquo;s PDF yourself and send. Then copy the answer and paste it here: Notes &rsaquo; this chapter &rsaquo; Add notes. For a long chapter, save it in parts.</p></div>
-    <details class="cmmore" id="npEd"><summary>Edit the prompt text</summary>
-      <div class="cmstep"><p class="hint" style="margin:0 0 8px">This is your master prompt. The subject, chapter name and attached file are added after it.</p>
-        <textarea id="npTx" rows="10" aria-label="Prompt text"></textarea>
-        <div class="err" id="npEdErr" role="alert"></div>
-      </div>
-      <div class="row"><button class="btn ghost" id="npSave" type="button">Save my changes</button><button class="btn ghost" id="npReset" type="button">Back to the original</button></div>
-    </details>
-    <div class="row"><button class="btn ghost" id="npClose" type="button">Close</button></div>
-  </div>
-</div>
 <div class="modal hidden" id="msModal" role="dialog" aria-modal="true" aria-label="Micro-syllabus and study order">
   <div class="mbox">
     <h3 id="msTitle">Micro-syllabus</h3>
@@ -2198,7 +2183,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
     <details class="cmmake" id="msMake"><summary id="msMakeT">Make a micro-syllabus</summary>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">1</span>Copy the message</b>
         <p class="hint" id="msPgNote"></p>
-        <div class="airow"><label class="aichip"><select id="msAi" aria-label="AI site"></select><span aria-hidden="true">change</span></label><button class="btn ghost" id="msCopy" type="button">Copy and open</button></div>
+        <div class="airow"><label class="aichip"><select id="msAi" aria-label="AI site"></select><span aria-hidden="true"></span></label><button class="btn ghost" id="msCopy" type="button">Copy and open</button></div>
       </div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">2</span>Attach the PDF</b><p class="hint">On the AI site, attach this chapter&rsquo;s PDF yourself and send the message.</p></div>
       <div class="cmstep"><b><span class="stn" aria-hidden="true">3</span>Paste the answer</b>
@@ -2839,7 +2824,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 474.14</p>
+    <p id="appBuild">Build 476.1</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -8188,7 +8173,7 @@ window.mcqRnData=function(sid,cid){ var o={sets:0,all:0}; try{ o.sets=qtChData(s
 window.mcqNtPdf={ /* 473.3: what Notes needs from the chapter PDF tools */
   info:function(sid,cid){ var t=bkTable(), r=chPgRange(sid,cid); return {book:chBookOf(t,sid,cid),own:chOwn(t['ch:'+cid]),from:r?r.from:'',to:r&&r.to?r.to:''}; },
   busy:function(){ return qpCutBusy; }, cut:function(o){ pdfCutRun(o); }, safe:function(n){ return qpSafeName(n); },
-  md:function(){ if(npCtx){ npCtx.md=true; npIncl(); } }
+  md:function(){}
 };
 window.mcqTrk={open:function(k,sid,cid){
   try{ var id; if(k==='pr'){ qpOpen(sid,cid); id='qpModal'; } else if(k==='st'){ qsOpen(sid,cid); id='qsModal'; } else if(k==='aq'){ qaOpen(sid,cid); id='qaModal'; } else if(k==='np'){ npOpen(arguments[3],arguments[4],sid,cid); id='npModal'; } else if(k==='as'){ var hb=document.querySelector('#hubBar .hubtab[data-hub="quiz"]'); if(hb) hb.click(); var ab=document.querySelector('#qtList .qte-add'); if(ab) ab.click(); return true; } else return false;
@@ -8705,7 +8690,7 @@ $('aiJobs').addEventListener('change',function(e){
   aiTaskSet(t.getAttribute('data-job'),t.value); aiSelSync();
 });
 function aiSelSync(){
-  aiJobFill($('qpAi'),'practice'); aiJobFill($('mkfAi'),'practice'); aiJobFill($('isAi'),'syllabus'); aiJobFill($('cmAi'),'chmap'); aiJobFill($('msAi'),'micro'); aiJobFill($('npAi'),'notes'); aiJobFill($('fnAi'),'fnotes');
+  aiJobFill($('qpAi'),'practice'); aiJobFill($('mkfAi'),'practice'); aiJobFill($('isAi'),'syllabus'); aiJobFill($('cmAi'),'chmap'); aiJobFill($('msAi'),'micro'); aiJobFill($('fnAi'),'fnotes');
   try{ aiJobsBuild(); }catch(e){} try{ askLabelSet(); }catch(e){}
 }
 window.mcqAi={open:function(t,b,o,j){ qtSend(t,b,o,j); },fill:function(sel,j){ aiJobFill(sel,j); },set:function(j,k){ aiTaskSet(j,k); aiSelSync(); }}; /* v458.2a1: used by the Concept bank script (copy the message and open the chosen AI site) */
@@ -9590,75 +9575,14 @@ var NP_DEFAULT="MASTER PROMPT \u2014 EXAM-READY MEDICAL TEXTBOOK NOTES\n\nI have
 function npClean(t){ return t.replace(/\n- eventually prepare for the German FSP and KP/,'').replace(/\nDo not turn the chapter into FSP\/KP preparation\. Build the medical\s+foundation that will make those exams easier later\./,'').replace(/# \d+\. FUTURE (?:KP|FSP) CONNECTION[\s\S]*?(?=# \d+\. )/g,'').replace(/\n- FSP\/KP foundations\?/,'').replace(/## KP Foundations\nOnly the concepts that will genuinely help future clinical reasoning\.\n/,'').replace(/\n✓ Did I preserve useful foundations for future FSP\/KP\?/,''); }
 function npBase(){ var v=sget(NP_KEY); if(typeof v!=='string'||!v.trim()) return NP_DEFAULT; var c=npClean(v); if(c!==v) sset(NP_KEY,c); return c; }
 npBase();
-function npParts(){
-  var cid=npCtx&&npCtx.cid, cm=cid?cmGet(cid):null, ms=cid?msGet(cid):null, P=null;
-  if(ms){ try{ P=msParse(ms.t); }catch(e){ P=null; } }
-  return {cm:cm,ms:ms,P:P};
-}
 function npMsg(unit){
   var L=[npBase().replace(/\s+$/,''),'','=====','FOR THIS CHAPTER','Subject: '+npCtx.sn,'Chapter: '+npCtx.cn];
   if(unit) L.push('Write notes for ONLY this unit: '+unit+'.');
   L.push('The Markdown (.md) file is attached to this message.');
   return L.join('\n');
 }
-function npIncl(){
-  var q=npParts(), h='', ok='&#10003; ', no='&#9888; ';
-  function ln(x){ h+='<div style="margin:2px 0">'+x+'</div>'; }
-  ln(ok+'Your prompt'+(sget(NP_KEY)?' (edited by you)':' (master prompt)'));
-  ln(ok+'Subject and chapter name');
-  ln('&#9888; The chapter Markdown file cannot be added by the app. Attach it yourself on the AI site.');
-  var tw=document.createTreeWalker($('npModal').querySelectorAll('.cmstep')[3],4), tn; while((tn=tw.nextNode())) tn.data=tn.data.replace(/PDF|Markdown file/,'Markdown file');
-  $('npIncl').innerHTML=h;
-  var dl=$('npUnits'); dl.innerHTML='';
-  if(q.P){ q.P.ses.forEach(function(x){
-    var nm=x.ids.map(function(i){ return q.P.by[i]?q.P.by[i].n:''; }).filter(Boolean).join('; ');
-    var o=document.createElement('option'); o.value=((x.no?'Session '+x.no+': ':'')+nm).slice(0,160); dl.appendChild(o);
-  }); }
-}
-function npScopeUi(){
-  $('npWhole').setAttribute('aria-pressed',npScope==='whole'?'true':'false');
-  $('npUnit').setAttribute('aria-pressed',npScope==='unit'?'true':'false');
-  $('npUnitT').classList.toggle('hidden',npScope!=='unit');
-}
-function npOpen(sn,cn,sid,cid){
-  var okc=null; if(sid&&cid){ var f=qtFind(sid,cid); if(f&&f.sub&&f.ch) okc=cid; }
-  npCtx={sn:String(sn||''),cn:String(cn||''),cid:okc}; npScope='whole';
-  $('npSub').textContent=npCtx.cn+' (subject: '+npCtx.sn+')';
-  $('npUnitT').value=''; $('npErr').textContent=''; $('npEdErr').textContent='';
-  $('npTx').value=npBase(); $('npEd').open=false;
-  npScopeUi(); npIncl();
-  try{ aiSelSync(); }catch(e){}
-  $('npModal').classList.remove('hidden');
-  try{ $('npModal').scrollTop=0; }catch(e){}
-}
-function npClose(){ $('npModal').classList.add('hidden'); npCtx=null; }
-$('npClose').addEventListener('click',npClose);
-$('npAi').addEventListener('change',function(){ aiTaskSet('notes',this.value); aiSelSync(); });
-$('npWhole').addEventListener('click',function(){ npScope='whole'; npScopeUi(); $('npErr').textContent=''; });
-$('npUnit').addEventListener('click',function(){ npScope='unit'; npScopeUi(); try{ $('npUnitT').focus(); }catch(e){} });
-$('npCopy').addEventListener('click',function(){
-  if(!npCtx) return;
-  var u='';
-  if(npScope==='unit'){ u=$('npUnitT').value.trim(); if(!u){ $('npErr').textContent='Type which unit to write, or choose Whole chapter.'; try{ $('npUnitT').focus(); }catch(e){} return; } }
-  /* v458.40b9g4e1: the message uses the SAVED prompt, so a changed but unsaved text box is not sent silently */
-  var cur=String($('npTx').value||'').replace(/\r/g,'').replace(/\s+$/,''), sv=npBase().replace(/\r/g,'').replace(/\s+$/,'');
-  if(cur!==sv){ $('npEd').open=true; $('npErr').textContent='The prompt text was changed but not saved. Press Save my changes below, then copy again.'; return; }
-  $('npErr').textContent='';
-  qtSend(npMsg(u),this,'Copy and open','notes');
-});
-$('npSave').addEventListener('click',function(){
-  var t=String($('npTx').value||'').replace(/\r/g,'').replace(/\s+$/,''), e=$('npEdErr');
-  if(!t.trim()){ e.textContent='The prompt cannot be empty. Use Back to the original instead.'; return; }
-  if(t.length>NP_MAX){ e.textContent='The prompt is too long ('+t.length+' characters). The limit is '+NP_MAX+'.'; return; }
-  if(t===NP_DEFAULT) sdel(NP_KEY);
-  else if(!sset(NP_KEY,t)){ e.textContent='Could not save. The browser storage may be full.'; return; }
-  lmOk('Prompt saved.',e); $('npErr').textContent=''; if(npCtx) npIncl();
-});
-$('npReset').addEventListener('click',function(){
-  appConfirm('Go back to the original prompt? Your changes to the prompt text will be lost.',function(){
-    sdel(NP_KEY); $('npTx').value=NP_DEFAULT; lmOk('Back to the original prompt.',$('npEdErr')); $('npErr').textContent=''; if(npCtx) npIncl();
-  },{yes:'Go back'});
-});
+/* 475.1: one tap, no window: whole chapter, the saved prompt, the chosen AI */
+window.mcqNpSend=function(sn,cn,b){ npCtx={sn:String(sn||''),cn:String(cn||''),cid:null}; var m=npMsg(''); npCtx=null; b=b||document.createElement('button'); b.dataset.lbl=b.dataset.lbl||b.textContent; qtSend(m,b,b.dataset.lbl,'notes'); };
 $('msClose').addEventListener('click',msClose);
 $('msAi').addEventListener('change',function(){ aiTaskSet('micro',this.value); aiSelSync(); });
 $('msCopy').addEventListener('click',function(){
@@ -10270,7 +10194,6 @@ document.addEventListener('keydown',function(e){
   if(!$('renameModal').classList.contains('hidden')){ if(e.key==='Escape'){ $('renameModal').classList.add('hidden'); renameTarget=null; e.preventDefault(); } return; }
   if(!$('bookModal').classList.contains('hidden')){ if(e.key==='Escape'){ $('bookModal').classList.add('hidden'); e.preventDefault(); } return; }
   if(!$('isModal').classList.contains('hidden')){ if(e.key==='Escape'){ isClose(); e.preventDefault(); } return; }
-  if(!$('npModal').classList.contains('hidden')){ if(e.key==='Escape'){ npClose(); e.preventDefault(); } return; }
   if(!$('fnRead').classList.contains('hidden')){ if(e.key==='Escape'&&!e.defaultPrevented){ fnrBack(); e.preventDefault(); } return; }
   if(!$('fnModal').classList.contains('hidden')){ if(e.key==='Escape'&&!e.defaultPrevented){ fnClose(); e.preventDefault(); } return; }
   if(!$('qpModal').classList.contains('hidden')){ if(e.key==='Escape'){ qpClose(); e.preventDefault(); } return; }
@@ -12174,7 +12097,7 @@ try{ mkCardRender(); }catch(e){}
 /* v129: BACK BUTTON. The phone Back button (or browser Back) now goes ONE step back: closes the top window, then the screen, and only when you are on the Library home it asks "Do you want to exit the app?". */
 (function(){
 var HB={seq:0,cur:0,leaving:false,first:false,tt:null};
-var MODAL_BTN={pmModal:'pmclose',resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',opModal:'opClose',qcModal:'qcClose',cmModal:'cmClose',msModal:'msClose',fnModal:'fnClose',fnRead:'fnrClose',npModal:'npClose',qtDelModal:'qtDelCancel',qtQModal:'qtQClose',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',bookModal:'bkCancel',libMoreModal:'lmClose',setModal:'setClose',qgModal:'qgCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexClose',mkModal:'mkCancel',mkProgModal:'mkpClose',mkHistModal:'mkhClose',mkSubjModal:'mksClose',mkFreshModal:'mkfClose',qsetModal:'qsetClose'};
+var MODAL_BTN={pmModal:'pmclose',resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',opModal:'opClose',qcModal:'qcClose',cmModal:'cmClose',msModal:'msClose',fnModal:'fnClose',fnRead:'fnrClose',qtDelModal:'qtDelCancel',qtQModal:'qtQClose',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',bookModal:'bkCancel',libMoreModal:'lmClose',setModal:'setClose',qgModal:'qgCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexClose',mkModal:'mkCancel',mkProgModal:'mkpClose',mkHistModal:'mkhClose',mkSubjModal:'mksClose',mkFreshModal:'mkfClose',qsetModal:'qsetClose'};
 function vis(el){ return !!el && !el.classList.contains('hidden'); }
 function hbToast(msg){
   var t=$('hbToast');
@@ -13782,7 +13705,7 @@ window.hubSync=function(id){
 /* was style id rdMenuCss */
 @keyframes rdMenuIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}#rdMenu{top:auto;left:auto;right:10px;bottom:84px;width:min(290px,calc(100vw - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:6px 0;gap:0;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);transform-origin:100% 100%;animation:rdMenuIn .14s ease-out}#rdMenu .rdb{display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:50px;padding:6px 18px;border:0;border-radius:0;background:none;font-size:15px;font-weight:500;line-height:1.25;text-align:left;white-space:normal;color:var(--ink)}#rdMenu .rdb:active{background:rgba(127,127,127,.2)}#rdMenu .rdb.dng{color:#e5534b}#rdMenu .rdb.hidden{display:none}#rdMenu .rdb::before{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.85;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#rdMMerge{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M9 15l2 2 4-4'/%3E%3C/svg%3E")}#rdMExport{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11 M7 11l5 5 5-5 M5 20h14'/%3E%3C/svg%3E")}#rdMSave{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v5h7V3 M8 21v-7h8v7'/%3E%3C/svg%3E")}#rdMClear{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6'/%3E%3C/svg%3E")}#rdMRestore{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7 M3 4v5h5'/%3E%3C/svg%3E")}#rdMSave:not(.hidden)~#rdMClear,#rdMSave:not(.hidden)~#rdMRestore,#rdMMerge:not(.hidden)~#rdMClear,#rdMMerge:not(.hidden)~#rdMRestore,#rdMSave:not(.hidden)~#rdMMerge{border-top:1px solid var(--line)!important}#rdMClear:not(.hidden)+#rdMRestore{border-top:0!important}#rdMenu p{margin:4px 0 0;padding:10px 18px 6px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink-2)}
 /* was style id rdSheetFixCss */
-html:has(#rd:not(.hidden)),html:has(#rd:not(.hidden)) body{overscroll-behavior-y:none}#rd,#rdScroll{overscroll-behavior:contain}.rdsheet{touch-action:none;overscroll-behavior:contain}.rdsbox{touch-action:pan-y;overscroll-behavior:contain}#rd #rdSheet,#rd #rdDet{bottom:var(--rdbb,0px)}#rdSheet .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}.rdgrab{height:36px}.rdgrab::before{top:14px}
+html:has(> :where(body) > #rd:not(.hidden)),html:has(> :where(body) > #rd:not(.hidden)) body{overscroll-behavior-y:none}#rd,#rdScroll{overscroll-behavior:contain}.rdsheet{touch-action:none;overscroll-behavior:contain}.rdsbox{touch-action:pan-y;overscroll-behavior:contain}#rd #rdSheet,#rd #rdDet{bottom:var(--rdbb,0px)}#rdSheet .rdsbox{padding-bottom:16px;border-radius:24px 24px 0 0}.rdgrab{height:36px}.rdgrab::before{top:14px}
 /* was style id rdSheetFix356 */
 #rdSheet .rdsbox>*,#rdDet .rdsbox>*{flex:none}#rdSheet .rdsbox,#rdDet .rdsbox{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* was style id rdSheetCss */
@@ -17428,7 +17351,7 @@ function showDetails(){
   var h=S.chap, x=null; try{ var L=window.mcqMore.chaps(S.name); x=h?L.filter(function(q){ return q.s===h.s&&q.c===h.c; })[0]:(L.length===1?L[0]:null); }catch(e){} /* 475.1 */
   if(x&&window.mcqNotes&&window.mcqTrk){
     var row=document.createElement('div'); row.style.cssText='display:flex;gap:10px;margin-top:14px';
-    [['Copy notes prompt',function(){ $('npModal').style.zIndex='90'; window.mcqTrk.open('np',x.s,x.c,x.sn,x.cn); }],
+    [['Copy notes prompt',function(){ window.mcqNpSend(x.sn,x.cn); }],
      ['Chapter notes',function(){ window.mcqNotes.open({sid:x.s,cid:x.c,sn:x.sn,cn:x.cn}); var n=$('ntr'); if(n) n.style.zIndex='85'; }]].forEach(function(a){
       var b=document.createElement('button'); b.type='button'; b.className='rdb'; b.textContent=a[0];
       b.style.cssText='flex:1;min-height:46px;border:1px solid var(--line);border-radius:999px';
@@ -18832,9 +18755,6 @@ try{ (function(){ var last=Date.now(), n=0, mark=function(){ last=Date.now(); };
 /* v199 B3: Micro-syllabus window */
 #msModal{padding-top:0;padding-bottom:0}
 #msModal .mbox>.row:last-child .btn{width:100%;min-height:48px}
-#npModal{padding-top:0;padding-bottom:0}
-#npModal .mbox>.row:last-child .btn{width:100%;min-height:48px}
-#npModal #npUnitT{margin-top:8px}#npModal #npTx{min-height:14em}
 .msprog{padding:2px 2px 12px}
 .msprt{font-weight:700;font-size:.9375rem}
 .msbar{height:8px;border-radius:999px;background:var(--line);margin-top:8px;overflow:hidden}
@@ -19112,8 +19032,8 @@ body #mkModal,body #mkProgModal,body #mkHistModal,body #mkSubjModal,body #mkFres
 main:has(> #setup:not(.hidden)){max-width:var(--hw,640px)}
 .hs-off{display:none!important}body:not(.hubapp) #hubBar.hs-tabs{display:none!important}
 /* v413: while the tab bar is hidden on Home, keep 32px of room for the round Full screen button (else it sits on the gear); not in Laptop mode on wide windows, where that button is hidden on Home */
-@media (max-width:899px){html:has(#hubBar.hs-tabs):has(#fsBtn:not(.hidden):not(.hs-off)) #setup{padding-top:32px}}
-@media (min-width:900px){html:not(.lap):has(#hubBar.hs-tabs):has(#fsBtn:not(.hidden):not(.hs-off)) #setup{padding-top:32px}}
+@media (max-width:899px){html:has(> :where(body) > #hubBar.hs-tabs):has(> :where(body) > #fsBtn:not(.hidden):not(.hs-off)) #setup{padding-top:32px}}
+@media (min-width:900px){html:not(.lap):has(> :where(body) > #hubBar.hs-tabs):has(> :where(body) > #fsBtn:not(.hidden):not(.hs-off)) #setup{padding-top:32px}}
 /* v414: Home menu button and slide-in sidebar. Own display rules by id (the later .iconbtn rule would beat .hidden). Not in Laptop mode on wide windows, where #lapNav is the sidebar. */
 #hsMenuBtn{display:none}
 #hsMenuBtn.on{display:inline-flex}
@@ -19173,7 +19093,7 @@ html[data-ql] #quiz .q{font-size:calc(clamp(1.25rem,4.6vw,1.5rem)*var(--qs,1));l
 @media (min-width:1001px){html[data-ql] #quiz .q{font-size:calc(1.375rem*var(--qs,1))}}
 html[data-ql] #quiz #opts .opt{font-size:calc(1.0625rem*var(--qs,1));line-height:var(--qlo,1.5);color:var(--qink,var(--ink))}
 html[data-ql] #quiz .navw{margin-left:var(--qwm,0);margin-right:var(--qwm,0)}
-html[data-qbg] body:has(#quiz:not(.hidden)){--bg:var(--qb-bg);--card:var(--qb-card);--card-2:var(--qb-card2);--line:var(--qb-line);--line-soft:var(--qb-ls)}
+html[data-qbg] body:has(> :where(main) > #quiz:not(.hidden)){--bg:var(--qb-bg);--card:var(--qb-card);--card-2:var(--qb-card2);--line:var(--qb-line);--line-soft:var(--qb-ls)}
 #qlSample{margin:14px 0 0;padding:calc(16px*var(--ds,1));border-radius:calc(14px*var(--rs,1));background:var(--qb-bg,var(--card-2));border:1px solid var(--qb-line,var(--line-soft))}
 #qlSample .qlq{margin:0 var(--qwm,0) calc(12px*var(--ds,1));font-size:calc(1.25rem*var(--qs,1));font-weight:600;line-height:var(--qlq,1.45);letter-spacing:-0.015em;color:var(--qink,var(--ink))}
 #qlSample .qlw{margin:0 var(--qwm,0)}
@@ -20840,7 +20760,7 @@ $('sqBody').addEventListener('click',function(e){
   var css=document.createElement('style'); css.id='dtCss';
   css.textContent='.rdrow.dtold{display:none!important}.rdrow.dtgo{cursor:pointer}.dtrow span{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.dtrow small{font-size:12px;color:var(--mute);font-weight:400}#rdDetList .dtrow .dtmute{color:var(--mute);font-weight:400}.dtrow input::placeholder{font-size:14px;color:var(--mute)}.dtrow.dted span{flex-direction:row;align-items:center;gap:8px}.dtrow input{width:96px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:16px;text-align:right}#rdDetList .dtrow.dted{flex-wrap:wrap;align-items:center}#rdDetList .dtrow.dted span{margin-left:auto}.dtsave{flex:none;white-space:nowrap;min-height:36px;padding:0 14px;border:1px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}';
   document.head.appendChild(css);
-  var ovc=document.createElement('style'); ovc.id='dtCss0'; ovc.textContent='html:has(#rd:not(.hidden)) #cmModal,html:has(#rd:not(.hidden)) #msModal,html:has(#rd:not(.hidden)) #dtPick{z-index:90}'; document.head.appendChild(ovc); /* v429.1 */
+  var ovc=document.createElement('style'); ovc.id='dtCss0'; ovc.textContent='html:has(> :where(body) > #rd:not(.hidden)) #cmModal,html:has(> :where(body) > #rd:not(.hidden)) #msModal,html:has(> :where(body) > #rd:not(.hidden)) #dtPick{z-index:90}'; document.head.appendChild(ovc); /* v429.1 */
   function ld(){ var o={}; try{ o=JSON.parse((window.mfApp&&window.mfApp.sget?window.mfApp.sget(K):localStorage.getItem(K))||'{}'); }catch(e){} return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }
   function sv(o){ try{ var v=JSON.stringify(o); if(window.mfApp&&window.mfApp.sset) window.mfApp.sset(K,v); else localStorage.setItem(K,v); }catch(e){} }
   function ctx(S){ var L=[]; try{ L=(window.mcqSq.books()||[]).filter(function(x){ return x.b===S.name; }); }catch(e){} return L.length===1?{k:'c:'+L[0].c,s:L[0].s,sn:L[0].sn}:{k:'b:'+S.name}; }
@@ -21101,10 +21021,10 @@ document.addEventListener('keydown',function(e){ /* v429.2: Esc closes the windo
 #lapNav{display:none}
 @media (min-width:900px){
 html.lap{--lapw:232px}
-html.lap:has(#quiz:not(.hidden)),html.lap:has(#done:not(.hidden)){--lapw:0px}
+html.lap:has(> :where(body) > :where(main) > #quiz:not(.hidden)),html.lap:has(> :where(body) > :where(main) > #done:not(.hidden)){--lapw:0px}
 html.lap body{padding-left:var(--lapw)}
 html.lap #lapNav{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:6;box-sizing:border-box;padding:calc(18px*var(--ds,1)) calc(12px*var(--ds,1));background:var(--card);border-right:1px solid var(--line-soft);overflow-y:auto}
-html.lap:has(#quiz:not(.hidden)) #lapNav,html.lap:has(#done:not(.hidden)) #lapNav{display:none}
+html.lap:has(> :where(body) > :where(main) > #quiz:not(.hidden)) #lapNav,html.lap:has(> :where(body) > :where(main) > #done:not(.hidden)) #lapNav{display:none}
 html.lap #lapNav .lnbrand{display:flex;align-items:center;gap:10px;padding:2px 10px calc(18px*var(--ds,1));font-size:1.0625rem;color:var(--ink)}
 html.lap #lapNav .lnlogo{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:calc(10px*var(--rs,1));background:var(--accent);color:var(--accent-ink)}
 html.lap #lapNav .lnlogo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -21116,9 +21036,9 @@ html.lap #lapNav button svg{width:20px;height:20px;flex:none;fill:none;stroke:cu
 html.lap #lapNav button span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.lap #lapNav .lndiv{height:1px;background:var(--line-soft);margin:calc(8px*var(--ds,1)) 8px}
 html.lap #lapNav .lnsp{flex:1}
-html.lap:has(#mfHomeCard.hs-off) #lapNav [data-ln="mf"],html.lap:has(#akHomeCard.hs-off) #lapNav [data-ln="ak"],html.lap:has(#mockPanel.hs-off) #lapNav [data-ln="mock"],html.lap:has(#fsBtn.hidden) #lapNav [data-ln="fs"]{display:none}
+html.lap:has(> :where(body) > :where(main) > :where(#setup) > :where(#toolTiles) > #mfHomeCard.hs-off) #lapNav [data-ln="mf"],html.lap:has(> :where(body) > :where(main) > :where(#setup) > :where(#toolTiles) > #akHomeCard.hs-off) #lapNav [data-ln="ak"],html.lap:has(> :where(body) > :where(main) > :where(#setup) > #mockPanel.hs-off) #lapNav [data-ln="mock"],html.lap:has(> :where(body) > #fsBtn.hidden) #lapNav [data-ln="fs"]{display:none}
 html.lap #hubBar,html.lap #setBtn{display:none}
-html.lap:not(:has(#quiz:not(.hidden))):not(:has(#done:not(.hidden))) #fsBtn{display:none}
+html.lap:not(:has(> :where(body) > :where(main) > #quiz:not(.hidden))):not(:has(> :where(body) > :where(main) > #done:not(.hidden))) #fsBtn{display:none}
 html.lap .hubapps{left:var(--lapw);top:0}
 html.lap main:has(> #setup:not(.hidden)){max-width:1240px;padding-left:32px;padding-right:32px}
 html.lap #setModal .mbox{max-width:760px}
@@ -21271,12 +21191,6 @@ html.lap .mfib:not(.on):hover,html.lap .mfchips button:not(.on):hover{background
 }
 /* v398: Notes prompt window, Details lists and PDF reader hover (laptop mode) */
 @media (min-width:1000px){
-html.lap #npModal .mbox{max-width:900px;column-count:2;column-gap:calc(40px*var(--ds,1))}
-html.lap #npModal .mbox>*{break-inside:avoid}
-html.lap #npModal .mbox>h3,html.lap #npModal .mbox>#npSub,html.lap #npModal .mbox>#npEd,html.lap #npModal .mbox>.row:last-child{column-span:all}
-html.lap #npModal .mbox>.cmstep:nth-of-type(3){break-before:column}
-html.lap #npModal .mbox>.row:last-child{display:flex;justify-content:flex-end}
-html.lap #npModal .mbox>.row:last-child .btn{flex:0 0 auto;width:auto;min-width:140px}
 }
 @media (min-width:900px){
 html.lap .dttop,html.lap #dtBody{padding-left:calc((100% - 720px)/2);padding-right:calc((100% - 720px)/2)}
@@ -21356,11 +21270,48 @@ async function folder(){
   if(!id){var c=await api('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FN,mimeType:'application/vnd.google-apps.folder'})});id=c.id}
   var n=gd();n.f=id;gdSet(n);return id;
 }
-async function remote(fid){
+/* 475.6: subject folders. SF = the folders seen at the last listing (name > id). */
+var DIR='application/vnd.google-apps.folder',SF={};
+async function ls(q){
   var out=[],pt='';
-  do{var j=await api('files?q='+encodeURIComponent("'"+fid+"' in parents and trashed=false")+'&fields=nextPageToken,files(id,name,size,modifiedTime,appProperties)&pageSize=1000'+(pt?'&pageToken='+encodeURIComponent(pt):''));
+  do{var j=await api('files?q='+encodeURIComponent(q)+'&fields=nextPageToken,files(id,name,size,mimeType,parents,modifiedTime,appProperties)&pageSize=1000'+(pt?'&pageToken='+encodeURIComponent(pt):''));
     out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);
   return out;
+}
+async function listAll(fid){
+  var A=await ls("'"+fid+"' in parents and trashed=false"),D=A.filter(function(f){return f.mimeType===DIR});
+  SF={};D.forEach(function(d){SF[d.name]=d.id});
+  for(var i=0;i<D.length;i+=30)A=A.concat(await ls('('+D.slice(i,i+30).map(function(d){return "'"+d.id+"' in parents"}).join(' or ')+') and trashed=false'));
+  return A.filter(function(f){return f.mimeType!==DIR});
+}
+async function remote(fid){ /* books only, one per name (the newest) */
+  var by=Object.create(null);
+  (await listAll(fid)).forEach(function(f){if(f.appProperties&&f.appProperties.nt)return;var o=by[f.name];if(!o||mOf(f)>mOf(o))by[f.name]=f});
+  return Object.keys(by).map(function(n){return by[n]});
+}
+/* which subject a book or chapter belongs to; a book shared by two subjects gets none */
+function subjMap(){
+  var B=Object.create(null),C=Object.create(null);
+  try{window.mcqSq.subs().forEach(function(s){s.ch.forEach(function(c){C[c.id]=s.name;var b='';try{b=window.mcqNtPdf.info(s.id,c.id).book}catch(e){}if(b)B[b]=(B[b]===undefined||B[b]===s.name)?s.name:''})})}catch(e){}
+  return {B:B,C:C};
+}
+function subOf(M,f){var t=f.appProperties&&f.appProperties.nt;return (t?M.C[t]:M.B[f.name])||''}
+function subDir(fid,name){
+  if(!name)return Promise.resolve(fid);
+  return Promise.resolve(SF[name]||(SF[name]=api('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:DIR,parents:[fid]})}).then(function(c){return SF[name]=c.id},function(e){delete SF[name];throw e})));
+}
+async function tidy(fid){ /* move files still loose in the main folder; never two of one name in a folder */
+  var A=await listAll(fid),M=subjMap(),n=0;
+  for(var i=0;i<A.length&&!stopF;i++){
+    var f=A[i],want=subOf(M,f);
+    if(!want||!f.parents||f.parents.indexOf(fid)<0)continue;
+    var to=await subDir(fid,want);
+    if(A.some(function(g){return g.name===f.name&&g.parents&&g.parents[0]===to}))continue;
+    say('Moving into '+want+': '+f.name,'busy');
+    await api('files/'+f.id+'?addParents='+to+'&removeParents='+fid+'&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
+    f.parents=[to];n++;
+  }
+  return n;
 }
 function local(){
   return new Promise(function(res){
@@ -21465,7 +21416,7 @@ async function upBook(it,fid,idx,tot){
   if(s.q&&s.q.u&&s.q.m===m&&s.q.z===size){var o=await nextOff(s.q.u,size);if(o>0&&o<size){uri=s.q.u;off=o}}
   if(!uri){
     var t=await token(),meta={appProperties:{m:String(m)}},u='https://www.googleapis.com/upload/drive/v3/files',meth='POST';
-    if(it.r){u+='/'+it.r.id;meth='PATCH'}else{meta.name=name;meta.parents=[fid]}
+    if(it.r){u+='/'+it.r.id;meth='PATCH'}else{meta.name=name;meta.parents=[await subDir(fid,subOf(subjMap(),{name:name}))]}
     var r=await fetch(u+'?uploadType=resumable&fields=id',{method:meth,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/pdf','X-Upload-Content-Length':String(size)},body:JSON.stringify(meta)});
     if(!r.ok)throw E('http'+r.status,r.status);
     uri=r.headers.get('Location');if(!uri)throw E('noloc');
@@ -21610,8 +21561,10 @@ async function syncAll(o){
         k++;up++;
       }catch(e){if(e.message==='stopped')break;fail++;w1=why(e);if(isAuth(e)){authErr=true;if(/popup/.test(e.message))noPop=Date.now()+1800000}}
     }
+    var nn=0;if(!stopF&&!authErr){try{nn=await upNotes()}catch(e){fail++;w1=why(e)}}
+    var mv=0;if(o.manual&&!stopF&&!authErr){try{mv=await tidy(fid)}catch(e){fail++;w1=why(e)}}
     bar(-1);
-    var ex=(skip?' '+skip+' changed on two devices and were left alone.':'')+(gone?' '+gone+' removed from this device stay in the cloud.':'')+(big?' '+big+' big book(s) wait for Sync books.':'');
+    var ex=(mv?' Moved into subject folders: '+mv+'.':'')+(nn?' Notes PDFs saved to Drive: '+nn+'.':'')+(skip?' '+skip+' changed on two devices and were left alone.':'')+(gone?' '+gone+' removed from this device stay in the cloud.':'')+(big?' '+big+' big book(s) wait for Sync books.':'');
     var g=gd();g.ls=Date.now();if(o.manual&&!fail&&!stopF)g.on=1;gdSet(g);
     if(stopF)say('Stopped. Downloaded '+dn+', uploaded '+up+'. Press Sync books to continue.','bad');
     else if(fail)say('Downloaded '+dn+', uploaded '+up+', failed '+fail+'. '+w1+ex,'bad');
@@ -21619,6 +21572,45 @@ async function syncAll(o){
   }catch(e){bar(-1);if(/popup/.test(e.message))noPop=Date.now()+1800000;say(why(e),'bad')}
   finally{busy=false;autoRun=false;$('gdSync').disabled=false;$('gdUp').disabled=false;$('gdStop').style.display='none';wakeOff()}
 }
+/* 475.5: notes PDFs. The queue is the PDF cache itself: an entry with a Drive name (n) whose content mark (w) is not yet sent (up). */
+function ntDb(mode,fn){
+  return new Promise(function(res){
+    var q=indexedDB.open('mcq_ntpdf',1);
+    q.onupgradeneeded=function(){q.result.createObjectStore('pdf')};q.onerror=function(){res(null)};
+    q.onsuccess=function(){var d=q.result;try{var tx=d.transaction('pdf',mode),r=fn(tx.objectStore('pdf'));tx.oncomplete=function(){d.close();res(r.result)};tx.onabort=function(){d.close();res(null)}}catch(e){d.close();res(null)}};
+  });
+}
+var ntBusy=false,ntAgain=false;
+async function upNotes(){
+  if(ntBusy){ntAgain=true;return 0}
+  ntBusy=true;var n=0;
+  try{do{
+    ntAgain=false;
+    var K=await ntDb('readonly',function(o){return o.getAllKeys()})||[],fid='';
+    for(var i=0;i<K.length;i++){
+      var k=K[i],v=await ntDb('readonly',function(o){return o.get(k)});
+      if(!v||!v.n||v.up===v.w)continue;
+      if(!fid){fid=await folder();await listAll(fid)}
+      var tag=String(k).slice(0,40);
+      var j=await api('files?q='+encodeURIComponent("appProperties has { key='nt' and value='"+tag.replace(/['\\]/g,'\\$&')+"' } and trashed=false")+'&fields=files(id)');
+      var id=j.files&&j.files[0]&&j.files[0].id,meta={name:v.n,appProperties:{nt:tag}};
+      if(!id)meta.parents=[await subDir(fid,subOf(subjMap(),{appProperties:meta.appProperties}))];
+      var r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=resumable&fields=id',{method:id?'PATCH':'POST',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/pdf'},body:JSON.stringify(meta)});
+      if(!r.ok)throw E('http'+r.status,r.status);
+      var uri=r.headers.get('Location');if(!uri)throw E('noloc');
+      var x=await fetch(uri,{method:'PUT',body:v.blob});
+      if(!x.ok)throw E('http'+x.status,x.status);
+      var now=await ntDb('readonly',function(o){return o.get(k)});
+      if(now&&now.w===v.w){now.up=v.w;await ntDb('readwrite',function(o){return o.put(now,k)})}
+      n++;
+    }
+  }while(ntAgain)}finally{ntBusy=false}
+  return n;
+}
+window.mcqNtUp=function(){ /* quiet: only with a live sign-in, never opens the Google window */
+  var g=gd();
+  if(g.c&&g.f&&g.on&&navigator.onLine&&wifiOk()&&g.t&&g.e>Date.now()+60000)upNotes().catch(function(){});
+};
 function wifiOk(){
   var a=gd().a||'on';if(a==='off')return false;
   if(a==='wifi'){var c=navigator.connection;if(c&&(c.saveData||(c.type&&c.type!=='wifi'&&c.type!=='ethernet')))return false}
@@ -21992,7 +21984,7 @@ if($('gdBox')){
 /* v448.2: on phones the CLOSED pencil button sits in the top bar, so it never covers quiz buttons. While drawing it is back in its old bottom place. */
 @media (max-width:700px){
   #quiz .tools:not(.on){top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:66px}
-  body:has(#fsBtn.hidden) #quiz .tools:not(.on){right:14px}
+  body:has(> #fsBtn.hidden) #quiz .tools:not(.on){right:14px}
   body.fabhide #quiz .tools:not(.on){translate:0 calc(-100% - 28px - env(safe-area-inset-top,0px))}
 }
 /* v448.3: phones only. Laptop layout is not touched. */
@@ -22089,7 +22081,7 @@ if($('gdBox')){
 /* v450.1b: the top tabs (Quiz, Tracker, Timer) fill the row on phones, three equal tabs; not in laptop mode, wide screens unchanged. The space at the right is kept only while the corner Full screen button shows. */
 @media (max-width:600px){
   html:not(.lap) .hubbar{padding-left:calc(16px*var(--ds,1));padding-right:calc(16px*var(--ds,1))}
-  html:not(.lap):has(#fsBtn:not(.hidden):not(.hs-off)) .hubbar{padding-right:calc(24px + var(--hubh))} /* v450.1c: was 66px*ds; now button gutter 16px + button width + 8px gap */
+  html:not(.lap):has(> :where(body) > #fsBtn:not(.hidden):not(.hs-off)) .hubbar{padding-right:calc(24px + var(--hubh))} /* v450.1c: was 66px*ds; now button gutter 16px + button width + 8px gap */
   html:not(.lap) .hubseg{display:flex;flex:1 1 auto;min-width:0}
   html:not(.lap) .hubseg .hubtab{flex:1 1 0;min-width:0;padding-left:calc(6px*var(--ds,1));padding-right:calc(6px*var(--ds,1));text-align:center;white-space:nowrap}
 }
@@ -22097,8 +22089,8 @@ if($('gdBox')){
 html{--hubh:calc(44px + 6px*var(--ds,1))}
 html:not(.lap) .hubseg{min-height:var(--hubh)}
 html:not(.lap) .hubseg .hubtab{padding-top:0;padding-bottom:0} /* the tab's own 44px minimum height sets the pill height; without this the pill grew 1px at 130% text and 9px at 175% and the button no longer matched */
-html:not(.lap):has(#hubBar:not(.hidden):not(.hs-tabs)) #fsBtn,
-html:not(.lap):has(body.hubapp) #fsBtn{width:var(--hubh);height:var(--hubh);min-width:var(--hubh);top:calc((56px - var(--hubh))/2 + env(safe-area-inset-top,0px));right:16px}
+html:not(.lap):has(> :where(body) > #hubBar:not(.hidden):not(.hs-tabs)) #fsBtn,
+html:not(.lap):has(> body.hubapp) #fsBtn{width:var(--hubh);height:var(--hubh);min-width:var(--hubh);top:calc((56px - var(--hubh))/2 + env(safe-area-inset-top,0px));right:16px}
 /* v450.2a: the Memebook and Flashcards tiles are ONE control each (the whole tile). The two Open buttons stay in the page (code clicks them, and so does the v182 tile tap) but are hidden. Compact one-row tile: icon, title, one short line. The tile is a real button for keyboard and screen readers (role and tabindex in the HTML, Enter and Space in uiJs). The chevron shows only where the tile is wide (one tile per row, 320 px, 601px and up); in two columns on a phone there is no room for it. */
 .qtiles .qtile>.btn{display:none}
 .qtiles .qtile{flex-wrap:wrap;align-items:center;gap:calc(10px*var(--ds,1));padding:calc(10px*var(--ds,1)) calc(12px*var(--ds,1));min-height:calc(56px*var(--ds,1))}
@@ -23489,7 +23481,6 @@ html:not(.lap) .pvnav #pvNext::before{content:"\203A";font-size:var(--fs-title);
 #rnNp .rnt .rdb{min-width:min-content;min-height:46px;white-space:normal;line-height:1.2;padding-left:8px;padding-right:8px}
 #rnNp{height:max(min(55%,440px),min(80%,22rem))}
 #npSub{overflow-wrap:anywhere}
-#npModal #npUnitT{box-sizing:border-box;width:100%;min-width:0}
 /* v457.7c (40b5c): reader sheets, big text on narrow phones. (1) Customise: the choices of 'Dim pages' ran off the screen ('Dark' was cut); that row of choices may now wrap. (2) Details: a long file name was squeezed into a thin column; it now goes under its label when less than 7rem is left beside it. At normal size nothing changes. CSS only. */
 #rd #rdCust .rcr #rcDim{flex-wrap:wrap;max-width:100%}
 #rd #rdDet #rdDetList .rdrow:first-child{flex-wrap:wrap}
@@ -23563,7 +23554,7 @@ html:not(.lap) #hubBar{display:none!important}
 .apphead{display:none;position:fixed;top:0;left:0;right:0;height:56px;z-index:6;align-items:center;gap:calc(8px*var(--ds,1));padding:0 calc(12px*var(--ds,1));box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--line)}
 html:not(.lap) body.hubapp .apphead{display:flex}
 .apphead .apptitle{flex:1;min-width:0;font-size:var(--fs-head);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html:not(.lap):has(#fsBtn:not(.hidden):not(.hs-off)) .apphead{padding-right:calc(24px + var(--hubh))}
+html:not(.lap):has(> :where(body) > #fsBtn:not(.hidden):not(.hs-off)) .apphead{padding-right:calc(24px + var(--hubh))}
 /* v458.1b: Tools row on Home (Tracker, Timer, Papers): three separate cards, same card look as the Memebook and Flashcards tiles (.panel). Stays at the top of Home (it takes the place the old tab bar had). Not shown in Laptop mode on a wide window (the left side bar has them). */
 .qtools{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(10px*var(--ds,1));margin:0 0 16px}
 .qtools .panel{margin:0}
@@ -23655,7 +23646,7 @@ button.cbimp svg{flex:none;width:20px;height:20px;color:var(--mute)}
 #fnModal .mbox>.row:last-child{position:sticky;bottom:0;z-index:2;margin:calc(16px*var(--ds,1)) 0 0;padding:calc(12px*var(--ds,1)) 0 calc(18px*var(--ds,1));background:var(--card);border-top:1px solid var(--line-soft)}
 #fnModal .mbox>.row:last-child .btn{width:100%;min-height:48px}
 #fnSrc{border-radius:var(--r-m);min-height:9em}
-html:has(#rd:not(.hidden)) #fnModal{z-index:90}
+html:has(> :where(body) > #rd:not(.hidden)) #fnModal{z-index:90}
 html:not(.lap) #fnModal .stn{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-2px 0 0;border-radius:50%;background:var(--c-brand-soft);color:var(--c-brand-dark);font-size:var(--fs-small);font-weight:700;line-height:1}
 html:not(.lap) #fnModal .cmstep>b>.stn::after{content:none}
 html:not(.lap) #fnModal .cmstep>b{display:flex;align-items:flex-start;gap:calc(10px*var(--ds,1));margin:0 0 calc(8px*var(--ds,1));font-size:var(--fs-head);font-weight:700;line-height:1.25;color:var(--c-text)}
@@ -23667,7 +23658,7 @@ html:not(.lap) #fnModal .mbox>.cmstep+.cmstep{margin-top:calc(2px*var(--ds,1));p
 #fnModal #fnSaved .row .btn{flex:1}
 /* v458.3b1: First-read notes reading window (full screen, calm reading page) */
 #fnRead#fnRead{padding:0!important;overflow:hidden;align-items:stretch;background:var(--bg)}
-html:has(#rd:not(.hidden)) #fnRead{z-index:90}
+html:has(> :where(body) > #rd:not(.hidden)) #fnRead{z-index:90}
 #fnRead#fnRead .mbox{display:flex;flex-direction:column;width:100%;max-width:none;height:100%;max-height:none;margin:0!important;padding:0!important;border:0;border-radius:0!important;background:var(--bg);box-shadow:none;overflow:hidden}
 #fnRead .fnr-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid var(--line-soft);background:var(--card)}
 #fnRead .fnr-back{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
@@ -23729,7 +23720,7 @@ html.lap.lap-nh #lapNavOpen{display:flex;align-items:center;justify-content:cent
 html.lap.lap-nh.lap-r #lapNavOpen{left:auto;right:6px}
 html.lap.lap-nh #lapNavOpen svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.lap.lap-nh #lapNavOpen:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-html.lap:has(#quiz:not(.hidden)) #lapNavOpen,html.lap:has(#done:not(.hidden)) #lapNavOpen{display:none}
+html.lap:has(> :where(body) > :where(main) > #quiz:not(.hidden)) #lapNavOpen,html.lap:has(> :where(body) > :where(main) > #done:not(.hidden)) #lapNavOpen{display:none}
 }
 @media (min-width:900px) and (hover:hover){html.lap.lap-nh #lapNavOpen:hover{background:var(--line-soft)}}
 /* v457.11f1a: the round grip that moves a subject card (.qtg, shown from 2 subjects) was 26x34, now 32x40; the negative right margin keeps the subject name where it was. CSS only. */
@@ -23842,7 +23833,7 @@ html[data-qmove] #quiz>.qmv-p.qmv-d{opacity:.4;outline-style:solid;cursor:grabbi
 #syPill.out{opacity:0;pointer-events:none;transition:opacity .25s} /* v464.8f */
 
 /* v462.1: the Timer has no full screen button; a double tap or double click does it. The app's own full screen button is hidden on the Timer screen. */
-html:has(#hubBar .hubtab[data-hub="timer"][aria-pressed="true"]) #fsBtn{display:none!important}
+html:has(> :where(body) > #hubBar > :where(.hubseg) > .hubtab[data-hub="timer"][aria-pressed="true"]) #fsBtn{display:none!important}
 
 /* v462.2: Timer full screen (class tfs on html, set by the v462.2 script): only the Timer shows, also when the browser refuses the real full screen. */
 html.tfs .apphead{display:none!important}
@@ -23854,7 +23845,7 @@ html.tfs .hubapps{top:0!important;left:0!important;right:0!important;bottom:0!im
 /* v463.3: Quiz look > Buttons > Quiz look button (data-qbl, set by mcqQLook). Default is show, so nothing changes until the switch is turned off. Only the button on the quiz screen (#qlayOpen, Laptop mode) is hidden; #qlOpen in the Index window and Settings > Quiz look still open the panel. */
 html[data-qbl="0"] #quiz .meta #qlayOpen{display:none!important}
 /* v464.1: the Full screen button is off by default (class hs-off): the closed pencil button takes its place in the quiz top corner (CSS placement only) */
-@media (max-width:700px){body:has(#fsBtn.hs-off) #quiz .tools:not(.on){right:14px}}
+@media (max-width:700px){body:has(> #fsBtn.hs-off) #quiz .tools:not(.on){right:14px}}
 /* v464.2: ONE tile style for Tracker, Timer, Papers (#toolTiles .qtool) and Memebook, Flashcards (#qTiles .qtile). Default 'Icons and subtitle': icon top left, title, subtitle. 'Icons only' (class ti-i): icon over label, centred. Size: compact, or large (class ts-l on both rows). The one-tile case (#qTiles.one) keeps its old row look. */
 #toolTiles,#qTiles{gap:calc(12px*var(--ds,1))}
 #toolTiles .qtool,#qTiles:not(.one) .qtile{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:calc(6px*var(--ds,1));padding:calc(12px*var(--ds,1));min-height:calc(96px*var(--ds,1));text-align:left}
@@ -23937,7 +23928,7 @@ html:not(.lap) #setup .hrow:has(#hsMenuBtn.on){gap:calc(8px*var(--ds,1))}
   html:not(.lap) #quiz .meta #tm{grid-row:1;grid-column:4;margin-left:calc(8px*var(--ds,1))}
   html:not(.lap) #quiz .meta #stripTop{grid-row:2;grid-column:1/-1;margin-top:calc(8px*var(--ds,1))}
   html[data-qbh="0"]:not(.lap) #quiz .meta{--qh:0px}
-  html:not(.lap) body:has(#fsBtn.hs-off) #quiz .meta,html:not(.lap) body:has(#fsBtn.hidden) #quiz .meta{--qa:0px}
+  html:not(.lap) body:has(> #fsBtn.hs-off) #quiz .meta,html:not(.lap) body:has(> #fsBtn.hidden) #quiz .meta{--qa:0px}
   html:not(.lap) #quiz:has(.tools.on) .meta,html[data-qbp="0"]:not(.lap) #quiz:has(.tools:not(.on)) .meta{--qb:0px}
 }
 @media (max-width:360px) and (min-height:501px){
@@ -23950,9 +23941,9 @@ html:not(.lap) #setup .hrow:has(#hsMenuBtn.on){gap:calc(8px*var(--ds,1))}
   html:not(.lap) #quiz .meta{--qa:0px}
   html:not(.lap) #quiz .meta #qProg{display:block;grid-row:1;grid-column:2;min-width:0;padding:0 calc(8px*var(--ds,1));text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-body);font-weight:600;color:var(--c-text-mute);font-variant-numeric:tabular-nums}
   html:not(.lap) #quiz .meta #qProg:empty,html:not(.lap)[data-qcalm] #quiz .meta #qProg{display:none}
-  html:not(.lap) body:not(.hubapp):has(#quiz:not(.hidden)) #fsBtn{display:none!important}
+  html:not(.lap) body:not(.hubapp):has(> :where(main) > #quiz:not(.hidden)) #fsBtn{display:none!important}
   html:not(.lap) #quiz .tools:not(.on){right:14px}
-  html:not(.lap) body:not(:has(#fsBtn.hs-off)):not(:has(#fsBtn.hidden)) #quiz #qmFsRow{display:contents}
+  html:not(.lap) body:not(:has(> #fsBtn.hs-off)):not(:has(> #fsBtn.hidden)) #quiz #qmFsRow{display:contents}
   html:not(.lap) #qmore .gb.qmg-on #qmFs{order:21;grid-column:1/-1}
 }
 #qmore #qmFs::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E")}
@@ -24192,7 +24183,7 @@ html:not(.lap) #opModal #opFrom{width:100%;height:calc(48px*var(--ds,1));padding
 .modal .mbox .airow{display:flex;flex-wrap:wrap;gap:calc(8px*var(--ds,1));align-items:center;margin-top:calc(8px*var(--ds,1))}
 .modal .mbox .airow .aichip{position:relative;flex:none;max-width:55%;margin:0!important}
 .modal .mbox .airow .aichip>select{-webkit-appearance:none;appearance:none;field-sizing:content;width:auto!important;max-width:100%;margin:0!important;height:calc(48px*var(--ds,1));padding:0 calc(60px*var(--ds,1)) 0 calc(12px*var(--ds,1))!important;border:1px solid var(--c-line);border-radius:var(--r-pill)!important;background:var(--c-surface-2)!important;color:var(--c-text);font-size:var(--fs-body);font-weight:700;cursor:pointer}
-.modal .mbox .airow .aichip>span{position:absolute;right:calc(12px*var(--ds,1));top:50%;transform:translateY(-50%);pointer-events:none;font-size:var(--fs-small);color:var(--c-brand)}
+.modal .mbox .airow .aichip>span{position:absolute;right:calc(15px*var(--ds,1));top:50%;width:7px;height:7px;border:solid var(--c-brand);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .modal .mbox .airow>.btn{flex:1 1 calc(130px*var(--ds,1));min-width:0;padding-top:0!important;padding-bottom:0!important;padding-left:calc(8px*var(--ds,1));padding-right:calc(8px*var(--ds,1));margin:0!important;min-height:calc(48px*var(--ds,1))}
 
 /* v464.10d: Mock test (new questions) row: Copy and open stays beside the AI chip on phones */
@@ -24423,12 +24414,12 @@ main:has(>#done:not(.hidden)){padding-bottom:0}
   html.lap #done .dnSide>.hint{margin:calc(8px*var(--ds,1)) 0 0}
   html.lap #done .dnFoot{position:static;margin:calc(16px*var(--ds,1)) 0 0;padding:0;background:none;border:0}
 }
-html:has(#done:not(.hidden)) #fbNow{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:calc(14px + var(--sar,0px));transition:translate .22s ease,opacity .2s ease,visibility 0s}
-html:has(#done:not(.hidden)):has(#fsBtn:not(.hidden):not(.hs-off)) #fbNow{right:calc(66px + var(--sar,0px))}
-html:has(#done:not(.hidden)) body.fabhide #fbNow{translate:0 calc(-100% - 28px - env(safe-area-inset-top,0px));opacity:0;visibility:hidden;pointer-events:none;transition:translate .22s ease,opacity .2s ease,visibility 0s linear .22s}
-@media (prefers-reduced-motion:reduce){html:has(#done:not(.hidden)) #fbNow,html:has(#done:not(.hidden)) body.fabhide #fbNow{transition:none}}
+html:has(> :where(body) > :where(main) > #done:not(.hidden)) #fbNow{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;right:calc(14px + var(--sar,0px));transition:translate .22s ease,opacity .2s ease,visibility 0s}
+html:has(> :where(body) > :where(main) > #done:not(.hidden)):has(> :where(body) > #fsBtn:not(.hidden):not(.hs-off)) #fbNow{right:calc(66px + var(--sar,0px))}
+html:has(> :where(body) > :where(main) > #done:not(.hidden)) body.fabhide #fbNow{translate:0 calc(-100% - 28px - env(safe-area-inset-top,0px));opacity:0;visibility:hidden;pointer-events:none;transition:translate .22s ease,opacity .2s ease,visibility 0s linear .22s}
+@media (prefers-reduced-motion:reduce){html:has(> :where(body) > :where(main) > #done:not(.hidden)) #fbNow,html:has(> :where(body) > :where(main) > #done:not(.hidden)) body.fabhide #fbNow{transition:none}}
 /* v464.G1: Glass style, foundation */
-html[data-ui="glass"]{background:var(--bg);--g-card:color-mix(in srgb,var(--card) var(--g-a,68%),transparent);--g-win:color-mix(in srgb,var(--card) var(--g-wa,86%),transparent);--g-edge:rgba(255,255,255,var(--g-sh,.85));--w1:color-mix(in srgb,var(--accent) 55%,transparent);--w2:rgba(168,85,247,.36);--w3:rgba(14,165,233,.36);--g-shade:rgba(30,41,59,.10)}
+html[data-ui="glass"]{background:var(--bg);--g-solid:var(--card);--g-card:color-mix(in srgb,var(--card) var(--g-a,68%),transparent);--g-win:color-mix(in srgb,var(--card) var(--g-wa,86%),transparent);--g-edge:rgba(255,255,255,var(--g-sh,.85));--w1:color-mix(in srgb,var(--accent) 55%,transparent);--w2:rgba(168,85,247,.36);--w3:rgba(14,165,233,.36);--g-shade:rgba(30,41,59,.10)}
 html[data-ui="glass"][data-theme="dark"]{--g-sheen:rgba(255,255,255,.06);--g-edge:rgba(255,255,255,calc(var(--g-sh,.85)*.14));--g-shade:rgba(0,0,0,.35)}
 @media (prefers-color-scheme:dark){html[data-ui="glass"]:not([data-theme="light"]){--g-sheen:rgba(255,255,255,.06);--g-edge:rgba(255,255,255,calc(var(--g-sh,.85)*.14));--g-shade:rgba(0,0,0,.35)}}
 html[data-ui="glass"] body{background:transparent}
@@ -24563,18 +24554,18 @@ html[data-ui="glass"] #syPill{background:#123524}
 html.lap #setModal .mbox>#appBuild{grid-column:1;grid-row:3;align-self:center;margin:0;position:relative;z-index:20}
 /* v464.G5c1: no dark corner marks, no whiter band. (1) The window title and footer strips (G4b2c4) blurred the backdrop all the time; at the rounded corners that blur pulled the dark dim layer from outside the window inwards. Now a strip blurs only while content is really under it (scroll-linked, inside @supports animation-timeline): a window at rest has no blur, the title blurs once the window is scrolled, the footer blurs until the end is reached. Titles and footers keep their SEPARATE id lists (same lists as G4b2c4). A browser without scroll-linked animations keeps the G4b2c4 look. (2) The sticky Laptop Settings page header (.mbox>details.sgrp>summary) painted var(--card) over the window (a white band): transparent at rest, small blur once the page scrolls. */
 @supports (animation-timeline:scroll()){
-@keyframes g5c1-top{from{-webkit-backdrop-filter:none;backdrop-filter:none}to{-webkit-backdrop-filter:blur(calc(var(--g-blur,24px)*.6));backdrop-filter:blur(calc(var(--g-blur,24px)*.6))}}
+@keyframes g5c1-top{from{background-color:transparent}to{background-color:var(--g-solid)}}
 @keyframes g5c1-bot{from{-webkit-backdrop-filter:blur(calc(var(--g-blur,24px)*.6));backdrop-filter:blur(calc(var(--g-blur,24px)*.6))}to{-webkit-backdrop-filter:none;backdrop-filter:none}}
 html[data-ui="glass"] :is(#aqModal,#aqPick,#bookModal,#cmModal,#editModal,#finModal,#fnModal,#historyModal,#importModal,#indexModal,#isModal,#libMoreModal,#mkFreshModal,#mkHistModal,#mkModal,#mkProgModal,#mkSubjModal,#msModal,#npModal,#pxModal,#qaModal,#qcModal,#qgModal,#qpModal,#qsAttemptsModal,#qsModal,#qsMoreModal,#qsRenameModal,#qtDelModal,#qtQModal,#renameModal,#resultDocxModal,#setModal) .mbox>h3:first-child,html[data-ui="glass"].lap #setModal .mbox>details.sgrp>summary{-webkit-backdrop-filter:none;backdrop-filter:none;animation:g5c1-top linear both;animation-timeline:scroll(nearest block);animation-range:0px 16px}
 html[data-ui="glass"] :is(#aqModal,#aqPick,#bookModal,#cmModal,#editModal,#finModal,#fnModal,#historyModal,#importModal,#isModal,#libMoreModal,#mkFreshModal,#mkHistModal,#mkModal,#mkProgModal,#mkSubjModal,#msModal,#npModal,#opModal,#pxModal,#qaModal,#qcModal,#qgModal,#qpModal,#qsAttemptsModal,#qsModal,#qsMoreModal,#qsRenameModal,#qtDelModal,#qtQModal,#renameModal,#resultDocxModal,#setModal,#tpMarkModal,#tpModal) .mbox>.row:last-child{-webkit-backdrop-filter:none;backdrop-filter:none;animation:g5c1-bot linear both;animation-timeline:scroll(nearest block);animation-range:calc(100% - 16px) 100%}
 html[data-ui="glass"].lap #setModal .mbox>details.sgrp>summary{background:transparent}
 }
 /* v464.G5c2: phone quiz screen (both styles): Break now sits at the end of the page, so it never covers Review later or anything else. */
-html:not(.lap):has(#quiz:not(.hidden)) #fbNow:not([hidden]){position:static;width:max-content;margin:12px 16px calc(12px + env(safe-area-inset-bottom,0px)) auto}
+html:not(.lap):has(> :where(body) > :where(main) > #quiz:not(.hidden)) #fbNow:not([hidden]){position:static;width:max-content;margin:12px 16px calc(12px + env(safe-area-inset-bottom,0px)) auto}
 
 /* v464.G5c3a: Laptop + Select header must be positioned, or its glass blur (::before) covers the whole screen; quiz Break now leaves the Draw corner */
 html[data-ui="glass"].lap #akScr:not(.akstudying):not(.akbrowsing) .akhead,html[data-ui="glass"] #akScr.akselect .akhead{position:relative}
-html.lap:has(#quiz:not(.hidden)) #fbNow{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
+html.lap:has(> :where(body) > :where(main) > #quiz:not(.hidden)) #fbNow{right:auto;left:max(12px,env(safe-area-inset-left,0px))}
 
 /* v464.G5c3b: the opaque Tracker / Timer / Papers layer hid the glass wallpaper (main is hidden under it) */
 html[data-ui="glass"] .hubapps{background:transparent}
@@ -24781,7 +24772,7 @@ html.lap #setModal .mbox>details.sgrp>summary .sgt b[data-lapt]::after{content:a
 }
 
 /* v464.20a: while the floating Break now pill (#fbNow) is shown, the Papers scroller (#ppView: Concept bank, Add a past paper, Predicted paper) gets 72px plus the safe area at the bottom instead of 24px, so the last button or heading can scroll up clear of the pill (the pill is 44px high and 12px from the bottom). Nothing changes while the pill is hidden or missing. */
-html:has(#fbNow:not([hidden])) #ppView{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+html:has(> :where(body) > #fbNow:not([hidden])) #ppView{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 /* v464.20c: PDF extractor (#pxModal), step 1. Before a PDF is chosen the button View PDF only opened the file picker, the same action as Choose PDF, so it stays hidden until a PDF is chosen (like View PDF in the Open book window). The script v464_20c sets data-px0 on #pxModal while no PDF is chosen; without the attribute (script missing or failed) nothing is hidden. */
 #pxModal[data-px0] #pxView{display:none}
 /* v464.21c1: Study header: Undo and More are the same rounded squares as Back and the buttons of the other Flashcards bars (they were bare icons, 40 x 40 px, with no square and no border: they sit inside #akStudyBar, so the shared .akhead>.aktop rule never reached them). html:not(.lap) only; Browse cards and Select untouched (21c2, 21c3). */
@@ -24814,9 +24805,8 @@ html.lap #quiz #opts .opt{font-size:calc(1.1875rem*var(--qs,1))}
 #akScr .btn.sm.akr2{background:#1c7440}
 #akScr .btn.sm.akr3{background:#2b66b5}
 /* v464.F1: Ask AI row, shared by the 7 windows (.airow / .aichip, block v464.10b). The word "change" had a FIXED room of 60px x ds, but the word grows with the Text size and the font (OpenDyslexic is about 4.4 x its font size), so it sat on top of the AI name, and Copy and open could be squeezed into 2-3 lines. Now the room follows the word's own size: var(--chg-w) (exact width, set by the 464.F2 script) or, until then, an estimate (--chg-fb = --fs-small x 3.55, x 4.45 for OpenDyslexic; widest measured: 3.44 normal fonts, 3.5 mono, 4.38 OpenDyslexic). The old 60px x ds stays as the minimum, so the normal look stays (about the same). The chip may be as wide as its content, and Copy and open keeps its one-line width: beside the chip when it fits, else under it at full width. */
-.modal .mbox .airow .aichip{--chg-fb:calc(var(--fs-small)*3.55);max-width:100%}
-html[data-font="dyslexic"] .modal .mbox .airow .aichip{--chg-fb:calc(var(--fs-small)*4.45)}
-.modal .mbox .airow .aichip>select{padding-right:max(calc(60px*var(--ds,1)),calc(var(--chg-w,var(--chg-fb)) + 12px*var(--ds,1) + var(--fs-small)*.3))!important}
+.modal .mbox .airow .aichip{max-width:100%}
+.modal .mbox .airow .aichip>select{padding-right:calc(36px*var(--ds,1))!important}
 .modal .mbox .airow>.btn{flex:1 1 max-content;max-width:100%}
 html:not(.lap) #mkFreshModal .airow #mkfCopy{flex:1 1 max-content}
 /* v464.25b2: Add posts sheet on a short phone: the last row (Post / Add posts / Copy and open + Close) stays pinned at the bottom of the sheet in all 3 tabs while the content scrolls above it (before, only under 480 px of height, so the Ask AI tab pushed it below the fold on 360x640 and 320x568). Same sticky footer as the other windows, same background as the sheet, bottom safe area kept; the sheet's own bottom padding moves into the row so a tall phone looks the same. bottom:0!important because the general rule '.modal>.mbox>.row:last-child{bottom:-16px!important}' makes up for the 16 px modal padding, which this sheet does not have (it pinned the row 16 px too low). In Glass --card is 86 percent see-through inside this sheet, so the row paints it over the solid page colour --bg and scrolled text cannot show through; there it also spans the full sheet width (the 20 px side padding) so it reads as one footer bar. Phone sheet only (html:not(.lap)). */
@@ -24962,7 +24952,7 @@ html:not(.lap) :is(#isCancel,#qtDelCancel,#qtQClose){display:none}
 #qpNAi{box-sizing:border-box;min-height:44px;display:flex;align-items:center;padding:8px 14px;background:var(--card-2);border:1px solid var(--line-soft);border-radius:12px;font-size:.9375rem}
 #qpNAi.hidden{display:none}
 /* 465.15b */
-body:has(#hsSide.on) #fbNow{display:none}
+body:has(> #hsSide.on) #fbNow{display:none}
 #fbCover .fbcK{text-transform:none;letter-spacing:.02em}
 /* 465.15c: reading look for notes and explanations */
 #fnRead,#ex{--cl-paper:#faf9f5;--cl-ink:#1f1e1d;--cl-box:#fff;--cl-line:rgba(31,30,29,.14);--cl-mute:#73726c}
@@ -25074,7 +25064,7 @@ html.lap #mkModal .wb>#mkNote{grid-row:7}
   #qzNavBtn,#quiz .tools:not(.on){position:absolute!important}
 }
 /* 465.24: flashcard study: "Card saved" and other short messages sit above the answer buttons, not on them */
-html:has(#akScr.akstudying) #hbToast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+html:has(> :where(body) > #akScr.akstudying) #hbToast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 /* 465.25: a chapter with no sets shows just its name */
 .qch-n small:empty{display:none}
 /* 465.26: no ALL CAPS labels */
@@ -25129,8 +25119,8 @@ html.lap:has(>body>.rd:not(.hidden)),html.lap:has(>body>#mfFeed:not(.hidden)){ov
 /* 465.37: Mock test setup: one close button, the cross at the top */
 #mkCancel{display:none!important}
 /* 465.38: Timer: dark header to match the black clock, in every theme */
-html:not(.lap) body.hubapp:has(.hubtab[data-hub="timer"][aria-pressed="true"]) #appHead{background:#000!important;border-color:#1c1c1c!important}
-html:not(.lap) body.hubapp:has(.hubtab[data-hub="timer"][aria-pressed="true"]) #appHead :is(.apptitle,.btn){color:#bdbbb4!important;background:transparent!important;border-color:#2a2a2a!important}
+html:not(.lap) body.hubapp:has(> :where(#hubBar) > :where(.hubseg) > .hubtab[data-hub="timer"][aria-pressed="true"]) #appHead{background:#000!important;border-color:#1c1c1c!important}
+html:not(.lap) body.hubapp:has(> :where(#hubBar) > :where(.hubseg) > .hubtab[data-hub="timer"][aria-pressed="true"]) #appHead :is(.apptitle,.btn){color:#bdbbb4!important;background:transparent!important;border-color:#2a2a2a!important}
 /* 465.42: results card: the negative marking note goes under the ring, so no blank gap opens above it */
 #done #rmCard:not(.hidden)>#rmn:not(:empty){grid-column:1/-1;grid-row:5;margin-top:10px}
 /* 465.43: pop-up messages use the screen width; left:50% was wrapping them at half */
@@ -25389,8 +25379,9 @@ button.bprog:disabled{opacity:1}
 #ntr .ntr-info div{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--line)}
 #ntr .ntr-info b{text-align:right;overflow-wrap:anywhere}
 /* 472.2 */
-#pmPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:120;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;white-space:nowrap;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 .875rem/1 inherit;font-family:inherit;box-shadow:0 4px 18px rgba(0,0,0,.22);cursor:pointer}
+#pmPill{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));box-sizing:border-box;max-width:calc(100vw - 128px);z-index:120;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;white-space:nowrap;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 .875rem/1 inherit;font-family:inherit;box-shadow:0 4px 18px rgba(0,0,0,.22);cursor:pointer}
 #pmPill[hidden],#pmPill.ready .spin,#pmPill.failed .spin{display:none}
+#pmPill span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #pmPill .spin{width:16px;height:16px;margin:0;flex:none}
 /* 472.3 */
 #pmaway{margin:6px 0 0;font-size:var(--fs-small);text-align:center}
@@ -25499,6 +25490,13 @@ html[data-anim="off"],html[data-anim="off"] *{scroll-behavior:auto!important}
 
 /* 474.13: one text size for all Home settings rows */
 #hsTord .hsrow>b,#hsOrd .hsrow>b{font-size:15px!important;font-weight:600!important}
+/* 475.3: stacked fractions and small raised or lowered text in notes */
+.ntin .fmfr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.3;margin:0 .15em}
+.ntin .fmfr>span{display:block;padding:0 .3em}.ntin .fmfr>span+span{border-top:1px solid currentColor}
+.ntin sup,.ntin sub{line-height:0}
+/* 475.7: glass sticky titles turn solid once content is under them; always solid without scroll-linked animation */
+@supports (animation-timeline:scroll()){html[data-ui="glass"] .modal .mbox>h3:first-child{animation:g5c1-top linear both;animation-timeline:scroll(nearest block);animation-range:0px 16px}}
+@supports not (animation-timeline:scroll()){html[data-ui="glass"] .modal .mbox>h3:first-child{background:var(--g-solid)!important}}
 </style>
 <script type="text/js-worker" id="pmengine">
 // Offline: every engine download is kept in IndexedDB and read from there next time.
@@ -26400,7 +26398,7 @@ function receive(data) {
   if (data.fatal) return engineDown(lastLine(data.fatal));
   if (data.ready) {
     ready = true;
-    if (data.offline) $('offline').textContent = 'Saved for offline use. Your file stays on this computer.';
+    if (data.offline) $('offline').textContent = 'Saved for offline use. Your file stays on this device.';
     bar(100, .4);
     $('status').textContent = 'Ready';
     setTimeout(() => { if (ready) $('boot').hidden = true; }, 700);
@@ -26604,6 +26602,14 @@ const pillEl = document.createElement('button');
 pillEl.type = 'button'; pillEl.id = 'pmPill'; pillEl.hidden = true; pillEl.setAttribute('aria-live', 'polite');
 pillEl.innerHTML = '<span class="spin"></span><span></span>';
 document.body.appendChild(pillEl);
+/* 475.7: the pill stays put while nothing is under it, else moves to the first spot clear of controls */
+setInterval(() => {
+  if (pillEl.hidden) return;
+  const busy = () => { const r = pillEl.getBoundingClientRect(); return [.03,.2,.4,.6,.8,.97].some(x => [.05,.5,.95].some(y => { const e = document.elementsFromPoint(r.left + r.width*x, r.top + r.height*y).find(n => !pillEl.contains(n)); return !!(e && e.closest('button,a,select,input,textarea,summary,label,[role=button]')); })); };
+  const at = pillEl.style.top;
+  for (const t of [at, '', '64px', '120px', '180px', '30%', '45%', '60%', '75%']) { pillEl.style.top = t; if (!busy()) return; }
+  pillEl.style.top = at;
+}, 600);
 function pill() {
   const left = pending().length, show = !isOpen() && (left || unseen);
   pillEl.hidden = !show;
@@ -26645,7 +26651,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.default
 <script id="uiJs">
 /* v449.2b: tap on the round X (right end of a sheet's title row, phones) closes the window like Back does. Own copy of the window-to-Close-button pairs (MODAL_BTN in the app script is private). Keep in sync. */
 (function(){
-  var MAP={"pmModal":"pmclose","apModal":"apCancel","tpModal":"tpClose","tpMarkModal":"","qpModal":"qpCancel","bookModal":"bkCancel","pxModal":"pxClose","resultDocxModal":"resultDocxCancel","finModal":"finCancel","helpModal":"hpClose","importModal":"imCancel","isModal":"isCancel","opModal":"opClose","qcModal":"qcClose","cmModal":"cmClose","msModal":"msClose","fnModal":"fnClose","fnRead":"fnrClose","npModal":"npClose","qtDelModal":"qtDelCancel","qtQModal":"qtQClose","aqPick":"aqpCancel","aqModal":"aqCancel","qaModal":"qaClose","qsModal":"qsClose","qsMoreModal":"qsMoreClose","qsRenameModal":"qsRenameCancel","qsAttemptsModal":"qsAttemptsClose","editModal":"ecancel","libMoreModal":"lmClose","setModal":"setClose","qgModal":"qgCancel","renameModal":"rcancel","historyModal":"histClose","qsetModal":"qsetClose"};
+  var MAP={"pmModal":"pmclose","apModal":"apCancel","tpModal":"tpClose","tpMarkModal":"","qpModal":"qpCancel","bookModal":"bkCancel","pxModal":"pxClose","resultDocxModal":"resultDocxCancel","finModal":"finCancel","helpModal":"hpClose","importModal":"imCancel","isModal":"isCancel","opModal":"opClose","qcModal":"qcClose","cmModal":"cmClose","msModal":"msClose","fnModal":"fnClose","fnRead":"fnrClose","qtDelModal":"qtDelCancel","qtQModal":"qtQClose","aqPick":"aqpCancel","aqModal":"aqCancel","qaModal":"qaClose","qsModal":"qsClose","qsMoreModal":"qsMoreClose","qsRenameModal":"qsRenameCancel","qsAttemptsModal":"qsAttemptsClose","editModal":"ecancel","libMoreModal":"lmClose","setModal":"setClose","qgModal":"qgCancel","renameModal":"rcancel","historyModal":"histClose","qsetModal":"qsetClose"};
   var PH=window.matchMedia('(max-width:600px)');
   function dlgOpen(){ var d=document.getElementById('dlgModal'); return !!d&&!d.classList.contains('hidden'); }
   /* v449.2c3: Esc closes the two Memebook windows (they have their own Close buttons mfCmX and mfX; hide only). Not while an app dialog is open. v452.1d: and Practice quiz settings (#qsetModal, button qsetClose), which had no Esc. */
@@ -28777,31 +28783,6 @@ window.FullPageGlass={open,close};
 }catch(e){} })();
 </script>
 <script id="v464_F2">
-/* v464.F2: Ask AI row (.airow, 7 windows): the exact width of the word "change" is written to the CSS variable --chg-w on its label.aichip, so the room that block v464.F1 makes for the word fits every font and Text size exactly. It sets that ONE variable and nothing else. A closed window (width 0) is skipped. A ResizeObserver watches each word (opening a window, a font change or a Text size change fires it) and gives the layout width, which the 0.22 s opening zoom of a window does not change. Any doubt = nothing happens (the F1 estimate stays). */
-(function(){ try{
-  var sp=document.querySelectorAll('.airow .aichip>span');
-  if(!sp.length) return;
-  function put(s,w){ try{
-    var l=s.parentNode;
-    if(!l||!l.style||!(w>0)||w>400) return;
-    var v=(Math.ceil(w*2)/2)+'px';
-    if(l.style.getPropertyValue('--chg-w')!==v) l.style.setProperty('--chg-w',v);
-  }catch(e){} }
-  function all(){ try{
-    for(var i=0;i<sp.length;i++) put(sp[i],Math.max(sp[i].offsetWidth,sp[i].getBoundingClientRect().width));
-  }catch(e){} }
-  if(window.ResizeObserver){
-    var ro=new ResizeObserver(function(es){ try{
-      for(var i=0;i<es.length;i++){
-        var b=es[i].borderBoxSize, z=b&&(b[0]||b);
-        put(es[i].target,z&&z.inlineSize>0?z.inlineSize:es[i].contentRect.width);
-      }
-    }catch(e){} });
-    for(var i=0;i<sp.length;i++) ro.observe(sp[i]);
-  }
-  window.addEventListener('load',all);
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
-}catch(e){} })();
 </script>
 <script id="v465_19b">
 /* 465.19b: a slider drives the old buttons (hidden, still the ones that save and apply) */
@@ -28950,7 +28931,7 @@ try{ (function(){
 </script>
 <script id="tapJs">
 /* 471.1-2: tap outside = press the sheet's own close button. Typed text or running job: stays, small nudge. */
-(function(){ var D=document, from=null, TAP={qtDelModal:'qtDelCancel',mkModal:'mkCancel',mkProgModal:'mkpClose',mkHistModal:'mkhClose',mkSubjModal:'mksClose',tpModal:'tpClose',tpMarkModal:'',mkFreshModal:'mkfClose',qsetModal:'qsetClose',resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',qcModal:'qcClose',opModal:'opClose',cmModal:'cmClose',fnModal:'fnClose',npModal:'npClose',msModal:'msClose',qtQModal:'qtQClose',aqPick:'aqpCancel',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',pxModal:'pxClose',bookModal:'bkCancel',libMoreModal:'lmClose',apModal:'apCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexX',mfCm:'mfCmX',mfSheet:'mfX'};
+(function(){ var D=document, from=null, TAP={qtDelModal:'qtDelCancel',mkModal:'mkCancel',mkProgModal:'mkpClose',mkHistModal:'mkhClose',mkSubjModal:'mksClose',tpModal:'tpClose',tpMarkModal:'',mkFreshModal:'mkfClose',qsetModal:'qsetClose',resultDocxModal:'resultDocxCancel',finModal:'finCancel',helpModal:'hpClose',importModal:'imCancel',qpModal:'qpCancel',isModal:'isCancel',qcModal:'qcClose',opModal:'opClose',cmModal:'cmClose',fnModal:'fnClose',msModal:'msClose',qtQModal:'qtQClose',aqPick:'aqpCancel',aqModal:'aqCancel',qaModal:'qaClose',qsModal:'qsClose',qsMoreModal:'qsMoreClose',qsRenameModal:'qsRenameCancel',qsAttemptsModal:'qsAttemptsClose',editModal:'ecancel',pxModal:'pxClose',bookModal:'bkCancel',libMoreModal:'lmClose',apModal:'apCancel',renameModal:'rcancel',historyModal:'histClose',indexModal:'indexX',mfCm:'mfCmX',mfSheet:'mfX'};
   function fields(m){ return [].filter.call(m.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=number],input[type=url],[contenteditable=true]'),function(f){ return !/search/i.test(f.getAttribute('placeholder')||''); }); }
   function val(f){ return f.isContentEditable?f.textContent:f.value; }
   function keep(m){ var s=m._s; return fields(m).some(function(f){ return val(f)!==(s&&s.has(f)?s.get(f):f.defaultValue||''); })
@@ -28987,16 +28968,66 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function nm(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
 /* text to safe HTML: copied from the Tracker (fmtNote), so both show the same marks */
 var FM_SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/,FM_ARR=/^\s*[\u2193\u2B07\u25BC]\s*$/,FM_HR=/^\s*(---+|\*\*\*+|___+)\s*$/,FM_LI=/^(\s*)([-*\u2022]|\d+[.)])\s+(.*)$/,NPF={};
+/* 475.3: formulas and markdown escapes, for display only (saved notes are never changed) */
+var FM_SYM={}; 'times × cdot · div ÷ pm ± mp ∓ approx ≈ neq ≠ ne ≠ leq ≤ le ≤ geq ≥ ge ≥ ll ≪ gg ≫ to → rightarrow → longrightarrow ⟶ Rightarrow ⇒ leftarrow ← leftrightarrow ↔ rightleftharpoons ⇌ uparrow ↑ downarrow ↓ propto ∝ sim ∼ equiv ≡ infty ∞ sum ∑ int ∫ partial ∂ degree ° circ ∘ therefore ∴ alpha α beta β gamma γ delta δ epsilon ε varepsilon ε eta η theta θ kappa κ lambda λ mu μ nu ν pi π rho ρ sigma σ tau τ phi φ chi χ psi ψ omega ω Delta Δ Gamma Γ Theta Θ Lambda Λ Pi Π Sigma Σ Phi Φ Psi Ψ Omega Ω ldots … dots … cdots ⋯'.split(' ').forEach(function(x,i,a){ if(i%2===0) FM_SYM[x]=a[i+1]; });
+function fmHas(k){ return Object.prototype.hasOwnProperty.call(FM_SYM,k); }
+function fmTex(t){
+  var s=t.replace(/\\\\(?=[a-zA-Z{}%,;!_^$])/g,'\\').trim(), i=0;
+  function grp(){ while(s[i]===' ') i++; if(s[i]!=='{') return atom(); i++; var o=seq('}'); i++; return o; }
+  function atom(){
+    var c=s[i]||'';
+    if(c==='\\'){
+      var m=/^\\([a-zA-Z]+|[\s\S]?)/.exec(s.slice(i)), k=m[1]; i+=m[0].length;
+      if(/^[dt]?frac$/.test(k)){ var a=grp(), b=grp(); return '<span class="fmfr"><span>'+a+'</span><span>'+b+'</span></span>'; }
+      if(/^(text|textrm|textbf|textit|mathrm|mathbf|mathit|operatorname|ce|mbox|boxed)$/.test(k)) return grp();
+      if(k==='sqrt') return '√('+grp()+')';
+      if(fmHas(k)) return /^(times|cdot|div|pm|approx|neq|ne|leq|le|geq|ge|to|rightarrow|Rightarrow|leftarrow|propto)$/.test(k)?' '+FM_SYM[k]+' ':FM_SYM[k];
+      if(/^(left|right|displaystyle|bigl|bigr|big|Big|limits)$/.test(k)) return '';
+      if(/^([,;:! ]|quad|qquad)$/.test(k)) return ' ';
+      if(k==='\\') return '<br>';
+      return esc(k);
+    }
+    if(c==='^'||c==='_'){ i++; var g=grp(); if(g==='∘') return '°'; var tg=c==='^'?'sup':'sub'; return '<'+tg+'>'+g+'</'+tg+'>'; }
+    if(c==='{') return grp();
+    i++;
+    if(c==='=') return ' = ';
+    if(c==='-'||c==='+'){
+      if(c==='-'&&/[a-z]/i.test(s[i-2]||'')&&/^[a-z]{2}/i.test(s.slice(i))) return '-';
+      var u=c==='-'?'−':'+';
+      return /[\w)}]\s*$/.test(s.slice(0,i-1))&&/^\s*[\w\\(]/.test(s.slice(i))?' '+u+' ':u;
+    }
+    return esc(c);
+  }
+  function seq(end){ var o=''; while(i<s.length&&s[i]!==end) o+=atom(); return o; }
+  return seq().replace(/ {2,}/g,' ');
+}
+function fmPre(t){
+  return t.replace(/^([ \t]*)(?:\$\$|\\{1,2}\[)[ \t]*\n([\s\S]+?)\n[ \t]*(?:\$\$|\\{1,2}\])/gm,function(m,sp,b){ return sp+'$$'+b.replace(/\s*\n\s*/g,' ')+'$$'; })
+    .replace(/^([ \t]*\$\$[^\n$]+\$\$)[ \t]*(?=\S)/gm,'$1\n\n')
+    .replace(/^([^\n|]*\\(?:[dt]?frac|text)\{[^\n]*?\d)(?=[A-Z][a-z]{3})/gm,'$1\n\n');
+}
 function fmInl(s){
+  var hold=[], mathish=/\\[a-zA-Z]|[\^_=]/;
+  function keep(h){ hold.push(h); return '\uE000'+(hold.length-1)+'\uE001'; }
+  s=String(s).replace(/`[^`]*`|\$\$([\s\S]+?)\$\$|\\{1,2}\(([\s\S]+?)\\{1,2}\)|\\{1,2}\[([\s\S]+?)\\{1,2}\]|\$(?!\s)([^$\n]+?)\$(?!\d)/g,function(m,a,b,c,d){
+    if(m.charAt(0)==='`') return m;
+    var t=a||b||c||d||'';
+    return (a===undefined&&!mathish.test(t))?m:keep(fmTex(t));
+  });
+  if(!hold.length&&/\\(?:[dt]?frac|text|mathrm)\s*\{/.test(s)&&!/`|\*\*/.test(s)) return fmTex(s);
+  s=s.replace(/([\^_])\{([^{}]{1,8})\}/g,function(m,c,x){ var tg=c==='^'?'sup':'sub'; return keep('<'+tg+'>'+esc(x)+'</'+tg+'>'); });
+  s=s.replace(/\\{1,2}([a-zA-Z]+)/g,function(m,k){ return fmHas(k)?FM_SYM[k]:m; });
   s=esc(s);
+  s=s.replace(/\\([\\*_{}\[\]()#+\-.!|~])/g,function(m,c){ return '&#'+c.charCodeAt(0)+';'; });
+  s=s.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
   s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
   s=s.replace(/\*\*([^*]+?)\*\*/g,'<strong>$1</strong>');
   s=s.replace(/(^|[\s(])\*([^\s*][^*]*?)\*(?=[\s).,;:!?]|$)/g,'$1<em>$2</em>');
-  return s;
+  return s.replace(/\uE000(\d+)\uE001/g,function(m,n){ return hold[n]; });
 }
 function fmCells(l){return l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();});}
 function fmtNote(src){
-  var L=String(src).replace(/\r\n?/g,'\n').split('\n'),n=L.length,out=[],i=0,m;
+  var L=fmPre(String(src).replace(/\r\n?/g,'\n')).split('\n'),n=L.length,out=[],i=0,m;
   function nb(j){while(j<n&&!L[j].trim())j++;return j;}
   function isBlock(l){return /^\s*(#{1,6}\s|[-*\u2022]\s|\d+[.)]\s|>|\|)/.test(l)||FM_HR.test(l)||/^\s*```/.test(l);}
   while(i<n){
@@ -29110,7 +29141,7 @@ function makeHtml(){
     +(i.book?'<p>Saved PDF: '+esc(i.book)+'</p><div class="ntr-btns">'+pg('from','From page')+pg('to','To page')+'</div>':'<p>No PDF is saved for this chapter.</p>')
     +'<div class="ntr-btns ntr-left">'+(i.book?btn('md','Convert to Markdown'):'')+btn('other','Use another file')+'</div>'
     +'<p class="ntr-say" role="status">In the converter, press Download .md, then close it.</p>'
-    +'<div class="ntr-step"><i>2</i>Copy your prompt</div><p>Attach the Markdown file on the AI site and send.</p><div class="ntr-btns ntr-left">'+btn('aimd','Copy prompt and open AI')+'</div>'
+    +'<div class="ntr-step"><i>2</i>Copy your prompt</div><p>Attach the Markdown file on the AI site and send.</p><div class="ntr-btns ntr-left">'+btn('aimd','Copy prompt and open AI')+aiPick()+'</div>'
     +'<div class="ntr-step"><i>3</i>Paste the answer and save</div>'+pasteForm();
 }
 function emptyHtml(){ return '<div class="ntr-empty"><h2>No notes for this chapter yet</h2>'+makeHtml()+'</div>'; }
@@ -29158,16 +29189,16 @@ function onClick(e){
   else if(n==='make'){ $('ntrMenu').classList.add('hidden'); openMake(); }
   else if(n==='md') toMd(b,box);
   else if(n==='other') openMd();
-  else if(n==='aimd') askAi(true);
-  else if(n==='ai'){ $('ntrMenu').classList.add('hidden'); askAi(); }
+  else if(n==='aimd') askAi(b);
+  else if(n==='ai'){ $('ntrMenu').classList.add('hidden'); askAi(b); }
   else if(n==='paste') paste(ta,er);
   else if(n==='save') save(ta,er,b);
 }
 function openAdd(){ var s=$('ntrAdd'); s.querySelector('.ntr-ta').value=(ctx&&drafts[ctx.cid])||''; s.querySelector('.ntr-err').textContent=''; s.classList.remove('hidden'); }
-function askAi(md){
-  var ok=false; try{ ok=window.mcqTrk.open('np',ctx.sid,ctx.sid?ctx.cid:'',ctx.sn,ctx.cn); if(ok&&md) window.mcqNtPdf.md(); }catch(e){}
-  if(ok) above($('npModal'));
-}
+function askAi(b){ window.mcqNpSend(ctx.sn,ctx.cn,b); }
+/* 475.1: AI list beside the copy button */
+function aiPick(){ var s=document.createElement('select'); try{ window.mcqAi.fill(s,'notes'); }catch(e){ return ''; } if(s.selectedIndex>=0) s.options[s.selectedIndex].setAttribute('selected',''); return '<select class="rdb ntr-ai" aria-label="AI site">'+s.innerHTML+'</select>'; }
+document.addEventListener('change',function(e){ if(e.target.matches&&e.target.matches('select.ntr-ai')) window.mcqAi.set('notes',e.target.value); });
 function paste(ta,er){
   function no(){ er.textContent='Press and hold the box, then choose Paste.'; try{ ta.focus(); }catch(e){} }
   try{ navigator.clipboard.readText().then(function(t){ if(!t){ er.textContent='The clipboard is empty. Copy the AI\u2019s answer first.'; return; } ta.value=t; er.textContent=''; if(ctx) drafts[ctx.cid]=t; },no); }catch(e){ no(); }
@@ -29195,11 +29226,18 @@ function render(jump){
   if(!list.length){ root.classList.remove('ntr-has','ntr-paged','ntr-nobars'); P.innerHTML=emptyHtml(); P.querySelector('.ntr-ta').value=drafts[ctx.cid]||''; $('ntrBadge').classList.add('hidden'); return; }
   var my=tok, f=D.fonts;
   function go(){ if(my===tok&&vis(root)) layout(jump); }
-  if(f&&f.load) Promise.all([f.load('400 15px Literata'),f.load('700 15px Literata'),f.load('italic 400 15px Literata')]).then(go,go); else go();
+  function start(){ if(f&&f.load) Promise.all([f.load('400 15px Literata'),f.load('700 15px Literata'),f.load('italic 400 15px Literata')]).then(go,go); else go(); }
+  if(!toPdf) return start();
+  /* 475.4: a kept PDF that still matches the raw notes opens with no page layout */
+  var c=ctx; ntpDb(c.cid||c.cn).then(function(hit){
+    if(my!==tok||!vis(root)) return;
+    apply();
+    if(toPdf&&hit&&hit.sig===ntpSig()){ toPdf=false; ntpShow(c,hit.blob); } else start();
+  });
 }
 /* cut the notes into pages: blocks move to the next page whole; long lists and tables split by item or row */
 function layout(jump){
-  var sc=$('ntrScroll'), P=$('ntrPages'), W=sc.clientWidth, keep=pos();
+  var sc=$('ntrScroll'), P=$('ntrPages'), W=sc.clientWidth, keep=laying?null:pos();
   root.classList.remove('ntr-paged'); root.style.setProperty('--ntz',1); /* measure at 100%, all pages shown */
   lastW=W;
   var w=toPdf?420:W>=860?794:Math.max(280,W-16), st=root.style;
@@ -29240,15 +29278,27 @@ function layout(jump){
     if(box.childElementCount&&!onlyHeads()) brk();
     box.appendChild(n); if(over()) pg.classList.add('ntlong');
   }
-  list.forEach(function(p){ var t=D.createElement('div'); t.innerHTML=html(p.text); hlPaint([].slice.call(t.querySelectorAll(HLQ)),p.hl,true); page(); pg.setAttribute('data-part',p.id); [].slice.call(t.children).forEach(place); }); /* each part starts on a new page */
+  /* 475.4: long notes are laid out in 40 ms chunks so the screen stays live */
+  var my=++lay, tk=tok, k=0, q=[], qi=0, ttl=$('ntrTitle'); laying=true;
+  (function step(){
+    if(my!==lay||tk!==tok||!ctx||!vis(root)) return;
+    var end=Date.now()+40;
+    while((qi<q.length||k<list.length)&&Date.now()<end){
+      if(qi<q.length){ place(q[qi++]); continue; }
+      var p=list[k++], t=D.createElement('div'); t.innerHTML=html(p.text); hlPaint([].slice.call(t.querySelectorAll(HLQ)),p.hl,true); page(); pg.setAttribute('data-part',p.id); q=[].slice.call(t.children); qi=0; /* each part starts on a new page */
+    }
+    if(qi<q.length||k<list.length){ ttl.textContent='Preparing notes\u2026'; setTimeout(step,0); return; }
+    laying=false; ttl.textContent=ctx.cn;
   [].forEach.call(P.children,function(g){ var b=g.firstChild; if(b.scrollHeight>b.clientHeight+1) g.classList.add('ntlong'); }); /* never cut text */
   var at=typeof jump==='string'?P.querySelector('[data-part="'+jump+'"]'):null;
   apply(); root.classList.add('ntr-has');
-  var s=at?{p:[].indexOf.call(pages(),at),f:0}:(jump===true?keep:lsGet('mcq_ntpos')[ctx.sid+':'+ctx.cid]);
+  var s=at?{p:[].indexOf.call(pages(),at),f:0}:((jump===true&&keep)||lsGet('mcq_ntpos')[ctx.sid+':'+ctx.cid]);
   go(s?s.p:0,s?s.f:0);
   if(toPdf){ toPdf=false; setTimeout(makePdf,60); }
+  })();
 }
 /* ---- 473.2: controls ---- */
+var lay=0, laying=false;
 var cur=0, V={m:'scroll',c:'white',z:1}, posT=0, tapT=0, lastT=0;
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k))||{}; }catch(e){ return {}; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -29260,7 +29310,7 @@ function pos(){
   if(!paged()) while(i<ps.length-1&&ps[i+1].getBoundingClientRect().top<=top+sc.clientHeight*.35) i++;
   var r=ps[i].getBoundingClientRect(); return {p:i,f:(top-r.top)/r.height};
 }
-function remember(){ if(!ctx||!vis(root)||!pages().length) return; var a=lsGet('mcq_ntpos'); a[ctx.sid+':'+ctx.cid]=pos(); lsSet('mcq_ntpos',a); }
+function remember(){ if(laying||!ctx||!vis(root)||!pages().length) return; var a=lsGet('mcq_ntpos'); a[ctx.sid+':'+ctx.cid]=pos(); lsSet('mcq_ntpos',a); }
 function badge(){
   var ps=pages(), b=$('ntrBadge'), sc=$('ntrScroll'); if(!ps.length){ b.classList.add('hidden'); return; }
   var i=paged()?cur:pos().p;
@@ -29276,10 +29326,11 @@ function go(i,f){
   badge(); remember();
 }
 function apply(){
-  root.classList.toggle('ntr-paged',V.m==='page'); root.setAttribute('data-c',V.c); root.style.setProperty('--ntz',V.z);
+  root.classList.toggle('ntr-paged',V.m==='page'&&!laying); root.setAttribute('data-c',V.c); root.style.setProperty('--ntz',V.z);
   [].forEach.call(root.querySelectorAll('[data-x="m"],[data-x="c"]'),function(b){ b.setAttribute('aria-pressed',V[b.getAttribute('data-x')]===b.value); });
 }
 function zoom(z,x,y){
+  if(laying) return;
   z=Math.max(.75,Math.min(3,z));
   var sc=$('ntrScroll'), r=sc.getBoundingClientRect(), k=z/V.z;
   x=x==null?sc.clientWidth/2:x-r.left; y=y==null?sc.clientHeight/2:y-r.top;
@@ -29550,14 +29601,14 @@ function marksUi(){
 /* 475.2: notes as a real PDF in the book reader */
 var toPdf=false;
 function read(c){ open(c); toPdf=true; }
-function makePdf(){
+async function makePdf(){
   if(!ctx||!vis(root)) return;
   root.classList.remove('ntr-paged'); root.style.setProperty('--ntz',1);
   var c=ctx, out=['%PDF-1.5\n'], len=out[0].length, off=[], kids=[], n=6, hs=[];
   function obj(id,d,bin){ off[id]=len; var a=id+' 0 obj\n'+d, z=(bin?'\nendstream':'')+'\nendobj\n'; out.push(a); len+=a.length; if(bin){ out.push(bin); len+=bin.length; } out.push(z); len+=z.length; }
   function str(id,d,t){ obj(id,'<<'+d+'/Length '+t.length+'>>\nstream\n'+t+'\nendstream'); }
   function hex(n){ return ('000'+n.toString(16)).slice(-4); }
-  [].forEach.call(pages(),function(g,pi){
+  function page(g,pi){
     var pt=list.length>1&&list.filter(function(p){ return p.id===g.getAttribute('data-part'); })[0], P=g.getBoundingClientRect(), k=1100/P.width, q=420/P.width, H=P.height*q, cv=D.createElement('canvas'), x=cv.getContext('2d'), t='', r=D.createRange(), w=D.createTreeWalker(g,5), e;
     if(pt&&(!g.previousSibling||g.previousSibling.getAttribute('data-part')!==pt.id)) hs.push({t:pt.title||'Part',l:2,pg:pi,y:H,k:[]});
     cv.width=1100; cv.height=Math.round(P.height*k); x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height); x.textBaseline='middle';
@@ -29574,7 +29625,7 @@ function makePdf(){
         if(s.display==='list-item'&&s.listStyleType!=='none'){ var b=e.getBoundingClientRect(), o=e.parentNode, m=o.tagName==='OL'?((+o.getAttribute('start')||1)+[].indexOf.call(o.children,e))+'.':'\u2022'; x.font=font; x.fillStyle=s.color; x.textAlign='right'; x.fillText(m,(b.left-P.left-6)*k,(b.top-P.top+(parseFloat(s.lineHeight)||size*1.5)/2)*k); x.textAlign='left'; }
         continue;
       }
-      var re=/\S+/g, a;
+      var re=/[^\s\-\u2010\u2013\u2014\/]*[\-\u2010\u2013\u2014\/]+|[^\s\-\u2010\u2013\u2014\/]+/g, a;
       while((a=re.exec(e.data))){
         r.setStart(e,a.index); r.setEnd(e,re.lastIndex); var b=r.getClientRects()[0]; if(!b||!b.width) continue;
         var word=s.textTransform==='uppercase'?a[0].toUpperCase():a[0], u='', i;
@@ -29588,7 +29639,12 @@ function makePdf(){
     obj(id,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 '+H.toFixed(2)+']/Resources<</Font<</F 3 0 R>>/XObject<</I '+(id+2)+' 0 R>>>>/Contents '+(id+1)+' 0 R>>');
     str(id+1,'','q 420 0 0 '+H.toFixed(2)+' 0 0 cm /I Do Q\nBT 3 Tr\n'+t+'ET');
     obj(id+2,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+bin.length+'>>\nstream\n',bin);
-  });
+  }
+  var my=tok, all0=[].slice.call(pages()), ttl=$('ntrTitle'), sig=ntpSig(), key=c.cid||c.cn, hit=await ntpDb(key);
+  if(my!==tok) return;
+  if(hit&&hit.sig===sig) return ntpShow(c,hit.blob);
+  root.ntrBusy=true;
+  try{ for(var p0=0;p0<all0.length;p0++){ ttl.textContent='Preparing page '+(p0+1)+' of '+all0.length; await new Promise(function(ok){ setTimeout(ok,0); }); if(my!==tok){ if(ctx) ttl.textContent=ctx.cn; return; } page(all0[p0],p0); } } finally{ root.ntrBusy=false; }
   var map='', i, j;
   for(i=0;i<256;i+=100){ var m=Math.min(100,256-i); map+=m+' beginbfrange\n'; for(j=i;j<i+m;j++){ var h=('0'+j.toString(16)).slice(-2); map+='<'+h+'00> <'+h+'ff> <'+h+'00>\n'; } map+='endbfrange\n'; }
   var top={l:0,k:[]}, st=[top];
@@ -29605,9 +29661,19 @@ function makePdf(){
   str(6,'','/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /U def 1 begincodespacerange <0000> <ffff> endcodespacerange\n'+map+'endcmap CMapName currentdict /CMap defineresource pop end end');
   var xr='xref\n0 '+(n+1)+'\n0000000000 65535 f \n'; for(i=1;i<=n;i++) xr+=('000000000'+off[i]).slice(-10)+' 00000 n \n';
   out.push(xr+'trailer\n<</Size '+(n+1)+'/Root 1 0 R>>\nstartxref\n'+len+'\n%%EOF');
-  var name='Notes - '+c.cn+'.pdf'; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=new Blob(out,{type:'application/pdf'});
-  window.mcqBkMemSet(name,window.mcqNtPdf[name]); close(); window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ window.mcqReader.open(name); }finally{ window.mcqRdPend=null; }
+  var blob=new Blob(out,{type:'application/pdf'}), nm=ntpName(c);
+  ntpDb(key,{sig:sig,blob:blob,n:nm,w:ntpHash(JSON.stringify([nm,list.map(function(p){ return [p.title,p.text,p.hl]; })])),up:hit&&hit.up}).then(function(){ if(window.mcqNtUp) window.mcqNtUp(); }); ntpShow(c,blob);
 }
+function ntpShow(c,blob){ var name='Notes - '+c.cn+'.pdf'; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=blob; window.mcqBkMemSet(name,blob); close(); window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ window.mcqReader.open(name); }finally{ window.mcqRdPend=null; } }
+/* 475.2: the built PDF is kept and reused until the notes or their look change */
+function ntpSig(){ /* 475.4: from the raw notes and the look, so it needs no laid-out pages */
+  var g=D.createElement('div'); g.className='ntpg'; $('ntrPages').appendChild(g);
+  var y=getComputedStyle(g), t=[$('appBuild').textContent,JSON.stringify(lsGet('mcq_look')),y.fontFamily,y.color,y.backgroundColor,JSON.stringify(list.map(function(p){ return [p.id,p.title,p.text,p.hl]; }))].join('|');
+  g.remove();
+ return 'v2:'+ntpHash(t); }
+function ntpHash(t){ var h=2166136261, i; for(i=0;i<t.length;i++) h=Math.imul(h^t.charCodeAt(i),16777619); return t.length+':'+(h>>>0); }
+function ntpName(c){ var f={}; try{ f=window.mcqNtPdf.info(c.sid,c.cid)||{}; }catch(e){} var b=String(f.book||'').replace(/\.pdf$/i,''); return (b?(f.own?b:b+' - '+c.cn):[c.sn,c.cn].filter(Boolean).join(' - '))+' - Notes.pdf'; } /* 475.5 */
+function ntpDb(key,val){ return new Promise(function(done){ try{ var q=indexedDB.open('mcq_ntpdf',1); q.onupgradeneeded=function(){ q.result.createObjectStore('pdf'); }; q.onerror=function(){ done(null); }; q.onsuccess=function(){ try{ var d=q.result, t=d.transaction('pdf',val?'readwrite':'readonly'), o=t.objectStore('pdf'), r=val?o.put(val,key):o.get(key); t.oncomplete=function(){ d.close(); done(r.result); }; t.onabort=function(){ d.close(); done(null); }; }catch(x){ done(null); } }; }catch(x){ done(null); } }); }
 function open(c){
   build(); ctx=c; list=[]; root.classList.remove('ntr-has','ntr-paged','ntr-nobars');
   $('ntrTitle').textContent=c.cn;
@@ -29617,7 +29683,7 @@ function open(c){
   refresh(null);
 }
 function close(){
-  if(!root) return; toPdf=false; printDone(); $('ntrHl').classList.add('hidden'); remember(); tok++; root.classList.add('hidden'); $('ntrPages').innerHTML='';
+  if(!root) return; toPdf=false; printDone(); $('ntrHl').classList.add('hidden'); remember(); laying=false; tok++; root.classList.add('hidden'); $('ntrPages').innerHTML='';
   var back=ctx&&ctx.back; ctx=null; list=[]; if(back) back();
 }
 /* phone Back and Esc: closes one thing; false = nothing of ours to close */
@@ -29628,7 +29694,7 @@ function step(){
   close(); return true;
 }
 D.addEventListener('keydown',function(e){ if(e.key==='Escape'&&step()){ e.preventDefault(); e.stopPropagation(); } },true);
-window.addEventListener('resize',function(){ if(!vis(root)||!list.length) return; clearTimeout(rzT); rzT=setTimeout(function(){ if(vis(root)&&list.length&&Math.abs($('ntrScroll').clientWidth-lastW)>2) layout(true); },220); });
+window.addEventListener('resize',function(){ if(!vis(root)||!list.length||root.ntrBusy) return; clearTimeout(rzT); rzT=setTimeout(function(){ if(vis(root)&&list.length&&Math.abs($('ntrScroll').clientWidth-lastW)>2) layout(true); },220); });
 window.mcqNotes={open:open, read:read, back:step, count:function(c,cb){ load(c,function(r){ cb(r?r.length:0); }); }};
 })();
 </script>
