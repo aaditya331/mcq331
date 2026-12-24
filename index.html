@@ -1509,7 +1509,7 @@ html[data-qlopen] #homeBtn,html[data-qlopen] #fsBtn{display:none!important} /* v
 <main>
 <section id="setup">
   <header class="pagehead">
-    <div class="hrow"><button class="btn ghost sm iconbtn" id="hsMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>MCQ practice</h1><button class="btn ghost sm iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="hrow"><button class="btn ghost sm iconbtn" id="hsMenuBtn" type="button" aria-label="Menu" title="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>MCQ Practice</h1><button class="btn ghost sm iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
     <p class="sub">Pick a chapter and press <b>Practice</b> to start a quiz.</p>
     <p class="instrow hidden" id="instRow"><button class="btn ghost sm" id="instBtn" type="button" aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19h14"/></svg>Install app</button></p>
   </header>
@@ -2839,7 +2839,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 474.3b</p>
+    <p id="appBuild">Build 474.14</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -3374,7 +3374,7 @@ function archiveFinished(data,rz){
     early:!!data.early,all:!!data.allQ,timeIsUp:!!data.timeIsUp,ir:!!isRetry,
     r:data.rq,n:data.n,m:data.m,mt:data.mtR,avg:data.avg,
     negF:negF,negTxt:negTxt,penalty:data.penalty||0,
-    skipped:data.sk,unmarked:data.un,
+    skipped:data.sk,unmarked:data.un,k:1,
     topics:data.topics,
     range:curRange||null,
     qs:stripDrawings(qs),
@@ -3495,9 +3495,9 @@ function showHistoryResult(entry,src){
 }
 
 function hist(){try{var h=JSON.parse(sget('mcq_hist')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}}
-function saveHist(n,mt,early,aid){
+function saveHist(n,mt,early,aid,un){
   var h=hist();
-  h.unshift({d:Date.now(),r:score,n:n,m:r2(marksEarned),mt:r2(mt),a:answeredN?Math.round(tsum/answeredN/1000):null,e:!!early,y:isRetry,sn:qsSource?qsSource.name:'',sf:qsSource?(qsSource.folder||''):'',ai:aid||0});
+  h.unshift({d:Date.now(),r:score,n:n,un:un||0,m:r2(marksEarned),mt:r2(mt),a:answeredN?Math.round(tsum/answeredN/1000):null,e:!!early,y:isRetry,sn:qsSource?qsSource.name:'',sf:qsSource?(qsSource.folder||''):'',ai:aid||0});
   if(h.length>100) h.length=100;
   sset('mcq_hist',JSON.stringify(h));
 }
@@ -3508,7 +3508,7 @@ function renderHist(){
   if(!h.length){ if(panel) panel.classList.add('hidden'); return; }
   if(panel) panel.classList.remove('hidden');
   h.slice(0,10).forEach(function(x){
-    var tot=x.n||0, r=x.r||0;
+    var tot=(x.n||0)-(x.un||0), r=x.r||0;
     var p=tot?Math.round(r/tot*100):0;
     var card=document.createElement('div'); card.className='hcard';
     var top=document.createElement('div'); top.className='htop';
@@ -3570,7 +3570,7 @@ function retryAllMissed(x){
   exam=false; examMs=0; curRange=null; fullQs=r.list.slice(); qs=list;
   qsSource=libSource;
   isRetry=true;
-  qs=qgApply(qs,gateOpts);
+  qs=qgApply(qs,gateOpts); retryExam();
   startRound();
 }
 function retryFromHistory(x){
@@ -4244,8 +4244,8 @@ function openHistory(s){
     var date=document.createElement('span');date.className='hdate';
     date.textContent=new Date(h.fi||h.st).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var sc=document.createElement('span');sc.className='hscore';
-    var pp=h.n?Math.round(h.r/h.n*100):0;
-    sc.textContent=h.r+' / '+h.n;
+    var hn=h.n-(h.k&&h.unmarked||0); var pp=hn?Math.round(h.r/hn*100):0;
+    sc.textContent=h.r+' / '+hn;
     var pc=document.createElement('span');pc.className='hp';pc.textContent=pp+'%';
     sc.appendChild(pc);
     top.appendChild(date);top.appendChild(sc);card.appendChild(top);
@@ -5153,7 +5153,7 @@ function retryFlagged(){
   var list=qs.filter(function(q){return q.flag});
   if(!list.length) return;
   if(!gateOpts){ qgOpen({title:'Practice flagged questions', sub:list.length+(list.length===1?' question':' questions'), total:list.length, onGo:function(o){ gateOpts=o; try{ retryFlagged(); } finally{ gateOpts=null; } }}); return; }
-  qs=qgApply(list,gateOpts); isRetry=true; exam=false; curRange=null; startRound();
+  qs=qgApply(list,gateOpts); isRetry=true; retryExam(); curRange=null; startRound();
 }
 function startReview(){reviewing=true; i=0; show('quiz'); $('quiz').classList.add('rev'); $('qmore').open=false; render()}
 function cdTick(){
@@ -5178,12 +5178,11 @@ function buildDoneData(early,all){
   var rch=reachedCount();
   if(early&&!all){n=rch}
   for(var k=0;k<n;k++){
-    mt+=qs[k].marks;
-    if(qs[k].ans||qs[k].card) hasAny=true; else un++;
+    if(qs[k].ans||qs[k].card){ hasAny=true; mt+=qs[k].marks; } else un++;
   }
   var data={
     n:n, mt:mt, mtR:r2(mt), un:un, hasAny:hasAny, qsTotal:qsTotal,
-    rq:score, rqP:pct(score,n),
+    rq:score, rqP:pct(score,n-un),
     m:r2(marksEarned), mP:pct(marksEarned,mt),
     avg:(answeredN&&tsum)?Math.round(tsum/answeredN/1000):null, /* 40b9g4g: written answers marked after a theory paper are not timed, so show '-' instead of 0s */
     sk:0, att:0, wr:0, topics:[], miss:0, fl:0,
@@ -5193,6 +5192,7 @@ function buildDoneData(early,all){
   for(var y=0;y<n;y++){ if(!results[y]||results[y].s==='skipped') data.sk++; else { data.att++; if(results[y].s==='wrong') data.wr++; } }
   var tp={},names=[];
   for(var t2=0;t2<n;t2++){
+    if(!(qs[t2].ans||qs[t2].card)) continue;
     var tn=qs[t2].topic||'General';
     if(!tp[tn]){tp[tn]={r:0,t:0};names.push(tn)}
     tp[tn].t++;
@@ -5200,7 +5200,7 @@ function buildDoneData(early,all){
   }
   names.sort(function(x,y){var d=tp[x].r/tp[x].t-tp[y].r/tp[y].t; if(d) return d; return (tp[y].t-tp[y].r)-(tp[x].t-tp[x].r);});
   data.topics=names.map(function(nm){return {name:nm,r:tp[nm].r,t:tp[nm].t}});
-  data.miss=hasAny?qs.slice(0,n).filter(function(q,kk){return rMissed(results[kk])}).length:0;
+  data.miss=hasAny?qs.slice(0,n).filter(function(q,kk){return (q.ans||q.card)&&rMissed(results[kk])}).length:0;
   data.sn=0; data.sr=0; data.gr=0; /* 466.2: answers marked Sure (right or wrong), Sure and right, right by guess; only the n questions the result counts */
   for(var z2=0;z2<n;z2++){ var r2c=results[z2]; if(!r2c||!r2c.c) continue; if(r2c.c==='s'&&(r2c.s==='right'||r2c.s==='wrong')){ data.sn++; if(r2c.s==='right') data.sr++; } else if(r2c.c==='g'&&r2c.s==='right') data.gr++; }
   data.fl=qs.filter(function(q){return q.flag}).length;
@@ -5329,7 +5329,7 @@ function finish(early,all){
     var aid=curAttemptId;
     doneEntry=archiveFinished(data,rz)||null;
     doneSrc={name:qsSource.name,folder:qsSource.folder||''};
-    if(data.n) saveHist(data.n,data.mt,early,aid);
+    if(data.n) saveHist(data.n,data.mt,early,aid,data.un);
   }
   renderDone(data,false);
   show('done');
@@ -5561,6 +5561,8 @@ function setPen(on){
   if(!on){ dLive=null; dPid=null; dEP=null; if(dGone) dEraseEnd(); }
   dSync(); dNeed();
 }
+/* v474.5: retry rounds follow the Exam mode switch and time shown in the Start quiz sheet, like a new quiz does. */
+function retryExam(){ exam=examOn; examMs=exam?parseFloat($('mins').value)*60000:0; }
 function startRound(){
   doneFlaggedQs=[];
   curAttemptId=Date.now();
@@ -5574,10 +5576,10 @@ function startRound(){
   saveActive();
 }
 function retry(){
-  var list=qs.slice(0,doneN).filter(function(q,kk){return rMissed(results[kk])});
+  var list=qs.slice(0,doneN).filter(function(q,kk){return (q.ans||q.card)&&rMissed(results[kk])});
   if(!list.length) return;
   if(!gateOpts){ qgOpen({title:'Retry questions', sub:list.length+(list.length===1?' question':' questions'), total:list.length, onGo:function(o){ gateOpts=o; try{ retry(); } finally{ gateOpts=null; } }}); return; }
-  qs=qgApply(list,gateOpts); isRetry=true; exam=false; curRange=null; startRound();
+  qs=qgApply(list,gateOpts); isRetry=true; retryExam(); curRange=null; startRound();
 }
 function begin(){
   var r=parse($('src').value);
@@ -6431,7 +6433,7 @@ function hsUi(){
   $('hsOrd').innerHTML=h;
   $('hsTord').innerHTML=o.tord.map(function(k,n){
     function b(d,w,p,off){ return '<button class="btn ghost sm" type="button" data-tm="'+k+'" data-d="'+d+'" aria-label="Move '+hsTN[k]+' '+w+'"'+(off?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></button>'; }
-    return '<div class="hsrow"><span class="hsic" aria-hidden="true">'+hsTile(k).querySelector('.tico').innerHTML+'</span><b>'+hsTN[k]+'</b><button class="qg-sw" type="button" role="switch" data-hs="'+k+'" aria-label="Show '+hsTN[k]+'" aria-checked="'+(o.hide.indexOf(k)<0)+'"><i></i></button>'+b(-1,'up','M6 15l6-6 6 6',!n)+b(1,'down','M6 9l6 6 6-6',n===4)+'</div>';
+    return '<div class="hsrow"><span class="hsic" aria-hidden="true">'+hsTile(k).querySelector('.tico').innerHTML+'</span><b>'+hsTN[k]+'</b><button class="qg-sw" type="button" role="switch" data-hs="'+k+'" aria-label="Show '+hsTN[k]+'" aria-checked="'+(o.hide.indexOf(k)<0)+'"><i></i></button>'+b(-1,'up','M6 15l6-6 6 6',!n)+b(1,'down','M6 9l6 6 6-6',n===o.tord.length-1)+'</div>';
   }).join('');
 }
 $('hsBox').addEventListener('click',function(e){
@@ -16607,7 +16609,7 @@ function ralShow(it){ /* keep the sentence in view; turn to its page; leave the 
   if(RAL.sp!==n){ RAL.sp=n; if(S.dir==='h'||!r.k||!it.a) contGo(n); }
   if(!r.k||!it.a) return;
   var l=it.a.l, css=r.d.offsetWidth/(r.pc.width/r.k), y=$('rdCont').offsetTop+r.d.offsetTop+(l.by-0.9*l.z)*css, top=sc.scrollTop, vh=sc.clientHeight;
-  if(y<top+vh*0.1||y>top+vh*0.55){ var to=Math.max(0,y-vh*0.25); try{ sc.scrollTo({top:to,behavior:'smooth'}); }catch(e){ sc.scrollTop=to; } }
+  if(y<top+vh*0.1||y>top+vh*0.55){ var to=Math.max(0,y-vh*0.25); try{ sc.scrollTo({top:to,behavior:(document.documentElement.getAttribute('data-anim')==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth')}); }catch(e){ sc.scrollTop=to; } }
 }
 function ralStep(d){ /* previous (-1) or next (+1) sentence; goes to the neighbour page at the ends */
   if(!RAL.on||RAL.ld) return; RAL.fr=0;
@@ -20658,7 +20660,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
       {id:'mf',g:'Study',n:'Memebook',s:'Feed of posts, jokes and facts',k:'memebook feed posts memes jokes facts social'},
       {id:'ak',g:'Study',n:'Flashcards',s:'Revise with cards',k:'flashcards cards revise deck'},
       {id:'mk',g:'Study',n:'Mock test',s:'Timed exam on Home',k:'mock test exam timed score graph'},
-      {id:'sb',g:'Study',n:'Subjects and chapters',s:'Your chapter list on Home',k:'subjects chapters practice syllabus topics'},
+      {id:'sb',g:'Study',n:'Subjects & chapters',s:'Your chapter list on Home',k:'subjects chapters practice syllabus topics'},
       {id:'tr',g:'Tools',n:'Tracker',s:'Routine, chapters and notes',k:'tracker routine notes progress'},
       {id:'tm',g:'Tools',n:'Timer',s:'Study timer',k:'timer clock focus'},
       {id:'px',g:'Tools',n:'PDF extractor',s:'Save only some pages as a new PDF',k:'pdf extractor pages extract split'},
@@ -20699,7 +20701,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
       else if(id==='ak'){ var a=$('akOpen'); if(a) a.click(); }
       else if(id==='st'){ var s=$('setBtn'); if(s) s.click(); }
       else if(id==='tr'||id==='tm'||id==='px'||id==='pm'){ var nb=document.querySelector('#lapNav [data-ln="'+(id==='tr'?'tracker':id==='tm'?'timer':id==='pm'?'pdfmd':'pdfx')+'"]'); if(nb) nb.click(); } /* v450.4c: same method as the side menu */
-      else{ var p=$(id==='mk'?'mockPanel':id==='sb'?'qtPanel':'libPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); }
+      else{ var p=$(id==='mk'?'mockPanel':id==='sb'?'qtPanel':'libPanel'); if(p) p.scrollIntoView({behavior:(document.documentElement.getAttribute('data-anim')==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'),block:'start'}); }
     }
     function goSetting(i){
       var it=SI[i]; if(!it) return; closeSq();
@@ -20717,7 +20719,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
       var sub=null; try{ bridge().subs().forEach(function(x){ if(x.id===sid) sub=x; }); }catch(e){}
       if(!sub) return; closeSq();
       var f=$('qrFind'); if(f){ f.value=sub.name; f.dispatchEvent(new Event('input',{bubbles:true})); }
-      var p=$('qtPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
+      var p=$('qtPanel'); if(p) p.scrollIntoView({behavior:(document.documentElement.getAttribute('data-anim')==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'),block:'start'});
     }
     function row(attrs,title,sub,right){ return '<div class="sqr" role="button" tabindex="0" '+attrs+'><span class="sqt"><b>'+hl(title)+'</b>'+(sub?'<small>'+hl(sub)+'</small>':'')+'</span>'+(right||'')+'</div>'; }
     function hl(t,ws){
@@ -20740,7 +20742,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
     function goDoc(i){
       var d=DOCS[i]; if(!d) return; closeSq();
       var f=$('lfind'); if(f){ f.classList.remove('hidden'); f.value=d.n; f.dispatchEvent(new Event('input',{bubbles:true})); }
-      var p=$('libPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'});
+      var p=$('libPanel'); if(p) p.scrollIntoView({behavior:(document.documentElement.getAttribute('data-anim')==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'),block:'start'});
     }
     function sec(k,title,arr,fn){
       if(!arr.length) return '';
@@ -25408,6 +25410,95 @@ button.bprog:disabled{opacity:1}
 #ntr .ntr-group{flex:none}
 /* 465.66: every Notes sheet keeps its title and X on screen */
 #ntr .rdhd{position:sticky;top:-18px;margin-top:-18px;padding-top:18px;padding-bottom:6px;margin-bottom:-6px;z-index:2;background:inherit;flex:none}
+/* v474.4: the empty Subjects card already has Import syllabus, so the three dots (which only repeat it) are hidden then. */
+#qtPanel:has(.qtempty) #qtMenuBtn{display:none}
+/* v474.6: theme Auto sets no data-theme, so two Light-only contrast fixes never applied there (New counts were 2.0 to 1 on a light page). */
+@media (prefers-color-scheme:light){
+  html:not([data-theme="dark"]) .aknum.aknew,html:not([data-theme="dark"]) .akcounts .aknew,html:not([data-theme="dark"]) .akwhen.aknew{color:#185fb0}
+  html[data-ui="glass"]:not([data-theme="dark"]) #rdDetList .dtmute,html[data-ui="glass"]:not([data-theme="dark"]) #rdDetList small{color:#4c5d6a;color:color-mix(in srgb,var(--mute) 80%,#000)}
+}
+/* v474.6: narrow phones: slimmer Flashcards header buttons, so the title is not cut to 'Flas...'. */
+@media (max-width:353px){ html:not(.lap) #akScr .akhead>button{width:calc(36px*var(--ds,1))!important;min-width:0!important} }
+
+/* 474.8: one motion for switches, sliders and sheets */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-anim="off"]) .switch input,
+html:not([data-anim="off"]) .switch input::after,
+html:not([data-anim="off"]) .qg-sw,
+html:not([data-anim="off"]) .qg-sw i,
+html:not([data-anim="off"]) #rdCust .rdwk input,
+html:not([data-anim="off"]) #rdCust .rdwk input::after,
+html:not([data-anim="off"]) #rdSheet .rdwk input,
+html:not([data-anim="off"]) #rdSheet .rdwk input::after,
+html:not([data-anim="off"]) #qsetBody #exam,
+html:not([data-anim="off"]) #qsetBody #exam::before,
+html:not([data-anim="off"]) .fpw-sheet .t input,
+html:not([data-anim="off"]) .fpw-sheet .t input::after,
+html:not([data-anim="off"]) .hubseg.glide::before,
+html:not([data-anim="off"]) [data-glide]::before,
+html:not([data-anim="off"]) #hsPanel,
+html:not([data-anim="off"]) .fpw-sheet,
+html:not([data-anim="off"]) #rdTop,
+html:not([data-anim="off"]) #rdBot,
+html:not([data-anim="off"]) #rdBadge{transition-duration:.22s!important;transition-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+html:not([data-anim="off"]) .aksheet,
+html:not([data-anim="off"]) #rdCust .rdsbox,
+html:not([data-anim="off"]) #rdSheet .rdsbox,
+html:not([data-anim="off"]) #rdDet .rdsbox,
+html:not([data-anim="off"]) #rd #rdMenu .rdsbox{animation-duration:.22s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+}
+
+/* 474.9: pop-ups, fades and press effects */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-anim="off"]) details.g>summary::after,
+html:not([data-anim="off"]) .sgrp>summary::after,
+html:not([data-anim="off"]) .cmnd>summary::after,
+html:not([data-anim="off"]) .cmcard>summary::after,
+html:not([data-anim="off"]) .cmmore>summary::after,
+html:not([data-anim="off"]) .cmmake>summary::after,
+html:not([data-anim="off"]) .hintmore>summary::after,
+html:not([data-anim="off"]) #lkBox .gxfold>summary::after,
+html:not([data-anim="off"]) #qlBody .qlfold>summary::after,
+html:not([data-anim="off"]) .fpw,
+html:not([data-anim="off"]) .fpw-btn{transition-duration:.22s!important;transition-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+html:not([data-anim="off"]) .btn,
+html:not([data-anim="off"]) .sm-a,
+html:not([data-anim="off"]) .sm-v,
+html:not([data-anim="off"]) .sm-p,
+html:not([data-anim="off"]) .indexbtn,
+html:not([data-anim="off"]) .tb,
+html:not([data-anim="off"]) .opt,
+html:not([data-anim="off"]) .opt:not(:disabled):active,
+html:not([data-anim="off"]) .sn,
+html:not([data-anim="off"]) .arr,
+html:not([data-anim="off"]) .hcard,
+html:not([data-anim="off"]) .hcard .hretry,
+html:not([data-anim="off"]) .mfpick button,
+html:not([data-anim="off"]) .qtiles .qtile,
+html:not([data-anim="off"]) .qtool,
+html:not([data-anim="off"]) .cbcard,
+html:not([data-anim="off"]) #rdMg .mgt{transition-duration:.12s!important}
+html:not([data-anim="off"]) .sm,
+html:not([data-anim="off"]) #rd #rdMenu,
+html:not([data-anim="off"]) #dlgModal:not(.hidden) .mbox,
+html:not([data-anim="off"]) .mftoast:not(.hidden),
+html:not([data-anim="off"]) .rd.ed #rdEdTop,
+html:not([data-anim="off"]) .rd.ed #rdEdBot,
+html:not([data-anim="off"]) #rd #rdPrEd,
+html:not([data-anim="off"]) #rdCust:not(.hidden),
+html:not([data-anim="off"]) #rdSheet:not(.hidden),
+html:not([data-anim="off"]) #rdDet:not(.hidden){animation-duration:.22s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+html:not([data-anim="off"]) .fadein,
+html:not([data-anim="off"]) #rdPop.on,
+html:not([data-anim="off"]) #rdSelPop{animation-duration:.15s!important;animation-timing-function:ease-out!important}
+}
+
+/* 474.10: no gliding scroll when motion is off */
+html[data-anim="off"],html[data-anim="off"] *{scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){html,html *{scroll-behavior:auto!important}}
+
+/* 474.13: one text size for all Home settings rows */
+#hsTord .hsrow>b,#hsOrd .hsrow>b{font-size:15px!important;font-weight:600!important}
 </style>
 <script type="text/js-worker" id="pmengine">
 // Offline: every engine download is kept in IndexedDB and read from there next time.
@@ -26296,7 +26387,7 @@ function engineDown(why) {
   $('boot').hidden = true;
   items = finished();
   if (!items.includes(selected)) selected = items[0] || null;
-  showError(/fetch|network/i.test(why) ? 'Couldn’t download the engine. Check your internet connection.' : why);
+  showError(/fetch|network/i.test(why) ? (items.length ? 'Couldn’t download the engine. Check your internet connection.' : '') : why); /* v474.5: with no files the drop box already says it */
   load();
   update();
 }
@@ -26524,7 +26615,8 @@ function pill() {
   if (pillEl.lastChild.textContent !== text) pillEl.lastChild.textContent = text;
 }
 new MutationObserver(() => {
-  if (isOpen()) unseen = ''; else $('Modal').classList.remove('ntr-on');
+  /* 474.14: remove only when the class is there. remove() rewrites the attribute even if it is not, which ran this observer forever and froze the app on Minimise or Close */
+  if (isOpen()) unseen = ''; else if ($('Modal').classList.contains('ntr-on')) $('Modal').classList.remove('ntr-on');
   retitle(); pill();
 }).observe($('Modal'), {attributes:true, attributeFilter:['class']});
 let booted = false;
@@ -28801,7 +28893,7 @@ try{ (function(){
     el.style.translate=''; el.style.rotate=''; el.animate([f,{translate:'0px',rotate:'0deg'}],EASE);
   }
   window.tiltFx=function(el,x,t){
-    if(x===undefined) return settle(el);
+    if(x===undefined) return settle(el); if(document.documentElement.getAttribute('data-anim')==='off') return;
     var v=el._t?(x-el._x)/Math.max(8,t-el._t):0; el._x=x; el._t=t;
     el.style.translate=x+'px 0px'; el.style.rotate=clamp(x/40+v*3,6)+'deg';
   };
@@ -28836,18 +28928,18 @@ try{ (function(){
   if(!document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   var SEL='#qtMenu,#mkMenu,#mfMenu,#mgMenu,#rdMenu,#askAiList,.akmenu,.fbMenu,#sqBox';
   function shown(){ return [].filter.call(document.querySelectorAll(SEL),function(m){ return m.getClientRects().length&&getComputedStyle(m).visibility!=='hidden'; }); }
-  function grow(m,x,y){
+  function grow(m,x,y){ if(document.documentElement.getAttribute('data-anim')==='off') return;
     var r;
     if(m.id==='sqBox'){
       var f=m.querySelector('#sqIn'); if(!f) return; r=f.parentNode.getBoundingClientRect();
-      m.animate([{opacity:0},{opacity:1}],{duration:130});
-      f.parentNode.animate([{clipPath:x>r.left+r.width/2?'inset(0 0 0 85% round 24px)':'inset(0 85% 0 0 round 24px)'},{clipPath:'inset(0 0 0 0 round 0px)'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+      m.animate([{opacity:0},{opacity:1}],{duration:150});
+      f.parentNode.animate([{clipPath:x>r.left+r.width/2?'inset(0 0 0 85% round 24px)':'inset(0 85% 0 0 round 24px)'},{clipPath:'inset(0 0 0 0 round 0px)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
       return;
     }
     r=m.getBoundingClientRect();
     if(r.width>=innerWidth*.92||r.height>=innerHeight*.8) return; /* sheets and side panels keep their own motion */
     m.style.transformOrigin=Math.max(0,Math.min(r.width,x-r.left))+'px '+Math.max(0,Math.min(r.height,y-r.top))+'px';
-    m.animate([{scale:'.86',opacity:0},{scale:'1',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1.1)'});
+    m.animate([{scale:'.86',opacity:0},{scale:'1',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('button,[role=button],summary,a'); if(!t) return;
@@ -28869,7 +28961,7 @@ try{ (function(){
   D.addEventListener('pointerdown',function(e){ from=e.target; },true);
   D.addEventListener('click',function(e){ var m=e.target; if(m!==from||!TAP.hasOwnProperty(m.id)||m.classList.contains('hidden')) return;
     var b=TAP[m.id]&&D.getElementById(TAP[m.id]); if(b&&!keep(m)){ b.click(); return; }
-    var p=m.firstElementChild; if(p&&p.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches) p.animate([{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],220); });
+    var p=m.firstElementChild; if(p&&p.animate&&document.documentElement.getAttribute('data-anim')!=='off'&&!matchMedia('(prefers-reduced-motion:reduce)').matches) p.animate([{translate:'0'},{translate:'-6px'},{translate:'6px'},{translate:'0'}],220); });
   D.addEventListener('keydown',function(e){ var q=D.getElementById('qtDelModal'); if(e.key!=='Escape'||e.defaultPrevented||q.classList.contains('hidden')||!D.getElementById('dlgModal').classList.contains('hidden')) return;
     D.getElementById('qtDelCancel').click(); e.preventDefault(); });
 })();
@@ -29539,6 +29631,18 @@ D.addEventListener('keydown',function(e){ if(e.key==='Escape'&&step()){ e.preven
 window.addEventListener('resize',function(){ if(!vis(root)||!list.length) return; clearTimeout(rzT); rzT=setTimeout(function(){ if(vis(root)&&list.length&&Math.abs($('ntrScroll').clientWidth-lastW)>2) layout(true); },220); });
 window.mcqNotes={open:open, read:read, back:step, count:function(c,cb){ load(c,function(r){ cb(r?r.length:0); }); }};
 })();
+</script>
+<script>
+/* v474.4: a .lmenu dropdown that would run off the bottom of the screen opens above its button (or scrolls into view). */
+document.addEventListener('click',function(){ setTimeout(function(){
+  [].forEach.call(document.querySelectorAll('.lmenu:not(.hidden)'),function(m){
+    var b=m.id&&document.querySelector('[aria-controls="'+m.id+'"]'); if(!b||!m.offsetHeight) return;
+    m.style.top=''; var r=m.getBoundingClientRect(), br=b.getBoundingClientRect(), h=m.offsetHeight;
+    if(r.top+h<=innerHeight-8) return;
+    if(br.top-h-4>=8) m.style.top=(m.offsetTop-(r.top+h-(br.top-4)))+'px';
+    else m.scrollIntoView({block:'nearest'});
+  });
+},0); },true);
 </script>
 </body>
 </html>
