@@ -2,6 +2,33 @@
 USER: free plan (6 hour wait at the limit). One small build per "Next" or "Continue"; split big ones into a and b.
 Say the changes in a few lines before editing and keep replies small. Bugs he reports from the phone go first.
 
+GOAL 486 (his request 28 Dec, screenshot of the reader's Details sheet; DO FIRST). Files: index_v486_N.html.
+Vision: the Details sheet (#rdDet: showDetails + mcqDt.rows) looks like a premium app. Clear groups, matching rows,
+nothing wraps badly. NO new windows, only links to existing ones. Don't break anything.
+486.1 DONE (check on phone): 'Copy notes prompt' + 'Chapter notes' are now one 'Notes' button = chapter More > Notes
+(mcqNotes.read) over the book; Back returns to the same page (ntpRead). Inside the notes PDF it reads 'Edit notes'
+and opens the Notes screen (mcqNotes.open).
+486.2 DONE (check on phone): Details is two cards, 'Study' (Chapter chooser if any, Notes, First-read notes, Chapter
+map, Micro-syllabus, Teaching hours) and 'File' (name, Pages, Size): dtGroup() + CSS 'v486.2'. Rows have a chevron and
+short statuses (Add, Set, Saved).
+486.3 DONE (his request, check on phone): Teaching hours is READ ONLY, added up from the chapter's Micro-syllabus
+minutes (never make him type it; an old typed value shows only when there are none). Tapping it opens Micro-syllabus.
+GOAL 486 COMPLETE (fix any phone report first).
+486.5 DONE (bug hunt, check on 2+ devices): a sync reload no longer loses a PDF to Markdown job or an unopened or edited
+result (mcqPdfMdBusy, read by syBusy and the sync pill). 'Could not draw the pages.' now shows.
+486.6 DONE (bug hunt, check on 2+ devices): sync also waits for a PDF save (mcqSaving) and a Drive book sync (mcqGdBusy).
+486.9 DONE (check on 2+ devices): yes it could; sync now waits for a Restore (mcqRsBusy, read by syBusy and the pill).
+486.10 DONE (check on 2+ devices): sync also waits for a backup being made, saved or uploaded (mcqBakBusy).
+486.11 DONE (check on 2+ devices): sync also waits for Link books folder (mcqBfBusy).
+486.12 DONE: parse() reads Q.2 / Q.No. 2 / Q2 without punctuation (they merged questions) and Answer: Option B.
+
+GOAL 485 (phone screenshot 28 Dec; after 486; on "next" do the first one not DONE, then mark it). File: index_v485_N.html.
+Vision: no striped loading animation anywhere. A drawn page is never covered. A loading page is quiet blank paper in the
+theme colour, with one small spinner only if it takes long, like an official reader.
+485.1 DONE (check on phone): removed the 469.4a stripes (reader pages, Full page view, #pmspin). JS class rdskel is kept.
+485.2 DONE in build 486.4 (check on phone): 28px accent ring after 400ms (CSS 'v485.2') on continuous pages near the
+screen (class rdq), Full page view and the Select-tool page, where it replaces 'Loading page n...'. GOAL 485 COMPLETE.
+
 GOAL 484 (phone report 25 Dec, PDF reader; do before the rest of 483). Files: index_v484_N.html.
 Vision: the reader's bottom bar stays flush with the screen edge, and the area around the pages is the theme's page colour
 (Original #fff, Paper #f3e7bf, Eye comfort #d9ecc4, Night #000), with pages still clearly separated. Don't break anything.
@@ -35,7 +62,8 @@ also write old data over synced data while its reload is held back (syBusy)?
 484.23 DONE (check on 2+ devices): sync writes nothing while the page is busy (not on Home); it waits, or the pill brings it in and
 reloads. So an open quiz or reader cannot save its old copy over synced data.
 484.24 DONE (check on phone): a held version restore stays a restore; Back up everything and restore keep the page look (mcq_rclook).
-Next hunt: check the other reader Customise keys (mcq_rc*) are backed up too.
+484.25 DONE (check on phone): Back up everything and restore also keep the other reader choices (mcq_rcsel/badge/dim/dz/gap/sby).
+484.26 DONE (check on phone): sync waits while a notes PDF is made in the background (10 min cap).
 
 GOAL 483 (his report 25 Dec: black box behind "More"; after 484; on "next" do the first one not DONE, then mark it).
 File: index_v483_N.html. Vision: no rectangle inside a round window. Title bars and button rows are invisible at rest and
@@ -3143,7 +3171,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 484.24</p>
+    <p id="appBuild">Build 486.12</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -4021,9 +4049,11 @@ function parse(text){
   lines.forEach(function(raw){
     var l=raw.trim(); if(!l||l.indexOf('```')===0) return;
     /* v465.1: accept ### headings, **bold** labels and Q1. / Question 1 numbering. Used only for structural lines, so other text keeps its formatting. */
-    var u=l.replace(/^#{1,6}\s+/,'').replace(/^(\*\*|__)(.+?)\1/,'$2').replace(/^q(?:uestion)?\s*\.?\s*(\d+)(?:\s*[.):\-]\s*|\s*$)/i,'$1. ');
+    var u=l.replace(/^#{1,6}\s+/,'').replace(/^(\*\*|__)(.+?)\1/,'$2').replace(/^q(?:uestion)?\s*\.?\s*(\d+)(?:\s*[.):\-]\s*|\s*$)/i,'$1. ').replace(/^q\s*\.\s*(?:(?:no|n)\s*\.?\s*)?(\d+)(?:\s*[.):\-]\s*|\s+)/i,'$1. ');
+    /* 486.12: "Q2 text" with no punctuation: only as the next number (or 1), so "Q4 sales..." stays text */
+    if((m=u.match(/^q(?:uestion)?\s*(\d+)\s+(?=\S)/i))&&(!cur||((cur.card||cur.opts.length>=2||(cur.pts&&cur.pts.length))&&(+m[1]===+cur.num+1||+m[1]===1)))) u=u.replace(m[0],m[1]+'. ');
     if(u!==l && /^(\d+\.\s|\(?[A-Ea-e][).]|(?:correct\s+)?ans|explanation|twist\b|why\s|topic|pdf\s*page|page|level|marks?\b|check\b|type\b|(?:key\s*)?point)/i.test(u)) l=u.trim();
-    if((m=l.match(/^(?:correct\s+)?ans(?:wer)?\s*[=:\-]\s*(?:\*\*)?\(?([A-Ea-e])(?![A-Za-z])\)?/i))){ if(cur) cur.ans=m[1].toUpperCase(); last=null; cont=null; return; }
+    if((m=l.match(/^(?:correct\s+)?ans(?:wer)?\s*[=:\-]\s*(?:\*\*)?(?:option\s+)?\(?([A-Ea-e])(?![A-Za-z])\)?/i))){ if(cur) cur.ans=m[1].toUpperCase(); last=null; cont=null; return; }
     if(cur&&!cur.card&&cur.opts.length>=2&&(m=l.match(/^(?:correct\s+)?ans(?:wer)?\s*[=:\-]\s*(.+)/i))){ cur.atxt=m[1]; last=null; cont=null; return; }
     if(/^type\s*[=:]\s*short\b/i.test(l)){ if(cur){ cur.card=true; if(!cur.pts) cur.pts=[]; } last=null; cont=null; return; }
     if((m=l.match(/^(?:key\s*)?point(?:\s*\d+)?\s*[=:]\s*(.*)/i))){ if(cur){ if(!cur.pts) cur.pts=[]; cur.pts.push(m[1]); var pi=cur.pts.length-1; last=null; cont=function(s2){cur.pts[pi]+=' '+s2}; } return; }
@@ -6446,7 +6476,7 @@ function bakExtra(all,ob,tr,tm){
   try{ var rpw=sget('mcq_rdpr_w'), rpq=sget('mcq_rdpr_q'); if(rpw&&rpw.trim()) st.rdprw=rpw; if(rpq&&rpq.trim()) st.rdprq=rpq; }catch(e){} /* v460.4: the saved Web search and Copy prompts */
   var ak=sget('mcq_askai'); if(ak) st.askai=ak;
   try{ var hx=JSON.parse(sget('mcq_hist')||'[]'); if(Array.isArray(hx)&&hx.length) st.hist=hx; var tpx=sget('mcq_tpat'); if(tpx) st.tpat=tpx; }catch(e){} /* v484.15: quiz history and mock test pattern */
-  try{ var rcl=sget('mcq_rclook'); if(rcl) st.rclook=rcl; }catch(e){} /* v484.24: page look */
+  try{ var rcl=sget('mcq_rclook'); if(rcl) st.rclook=rcl; ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby'].forEach(function(k){ var v=sget(k); if(v) (st.rdc=st.rdc||{})[k]=v; }); }catch(e){} /* v484.25: page look and the other reader choices */
   var apm=apAll(); if(Object.keys(apm).length) st.aiprompts=apm; /* v464.8i6 */
   try{ var ghx=JSON.parse(sget('mcq_gh')||'null'); if(ghx&&typeof ghx==='object'&&(ghx.u||ghx.r||ghx.t)) st.gh=ghx; }catch(e){}
   try{ var gdx=JSON.parse(sget('mcq_gd')||'null'); if(gdx&&typeof gdx==='object'&&!Array.isArray(gdx)&&Object.keys(gdx).length) st.gd=gdx; }catch(e){} /* v430.4: Google Drive */
@@ -6978,8 +7008,8 @@ function bakRun(allB,cb,after,silent){
     say(allB,where+(allB?'Backed up everything. Quiz: ':'Backed up: ')+l.length+(l.length===1?' set':' sets')+(qtSets.length?' + '+qtSets.length+' quick-test '+(qtSets.length===1?'set':'sets'):'')+(qtSubs().length?' + '+qtSubs().length+' quick-test '+(qtSubs().length===1?'subject':'subjects'):'')+' (with attempts'+(pics.length?' and '+pics.length+(pics.length===1?' picture':' pictures'):'')+')'+(akc?', '+akc.length+(akc.length===1?' flashcard':' flashcards'):'')+(nbc?', '+nbc.length+(nbc.length===1?' notes part':' notes parts'):'')+'.'+(allB?(trD?' Tracker saved.':'')+(tmD?' Timer saved.':''):''));
     }
     if(!handle){ if(silent){ bakBusy=false; if(silent.blobOnly){ if(typeof cb==='function'){ try{ cb(blob,fname); }catch(x){} } return; } silent.fail('nodir'); return; } fsDownload(blob,fname); done('It is in your Downloads folder. '); return; }
-    fsWrite(handle,blob).then(function(){ done('Saved as "'+handle.name+'"'+(handle.dirName?' '+fsWhere(handle):'')+'. '); },function(){
-      bakBusy=false; say(allB,''); if(silent){ silent.fail('write'); return; } appAlert('Could not write '+fsWhere(handle)+'. No backup was saved'+(cb?' or uploaded':'')+'. Choose another place (Settings > Backup and sync > Default save folder).'); if(cb) ghSay('');
+    bkw=1; fsWrite(handle,blob).then(function(){ bkw=0; done('Saved as "'+handle.name+'"'+(handle.dirName?' '+fsWhere(handle):'')+'. '); },function(){
+      bkw=0; bakBusy=false; say(allB,''); if(silent){ silent.fail('write'); return; } appAlert('Could not write '+fsWhere(handle)+'. No backup was saved'+(cb?' or uploaded':'')+'. Choose another place (Settings > Backup and sync > Default save folder).'); if(cb) ghSay('');
     });
   }); }); }); });
   }
@@ -7181,6 +7211,8 @@ function bpCard(){
 $('ghBox').addEventListener('input',function(){ try{ bpCard(); }catch(e){} });
 /* v293: exit trigger. Marks "due" first (localStorage is instant), then tries a silent backup into the Backups folder. Only the "due" mark is certain; the file may be cut off if the page closes too fast. Build 2 finishes a due backup on the next open. */
 var abRunAt=0;
+/* 486.10: a sync reload must not cut off a backup (made, saved or uploaded). 10 min cap. */
+var bkw=0, bkSeen=0; window.mcqBakBusy=function(){ if(!(bakBusy||ghBusy||bkw||abRunAt)){ bkSeen=0; return false; } if(!bkSeen) bkSeen=Date.now(); return Date.now()-bkSeen<600000; };
 var AB_WHY={empty:'Nothing to back up yet.',loading:'Quick-test storage was still loading.',qtfail:'Quick-test storage could not be read, so this backup was skipped (it would miss your quick tests).',busy:'Another backup was running.',nodir:'No Backups folder is set.',noperm:'The browser needs your OK for the Backups folder.',toobig:'The backup is too big to make.',write:'Could not write into the Backups folder.'};
 function abDue(){ var t=parseInt(sget('mcq_autolast')||'0',10); return sget('mcq_autopend')==='1'||!t||(Date.now()-t)>=abGap()*3600000; }
 var abLoc='', abGhTxt='';
@@ -7367,7 +7399,7 @@ function libRestoreText(txt,hk){
       if(!add&&!qtAdded&&!qtSubAdd&&!qtChAdd&&!sessMerged&&!bkAdded&&!aiAdded&&!picAdded){$('lmsg').textContent='Nothing new to add.'; if(hk) hk(); return}
       if(picAdded){ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(x){} }
       if(add){
-        if(!saveLib(l)){ appAlert('Could not save.'); return; }
+        if(!saveLib(l)){ rsAt=0; appAlert('Could not save.'); return; }
         _parseCache={};
       }
       renderLib(); try{ qtRender(); }catch(x){}
@@ -7390,7 +7422,7 @@ function libRestoreText(txt,hk){
 $('lbfile').addEventListener('change',function(e){
   var f=e.target.files[0]; if(!f) return;
   var rd=new FileReader();
-  rd.onload=function(){ var cd=null; try{ cd=JSON.parse(rd.result).cards; }catch(e){} akRestoreCards(cd,function(){ libRestoreText(rd.result,null); if(akRsN) akToast('Flashcards restored: '+akRsN+'.'); }); };
+  rd.onload=function(){ var cd=null; try{ var j=JSON.parse(rd.result); cd=j.cards; if(Array.isArray(j.sets)&&qtLoaded) rsAt=Date.now(); }catch(e){} akRestoreCards(cd,function(){ libRestoreText(rd.result,function(){ rsAt=0; }); if(akRsN) akToast('Flashcards restored: '+akRsN+'.'); }); };
   rd.readAsText(f); e.target.value='';
 });
 /* v110: Restore everything. Quiz part adds only what is missing (old restore). Tracker and Timer are replaced after the user says yes. Small settings are added only if missing. */
@@ -7595,6 +7627,7 @@ function rsAllApply(tr,tm,st){
     if(Array.isArray(st.hist)){ try{ var hc=JSON.parse(sget('mcq_hist')||'[]'), hs={}; hc.forEach(function(x){ hs[x.d]=1; }); var ha=st.hist.filter(function(x){ return x&&typeof x.d==='number'&&!hs[x.d]; }); if(ha.length&&sset('mcq_hist',JSON.stringify(hc.concat(ha).sort(function(x,y){ return y.d-x.d; }).slice(0,100)))) sn++; }catch(e){} } /* v484.15: add the history the device does not have */
     if(typeof st.tpat==='string' && st.tpat && !sget('mcq_tpat')){ if(sset('mcq_tpat',st.tpat)) sn++; }
     if(typeof st.rclook==='string' && st.rclook && !sget('mcq_rclook')){ if(sset('mcq_rclook',st.rclook)) sn++; }
+    ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby'].forEach(function(k){ var v=st.rdc&&st.rdc[k]; if(typeof v==='string' && v && !sget(k)){ if(sset(k,v)) sn++; } });
     if(typeof st.askai==='string' && st.askai && !sget('mcq_askai')){ if(sset('mcq_askai',st.askai.slice(0,20))){ sn++; try{ aiTaskSet('ask',st.askai.slice(0,20)); }catch(e){} } }
     if(st.aitask&&typeof st.aitask==='object'&&!Array.isArray(st.aitask)){ try{ var atc=aiTaskMap()||{}; Object.keys(st.aitask).forEach(function(jb){ var v=st.aitask[jb]; if(typeof v==='string'&&v&&v.length<=20&&/^[a-z]+$/.test(jb)&&!atc[jb]){ aiTaskSet(jb,v); sn++; } }); }catch(x){} }
     if(rsIsObj(st.gh) && !sget('mcq_gh')){ try{ var gx={u:String(st.gh.u||'').slice(0,80),r:String(st.gh.r||'').slice(0,100),b:String(st.gh.b||'main').slice(0,100),f:String(st.gh.f||'').slice(0,100),t:String(st.gh.t||'').slice(0,200)}; if(sset('mcq_gh',JSON.stringify(gx))){ sn++; try{ ghFill(); }catch(e2){} } }catch(x){} }
@@ -7617,8 +7650,10 @@ function rsAllApply(tr,tm,st){
     try{ sessionStorage.setItem('mcq_rsmsg',msg+' The app was reloaded. Books: open Settings and press Link books folder'+(sget('mcq_bkfolder')?' (your folder was: '+sget('mcq_bkfolder')+')':'')+'.'); }catch(x){}
     if(am) am.textContent=msg+' Reloading...';
     rsFlush(function(){ location.reload(); });
-  } else if(am) am.textContent=msg;
+  } else { rsAt=0; if(am) am.textContent=msg; }
 }
+/* 486.9: a sync reload must not cut off a Restore (download or merge). 10 min cap so a stuck step never blocks sync. */
+var rsAt=0; window.mcqRsBusy=function(){ return ghDownBusy||Date.now()-rsAt<600000; };
 function rsAllText(txt){
   var am=bpMsg(); am.textContent='';
   var data=null; try{ data=JSON.parse(txt); }catch(x){}
@@ -7626,7 +7661,7 @@ function rsAllText(txt){
   if(!qtLoaded){ appAlert('Quick test storage is still loading. Try again in a moment.'); return; }
   var tr=rsIsObj(data.tracker)?data.tracker:null, tm=rsIsObj(data.timer)?data.timer:null, st=rsIsObj(data.settings)?data.settings:null;
   function go(){ akRestoreCards(data.cards,function(){ libRestoreText(txt,function(){ nbRestore(data.notes,tr,function(){ rsAllApply(tr,tm,st); }); }); }); }
-  go();
+  rsAt=Date.now(); go();
 }
 $('rsAll').addEventListener('click',function(){ $('rsAllFile').click(); });
 $('rsAllFile').addEventListener('change',function(e){
@@ -7671,7 +7706,9 @@ function rsMerge(a,b){
 }
 /* v115: Link books folder */
 var bfBusy=false;
-function bfSay(t){ var m=$('bfMsg'); if(m) m.textContent=t; }
+/* 486.11: a sync reload must not cut off Link books folder. 10 min without progress frees it. */
+var bfAt=0; window.mcqBfBusy=function(){ return bfBusy&&Date.now()-bfAt<600000; };
+function bfSay(t){ bfAt=Date.now(); var m=$('bfMsg'); if(m) m.textContent=t; }
 function bfWanted(){ var t=bkTable(), o={}; Object.keys(t).forEach(function(k){ var e=t[k]; if(e && typeof e.b==='string' && e.b) o[e.b.toLowerCase()]=e.b; }); return o; }
 async function bfWalk(dir,out,d){
   for await (var e of dir.values()){
@@ -13984,7 +14021,7 @@ window.hubSync=function(id){
   <div id="rdPkBtn" class="fpw hidden"><button type="button" class="fpw-btn" aria-label="See full page"><svg viewBox="0 0 24 24"></svg><span class="fpw-lbl">See full page</span></button></div><div id="rdPeek" class="hidden" role="dialog" aria-modal="true" aria-label="Full page"><div class="pkbar"><button type="button" class="btn" id="rdPkClose">Back to columns</button><span class="pknav"><button type="button" id="rdPkPrev" aria-label="Previous page">‹</button><b id="rdPkNum"></b><button type="button" id="rdPkNext" aria-label="Next page">›</button></span></div><div id="rdPkScroll" tabindex="0"><div class="rdcp" id="rdPkPage"><canvas id="rdPkCv" width="0" height="0"></canvas><div id="rdPkText"></div></div></div></div>
   <div id="cpEd" class="hidden" role="dialog" aria-label="Crop pages"><div class="cph"><button type="button" id="cpBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cpt"><b>Crop pages</b><small>Applies to every page of this book</small></div><button type="button" id="cpReset">Reset</button></div><div class="cps" id="cpStage"><div class="cpb" id="cpBox"><canvas id="cpCv"></canvas><i class="cpd" id="cpDt"></i><i class="cpd" id="cpDb"></i><i class="cpd" id="cpDl"></i><i class="cpd" id="cpDr"></i><i class="cpd" id="cpOv"></i><b class="cpl h" id="cpLt" data-k="vt" tabindex="0" role="slider" aria-label="Header cut"><u>Header</u></b><b class="cpl h" id="cpLb" data-k="vb" tabindex="0" role="slider" aria-label="Footer cut"><u>Footer</u></b><b class="cpl v l" id="cpLl" data-k="trl" tabindex="0" role="slider" aria-label="Left margin"><u>Margin</u></b><b class="cpl v r" id="cpLr" data-k="trr" tabindex="0" role="slider" aria-label="Right margin"><u>Margin</u></b><b class="cpl v" id="cpLs" data-k="sp" tabindex="0" role="slider" aria-label="Column split"><u>Split</u></b></div><p id="cpWait">Loading page&hellip;</p></div><div class="cpn"><button type="button" id="cpPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="cpPg">Page 1</span><button type="button" id="cpNext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="cphint" id="cpHintT"></p><div class="cpc"><button type="button" id="cpTc" aria-pressed="false">Two columns</button><button type="button" id="cpTh" aria-pressed="false">Header and footer</button><button type="button" id="cpTw" aria-pressed="false">Keep this page whole</button></div><div class="cpv" id="cpVals"><label class="cpq"><span>Top</span><input type="range" id="cpRt" data-k="vt" min="0" max="40" step="1" value="0"><b id="cpVt">0%</b></label><label class="cpq"><span>Bottom</span><input type="range" id="cpRb" data-k="vb" min="0" max="40" step="1" value="0"><b id="cpVb">0%</b></label><label class="cpq"><span>Left</span><input type="range" id="cpRl" data-k="trl" min="0" max="15" step="1" value="0"><b id="cpVl">0%</b></label><label class="cpq"><span>Right</span><input type="range" id="cpRr" data-k="trr" min="0" max="15" step="1" value="0"><b id="cpVr">0%</b></label><label class="cpq"><span>Split</span><input type="range" id="cpRs" data-k="sp" min="30" max="70" step="1" value="50"><b id="cpVs">50%</b></label></div><div class="cpa"><button type="button" id="cpAuto">Find header and footer</button><button type="button" id="cpFind">Find 2-column pages</button></div><details class="cpm" id="cpMore"><summary>More options</summary><label class="cpr"><span>Overlap<small>A word at the split is not lost</small></span><b id="cpOvV">2%</b><input type="range" id="cpOvR" min="0" max="6" step="1" value="2"></label><label class="cpr"><span>Column width<small>Narrower means smaller text</small></span><b id="cpCwV">100%</b><input type="range" id="cpCwR" min="50" max="100" step="10" value="100"></label></details><div class="cpf"><button type="button" id="cpOk">Apply</button></div></div>
 <div class="rdsheet hidden" id="rdSheet" role="dialog" aria-label="View mode"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">View mode</div><button class="rdx" id="rdSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h4>Layout</h4><div class="rdgrp"><div id="rdDirs"><button type="button" data-d="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>Vertical</button><button type="button" data-d="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Horizontal</button></div><label class="rdwk"><span>Page by page<small>One page at a time instead of scrolling</small></span><input type="checkbox" id="rdPbp"></label><div class="rdwk" id="cpRow"><span>Crop pages<small id="cpHint">Cut columns, headers and footers</small></span><button type="button" id="cpOpen">Edit</button></div><label class="rdwk cpOld"><span>Columns (cut each page in 2)<small>For books with 2 columns. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdCols"></label><div class="rdct hidden cpOld" id="rdColTune"><div class="rdwk rdprev"><span>Preview<small id="rdCtPg">Page 1</small></span><canvas id="rdCtPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>This page<small id="rdCtWhHint">Page 1 is cut in 2</small></span><button type="button" id="rdCtWhole">Whole page</button></div><div class="rdwk"><span>Find two column pages<small id="rdCtFdHint">Other pages stay whole</small></span><button type="button" id="rdCtFind">Scan</button></div><div class="rdfd hidden"><i id="rdCtFdBar"></i></div><div class="rdwk"><span>Split at<small>Where each page is cut</small></span><div class="rdstp"><button type="button" data-ck="sp" data-cd="-1" aria-label="Split at: less">−</button><b id="rdCt_sp">0%</b><button type="button" data-ck="sp" data-cd="1" aria-label="Split at: more">+</button></div></div><div class="rdwk"><span>Overlap<small>A word at the cut is not lost</small></span><div class="rdstp"><button type="button" data-ck="ov" data-cd="-1" aria-label="Overlap: less">−</button><b id="rdCt_ov">0%</b><button type="button" data-ck="ov" data-cd="1" aria-label="Overlap: more">+</button></div></div><div class="rdwk"><span>Outer margins<small>Makes text bigger</small></span><div class="rdstp"><button type="button" data-ck="tr" data-cd="-1" aria-label="Outer margins: less">−</button><b id="rdCt_tr">0%</b><button type="button" data-ck="tr" data-cd="1" aria-label="Outer margins: more">+</button></div></div><div class="rdwk rdct-cw"><span>Column width<small>Narrower means smaller text</small></span><div class="rdstp"><button type="button" data-ck="cw" data-cd="-10" aria-label="Column width: less">−</button><b id="rdCt_cw">100%</b><button type="button" data-ck="cw" data-cd="10" aria-label="Column width: more">+</button></div></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdCtReset">Reset</button></div></div><label class="rdwk cpOld"><span>Cut headers and footers<small>Hides the top and bottom strip of each page. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdTrim"></label><div class="rdwk hidden cpOld" id="rdTrimRow"><span>Top and bottom cut<small id="rdTrimHint">Top 6% · Bottom 5%</small></span><button type="button" id="rdTrimAdj">Adjust</button></div></div><h4>Theme</h4><div class="rdgrp"><div id="rdBgs"><button type="button" data-bg="o"><i>Aa</i>Original</button><button type="button" data-bg="p"><i>Aa</i>Paper</button><button type="button" data-bg="e"><i>Aa</i>Eye comfort</button><button type="button" data-bg="n"><i>Aa</i>Night</button></div></div><h4>Options</h4><div class="rdgrp"><label class="rdwk"><span>Keep screen on<small>The screen will not dim while you read</small></span><input type="checkbox" id="rdWake"></label><label class="rdwk"><span>Crisp text<small>For scanned pages: darkens faint letters</small></span><input type="checkbox" id="rdCrisp"></label><label class="rdwk" style="display:none"><span>Full screen<small>Hides the browser address bar</small></span><input type="checkbox" id="rdFs"></label></div><div id="rdTrimPg" class="hidden"><div class="rdhd"><button class="rdx" id="rdTrBack" type="button" aria-label="Back to View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rdstitle">Top and bottom cut</div><button class="rdx" id="rdTrX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp"><div class="rdwk rdprev"><span>Preview<small id="rdTrPgn">Page 1</small></span><canvas id="rdTrPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>Top cut<small>Hides the strip above the text</small></span><b class="rdtrv" id="rdTr_vt">6%</b></div><input class="rdtrr" type="range" id="rdTrVt" min="0" max="40" step="1" value="6" aria-label="Top cut"><div class="rdwk"><span>Bottom cut<small>Hides the strip below the text</small></span><b class="rdtrv" id="rdTr_vb">5%</b></div><input class="rdtrr" type="range" id="rdTrVb" min="0" max="40" step="1" value="5" aria-label="Bottom cut"><div class="rdwk"><span>Auto<small id="rdTrAuHint">Reads 8 pages</small></span><button type="button" id="rdTrAuto">Scan</button></div><div class="rdfd hidden"><i id="rdTrAuBar"></i></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdTrReset">Reset</button></div></div></div></div></div>
-  <div class="rdsheet hidden" id="rdDet" role="dialog" aria-label="Details"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Details</div><button class="rdx" id="rdDetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp" id="rdDetList"></div></div></div>
+  <div class="rdsheet hidden" id="rdDet" role="dialog" aria-label="Details"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Details</div><button class="rdx" id="rdDetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="rdDetList"></div></div></div>
   <div id="rdDim"></div>
   <div class="rdsheet hidden" id="rdCust" role="dialog" aria-label="Customise reader"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Customise reader</div><button class="rdx" id="rdCustClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><div class="rcr"><span class="rcl">Text selection colour</span><div class="rdseg sw" id="rcSel"><button type="button" data-v="b" aria-label="Blue">Blue</button><button type="button" data-v="y" aria-label="Yellow">Yellow</button><button type="button" data-v="g" aria-label="Green">Green</button><button type="button" data-v="p" aria-label="Pink">Pink</button></div></div><div class="rcr"><span class="rcl">Select by</span><div class="rdseg" id="rcBy"><button type="button" data-v="a" title="Auto: mouse selects letters, finger selects words">Auto</button><button type="button" data-v="w" title="Words: whole words only">Words</button><button type="button" data-v="l" title="Letters: letter by letter">Letters</button></div></div><div class="rcr"><span class="rcl">Page number badge</span><div class="rdseg" id="rcBadge"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></div></div><div class="rcr"><span class="rcl">Pick up where you left off</span><div class="rdseg" id="rcRes"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div></div><div class="rcg"><div class="rcr st"><span class="rcl">Dim pages</span><div class="rdseg" id="rcDim"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Medium</button><button type="button" data-v="3">Dark</button></div></div><div class="rcr"><span class="rcl">Double-tap or double-click zoom</span><div class="rdseg" id="rcDz"><button type="button" data-v="2">2×</button><button type="button" data-v="2.5">2.5×</button><button type="button" data-v="3">3×</button></div></div><div class="rcr"><span class="rcl">Your own zoom, 1.1 to 10</span><div class="rdseg"><input type="number" id="rcDzIn" inputmode="decimal" min="1.1" max="10" step="0.1" placeholder="e.g. 2.3" aria-label="Your own zoom size"><button type="button" id="rcDzSet">Set</button></div></div><div class="rcr"><span class="rcl">Page look</span><div class="rdseg" id="rcLook"><button type="button" data-v="c">Continuous</button><button type="button" data-v="s">Separate</button><button type="button" data-v="g">Grey</button></div></div><div class="rcr"><span class="rcl">Gap between pages</span><div class="rdseg" id="rcGap"><button type="button" data-v="t">Tight</button><button type="button" data-v="n">Normal</button><button type="button" data-v="w">Wide</button></div></div></div><button type="button" class="rdb" id="rcReset">Reset to default</button></div></div>
   <div class="rdbusy hidden" id="rdBusy"><div id="rdBusyMsg"></div></div>
@@ -14210,6 +14247,7 @@ function saveSoon(){ S.dirty=true; clearTimeout(S.st); S.st=setTimeout(saveMarks
 /* v444.1: BACKGROUND SAVE. Every write into a linked original file goes through one queue (one at a time), on its own copy of the marks, so leaving the reader never waits for it. */
 var FQ=Promise.resolve(), FQB={}, FQN=0;
 function fileQ(name,job){ FQN++; FQB[name]=(FQB[name]||0)+1; FQ=FQ.then(job).catch(function(){}).then(function(){ FQN--; FQB[name]--; }); return FQ; }
+window.mcqSaving=function(){ return FQN>0; }; /* 486.6: sync must not reload over a save */
 function qStay(t){ qToast(t); clearTimeout(qToast.t); }
 /* v455.3 (P1): the 'Saving your marks...' toast stays on screen until another toast replaces it, so a save that ended without a toast left it there for ever. qStayEnd hides it (only while it still shows the saving text); bigSave and closeSave call it when they finish, whatever happened. */
 function qStayEnd(){ try{ var el=document.getElementById('rdQToast'); if(el&&/^Saving your marks/.test(el.textContent)){ clearTimeout(qToast.t); el.style.opacity='0'; } }catch(e){} }
@@ -14709,18 +14747,18 @@ function renderPage(){
       S.k=cv.width/vp1.width; S.pcv=cv; S.pcvN=n;
       draw(); if(S.editing) placeEditor();
     }
-    var task;
+    var task, fail=function(e){ if(S&&token===S.rt&&!(e&&e.name==='RenderingCancelledException')){ S.task=null; stage.classList.remove('rdskel'); $('rdLoad').classList.remove('hidden'); $('rdLoad').textContent='Could not draw this page.'; } }; /* v485.2 */
     if(same&&old){
       old.style.width=cv.style.width; old.style.height=cv.style.height; ov.style.width=cv.style.width; ov.style.height=cv.style.height;
       task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp}); S.task=task;
-      task.promise.then(function(){ if(S&&token===S.rt){ S.task=null; swap(); stage.classList.remove('rdskel'); $('rdLoad').classList.add('hidden'); } }).catch(function(){});
+      task.promise.then(function(){ if(S&&token===S.rt){ S.task=null; swap(); stage.classList.remove('rdskel'); $('rdLoad').classList.add('hidden'); } }).catch(fail);
     }else{
       swap(); stage.classList.add('rdskel'); /* 469.4a */
       task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp}); S.task=task;
-      task.promise.then(function(){ if(S&&token===S.rt){ S.task=null; stage.classList.remove('rdskel'); $('rdLoad').classList.add('hidden'); } }).catch(function(){});
+      task.promise.then(function(){ if(S&&token===S.rt){ S.task=null; stage.classList.remove('rdskel'); $('rdLoad').classList.add('hidden'); } }).catch(fail);
     }
-  }).catch(function(){ if(S){ $('rdStage').classList.remove('rdskel'); $('rdLoad').textContent='Could not draw this page.'; } });
-  if(!same){ $('rdLoad').classList.remove('hidden'); $('rdLoad').textContent='Loading page '+n+'...'; }
+  }).catch(function(){ if(S){ $('rdStage').classList.remove('rdskel'); $('rdLoad').classList.remove('hidden'); $('rdLoad').textContent='Could not draw this page.'; } });
+  if(!same) $('rdLoad').classList.add('hidden'); /* v485.2: the ring says loading now */
 }
 
 /* ---------- tools and pointer ---------- */
@@ -15657,11 +15695,13 @@ function colPkUi(){ var on=colOn(); /* v464.8g3f: Columns only. Cut alone also s
 function pkShow(n){
   if(!(S&&S.colcut&&S.doc&&S.doc.real)) return; var N=S.colcut.real, t=++PK.t, sc=$('rdPkScroll'); n=Math.max(1,Math.min(N,n)); PK.n=n; $('rdPkText').textContent='';
   $('rdPeek').classList.remove('hidden'); $('rdPkNum').textContent=n+' / '+N; $('rdPkPrev').disabled=n<=1; $('rdPkNext').disabled=n>=N;
+  $('rdPkPage').classList.remove('got'); /* v485.2: loading */
   S.doc.real.getPage(n).then(function(pg){
     var v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2200,Math.round(innerWidth*(devicePixelRatio||1)*2.5))/v0.width}), cv=document.createElement('canvas'), cx;
     cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height); cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
-    return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){ if(t!==PK.t) return; cv.id='rdPkCv'; $('rdPkCv').replaceWith(cv); PK.vw=v0.width; pkText(pg,t); PK.fw=pkFit(); pkSize(PK.fw); sc.scrollTop=sc.scrollLeft=0; sc.focus({preventScroll:true}); });
-  }).catch(function(){ try{ qToast('This page could not be shown.'); }catch(e){} });
+    if(!$('rdPkCv').width){ var p=$('rdPkPage'), w=Math.max(160,Math.min(sc.clientWidth-16,(sc.clientHeight-16)*v0.width/v0.height,960)); p.style.width=w+'px'; p.style.height=Math.round(w*v0.height/v0.width)+'px'; } /* v485.2: blank paper for the first open */
+    return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){ if(t!==PK.t) return; cv.id='rdPkCv'; $('rdPkCv').replaceWith(cv); $('rdPkPage').classList.add('got'); PK.vw=v0.width; pkText(pg,t); PK.fw=pkFit(); pkSize(PK.fw); sc.scrollTop=sc.scrollLeft=0; sc.focus({preventScroll:true}); });
+  }).catch(function(){ if(t===PK.t) $('rdPkPage').classList.add('got'); try{ qToast('This page could not be shown.'); }catch(e){} });
 }
 function pkText(pg,t){ pg.getTextContent().then(function(tc){ /* 467.6: invisible selectable text over the picture */
   if(t!==PK.t) return; var v=pg.getViewport({scale:1}), V=v.transform, cx=document.createElement('canvas').getContext('2d'), f=document.createDocumentFragment(); cx.font='100px serif';
@@ -16174,7 +16214,7 @@ function open(name,page){
   });
 }
 function realClose(){
-  if(S&&window.mcqFnRet&&window.mcqFnBooks&&window.mcqFnBooks[S.name]) setTimeout(window.mcqFnBack,0); /* 481.3 */
+  var fr486=window.mcqFnRet; if(S&&fr486&&(fr486.n===S.name||(window.mcqFnBooks&&window.mcqFnBooks[S.name]))) setTimeout(window.mcqFnBack,0); /* 481.3; 486.1 notes */
   try{ rpEnd(); }catch(e){}
   try{ mgDrop(); }catch(e){} /* v438.1 */
   try{ contReset(); barReset(); }catch(e){}
@@ -16274,7 +16314,7 @@ function contSize(){
 function contRelease(r){
   if(!r.on) return; r.on=false; r.rt++; tileDrop(r); r.ok=false;
   if(r.task){ try{ r.task.cancel(); }catch(e){} r.task=null; }
-  r.d.classList.remove('got'); r.pc.width=1; r.pc.height=1; r.po.width=1; r.po.height=1; r.k=0; /* v339: no picture = no scale, so a blank page waiting in the queue ignores pen and long-press */
+  r.d.classList.remove('got','rdq'); r.pc.width=1; r.pc.height=1; r.po.width=1; r.po.height=1; r.k=0; /* v339: no picture = no scale, so a blank page waiting in the queue ignores pen and long-press */
   if(r.pg){ try{ r.pg.cleanup(); }catch(e){} } /* v337: pdf.js frees the decoded images and drawing lists of a page that left the screen (it waits by itself if a drawing is still running) */
 }
 function contFree(){ RQ=[]; tileStop(); clearTimeout(TTM); if(CONT_IO){ CONT_IO.disconnect(); CONT_IO=null; } if(S&&S.cp) S.cp.forEach(function(r){ if(r) contRelease(r); }); }
@@ -16329,7 +16369,7 @@ function rqPump(){
   try{ contDo(job,end); }catch(e){ end(); }
 }
 function contRender(r,soft){
-  if(!S||(r.on&&!soft)) return; r.on=true; var tk=++r.rt;
+  if(!S||(r.on&&!soft)) return; r.on=true; r.d.classList.add('rdq'); var tk=++r.rt;
   if(soft&&r.task){ try{ r.task.cancel(); }catch(e){} r.task=null; }
   RQ.push({r:r,soft:!!soft,tk:tk,S:S,vis:false}); rqKick();
 }
@@ -16352,19 +16392,19 @@ function contDo(job,done){
       t2.promise.then(function(){
         if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); pc.width=tc.width; pc.height=tc.height; pc.getContext('2d').drawImage(tc,0,0); r.k=pc.width/vp1.width; contMark(r); if(r.tb&&Math.abs(r.tb.pw-r.d.offsetWidth)<1) mtMake(r); /* v446.2: sharp marks stay sharp */ }
         tc.width=1; tc.height=1; done();
-      }).catch(function(){ tc.width=1; tc.height=1; done(); });
+      }).catch(function(){ if(!stale()) r.d.classList.add('got'); tc.width=1; tc.height=1; done(); });
     }
     if(soft&&r.k){ if(r.ok&&Math.abs(pc.width-Math.floor(vp.width))<=pc.width*0.08){ contMark(r); return done(); } sharp(); return; } /* v340: same size as before (deep zoom, at the limit) = no redraw, the sharp layer comes sooner */
     if(job.vis&&vp.width*vp.height>8e5){
       var pv=pg.getViewport({scale:px*0.4});
       r.ok=false; pc.width=Math.max(1,Math.floor(pv.width)); pc.height=Math.max(1,Math.floor(pv.height)); r.k=pc.width/vp1.width; contMark(r);
       var t1=pg.render({canvasContext:pc.getContext('2d'),viewport:pv}); r.task=t1;
-      t1.promise.then(function(){ if(stale()) return done(); r.task=null; r.d.classList.add('got'); if(tileCapped(r,r.d.offsetWidth)){ RQ.push({r:r,soft:true,tk:tk,S:st,vis:false}); return done(); } /* v446.2: tile before the full picture */ sharp(); }).catch(function(){ done(); });
+      t1.promise.then(function(){ if(stale()) return done(); r.task=null; r.d.classList.add('got'); if(tileCapped(r,r.d.offsetWidth)){ RQ.push({r:r,soft:true,tk:tk,S:st,vis:false}); return done(); } /* v446.2: tile before the full picture */ sharp(); }).catch(function(){ if(!stale()) r.d.classList.add('got'); done(); });
       return;
     }
     r.ok=false; pc.width=Math.max(1,Math.floor(vp.width)); pc.height=Math.max(1,Math.floor(vp.height)); r.k=pc.width/vp1.width; contMark(r);
     var task=pg.render({canvasContext:pc.getContext('2d'),viewport:vp}); r.task=task;
-    task.promise.then(function(){ if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); } done(); }).catch(function(){ done(); });
+    task.promise.then(function(){ if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); } done(); }).catch(function(){ if(!stale()) r.d.classList.add('got'); done(); });
   }).catch(function(){ if(!stale()){ r.on=false; r.d.classList.add('got'); } done(); });
 }
 /* v340: SHARP ZOOM. The page canvas has a size limit, so at deep zoom it is stretched and looks like a cropped picture. When the view rests, only the part on screen is drawn again at full screen resolution into a small canvas (div.rdtile) that lies over the page canvas and UNDER the marks canvas. One at a time, after the page queue. Placed in %, so it follows a zoom until it is redrawn. */
@@ -17284,7 +17324,7 @@ function contBuild(go){
       S.cp[n]={n:n,d:d,pc:pc,po:po,rt:0,task:null,on:false,hr:0,k:0};
     }
     contSize(); pbpApply(); if(go) contGo(S.page); contObserve();
-  }).catch(function(){ if(S) $('rdLoad').textContent='Could not draw the pages.'; });
+  }).catch(function(){ if(S){ $('rdLoad').classList.remove('hidden'); $('rdLoad').textContent='Could not draw the pages.'; } });
 }
 function contScroll(){
   if(S&&S.cp&&contOn()){ var sc0=$('rdScroll'), t0=Date.now(), x0=sc0.scrollLeft, y0=sc0.scrollTop, dt0=t0-LSC.t; /* v337: fast fling (over 1800 px/s) = no new drawing until it slows down */
@@ -17724,18 +17764,30 @@ function engineTxt(){ var w=null; try{ w=S.doc.loadingTask._worker; }catch(e){} 
 function showDetails(){
   if(!S) return; var box=$('rdDetList'); box.innerHTML='';
   [['File name',S.name],['Pages',String(colOf())],['Page you are on',colLbl()+' of '+colOf()],['Size',fmtSz(S.blob.size)],['My marks',String(countItems(S.marks))],['PDF reader',engineTxt()]].forEach(function(r){
-    var d=document.createElement('div'); d.className='rdrow'+(/^(Page you are on|My marks|PDF reader)$/.test(r[0])?' dtold':''); var b=document.createElement('b'); b.textContent=r[0]; var v=document.createElement('span'); v.textContent=r[1]; d.appendChild(b); d.appendChild(v); box.appendChild(d); }); try{ if(window.mcqDt) window.mcqDt.rows(box,colFacade()); }catch(e){}
+    var d=document.createElement('div'); d.className='rdrow'+(/^(Page you are on|My marks|PDF reader)$/.test(r[0])?' dtold':'')+(r[0]==='File name'?' dtfile':''); var b=document.createElement('b'); b.textContent=r[0]; var v=document.createElement('span'); v.textContent=r[1]; d.appendChild(b); d.appendChild(v); box.appendChild(d); }); try{ if(window.mcqDt) window.mcqDt.rows(box,colFacade()); }catch(e){}
   var h=S.chap, x=null; try{ var L=window.mcqMore.chaps(S.name); x=h?L.filter(function(q){ return q.s===h.s&&q.c===h.c; })[0]:(L.length===1?L[0]:null); }catch(e){} /* 475.1 */
   if(x&&window.mcqNotes&&window.mcqTrk){
-    var row=document.createElement('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:10px;padding:14px';
-    [['Copy notes prompt',function(){ window.mcqNpSend(x.sn,x.cn); }],
-     ['Chapter notes',function(){ window.mcqNotes.open({sid:x.s,cid:x.c,sn:x.sn,cn:x.cn}); var n=$('ntr'); if(n) n.style.zIndex='85'; }]].forEach(function(a){
-      var b=document.createElement('button'); b.type='button'; b.className='rdb'; b.textContent=a[0];
-      b.style.cssText='flex:1 1 auto;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:rgba(127,127,127,.18);white-space:normal';
-      b.onclick=function(){ sheet('rdDet',false); a[1](); }; row.appendChild(b); });
-    box.appendChild(row);
+    /* 486.1: one Notes button, same as chapter More > Notes; inside the notes PDF it opens the Notes screen */
+    var own=/^Notes - .*\[#[^\]]*\]\.pdf$/.test(S.name), nc={sid:x.s,cid:x.c,sn:x.sn,cn:x.cn};
+    var nr=document.createElement('div'); nr.className='rdrow dtrow dtgo'; var h=document.createElement('b'); h.textContent='Notes';
+    var v=document.createElement('span'), t=document.createElement('span'); t.textContent=own?'Edit':'Add'; t.className=own?'':'dtmute'; v.appendChild(t); nr.appendChild(h); nr.appendChild(v);
+    if(!own) window.mcqNotes.count(nc,function(n){ if(n){ t.textContent='Saved'; t.className=''; } });
+    nr.onclick=function(){ sheet('rdDet',false); window.mcqNotes[own?'open':'read'](nc); var n=$('ntr'); if(n) n.style.zIndex='85'; };
+    box.appendChild(nr);
   }
+  dtGroup(box);
   sheet('rdDet',true);
+}
+/* v486.2: moves the finished rows into two cards. Moving keeps their taps and live updates. */
+function dtGroup(box){
+  var ORD=['Chapter','Notes','First-read notes','Chapter map','Micro-syllabus','Teaching hours'], all=[].slice.call(box.children).filter(function(r){ return !r.classList.contains('dtold'); });
+  function pos(r){ var i=ORD.indexOf(r.querySelector('b').textContent); return i<0?99:i; }
+  [['Study',all.filter(function(r){ return r.classList.contains('dtrow'); }).sort(function(a,b){ return pos(a)-pos(b); })],['File',all.filter(function(r){ return !r.classList.contains('dtrow'); })]].forEach(function(g){
+    if(!g[1].length) return;
+    var h=document.createElement('div'); h.className='dth'; h.textContent=g[0]; var c=document.createElement('div'); c.className='rdgrp dtcard';
+    g[1].forEach(function(r){ c.appendChild(r); if(r.classList.contains('dtgo')){ r.tabIndex=0; r.setAttribute('role','button'); r.addEventListener('keydown',function(e){ if(e.target===r&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); r.click(); } }); } });
+    box.appendChild(h); box.appendChild(c);
+  });
 }
 function initLook(){
   applyBg(); applyCrisp(); initBar();
@@ -20444,7 +20496,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
         names.forEach(function(n,j){ var r=rs[j]; row(IDBN[n],r?(r.n?(r.n+' items, '+sz(r.b)):'empty'):'could not read'); });
         if(have) Object.keys(IDBNO).forEach(function(n){ if(have.indexOf(n)>=0) row(IDBNO[n],'not in this sync'); });
         row('Stays on each device',dev.length+' items');
-        row('Reader marks (not synced)',mk.length?mk.map(function(x){ return x.k; }).join(', '):'none found in settings');
+        row('Reader marks (highlights, underlines, pen: synced)',mk.length?mk.map(function(x){ return x.k; }).join(', '):'none found in settings');
         if(!have) note('This browser cannot list its databases, so the stores above are not counted.');
         note('This is only a look. The real sync is built step by step: next the app learns what changed on this device.');
         btn.disabled=false;
@@ -20526,7 +20578,7 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
 
   /* 461.3a: Sync now = PUSH ONLY, localStorage items (IndexedDB items and blobs follow in 461.3b). Remote file <GitHub folder>/sync/mcq-sync.json = {v:1,dev,t,items:{'ls:<key>':{h,t,v}},dels:{'ls:<key>':{t,d}}}; t = when the item last changed on its device. It writes only when the remote file is missing or is still the one THIS device wrote last (its sha is kept in base meta); otherwise nothing is sent (the pull comes in 461.4), so it never overwrites. GitHub details come from key mcq_gh (u, r, b, f, t). Device id = key mcq_sync_dev. */
   var nb=document.getElementById('syNow'), nt=document.getElementById('syNowTxt'), NBUSY=false;
-  var QUIET=false; function say(t){ if(nt&&!QUIET) nt.textContent=t; }
+  var QUIET=false, MKN=''; function say(t){ if(nt&&!QUIET) nt.textContent=t+(/^Done/.test(t)?MKN:''); }
   function ksz(n){ return n<102400?(Math.max(1,Math.round(n/1024))+' KB'):((n/1048576).toFixed(1)+' MB'); }
   function devId(){ var d=''; try{ d=localStorage.getItem('mcq_sync_dev')||''; if(!d){ d='d'+Math.random().toString(36).slice(2,10); localStorage.setItem('mcq_sync_dev',d); } }catch(e){} return d||'d0'; }
   function ghCfg(){ try{ var g=JSON.parse(localStorage.getItem('mcq_gh')||'null'); if(g&&g.u&&g.r&&g.t) return {u:g.u,r:g.r,b:g.b||'main',f:(g.f||'').replace(/^\/+|\/+$/g,''),t:g.t}; }catch(e){} return null; }
@@ -20667,9 +20719,15 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
   }
   /* 461.7d1: safe reload. Reload at once only when the person is on Home (or in Settings); in a quiz, reader, Flashcards, Memebook, Papers, Tracker, Timer, a window or when it cannot tell: no reload, a pill 'Synced. Tap to refresh', and a reload about 1.6 s after the person is back on Home. Memory only. */
   var syWT=0, HELD=0, NOW=0, HR=null; /* v484.23: nothing is written under a busy page; its older copy would be saved over it */
-  function syPill(){ var p=document.getElementById('syPill'); if(!p){ p=document.createElement('button'); p.id='syPill'; p.type='button'; p.addEventListener('click',function(){ if(HELD){ NOW=1; push(true).then(function(){ if(POK) location.reload(); }); } else location.reload(); }); document.body.appendChild(p); } p.textContent=HELD?'New data. Tap to refresh':'Synced. Tap to refresh'; syPillTimer(); }
+  function syPill(){ var p=document.getElementById('syPill'); if(!p){ p=document.createElement('button'); p.id='syPill'; p.type='button'; p.addEventListener('click',function(){ if(window.mcqBfBusy&&window.mcqBfBusy()){ toastS('Still linking books. Tap again in a moment'); return; } if(window.mcqBakBusy&&window.mcqBakBusy()){ toastS('Still backing up. Tap again in a moment'); return; } if(window.mcqRsBusy&&window.mcqRsBusy()){ toastS('Still restoring. Tap again in a moment'); return; } if(window.mcqPdfMdBusy&&window.mcqPdfMdBusy()){ toastS('Finish PDF to Markdown first, then tap again'); return; } if(window.mcqSaving&&window.mcqSaving()){ toastS('Still saving your book. Tap again in a moment'); return; } if(HELD){ NOW=1; push(true).then(function(){ if(POK) location.reload(); }); } else location.reload(); }); document.body.appendChild(p); } p.textContent=HELD?'New data. Tap to refresh':'Synced. Tap to refresh'; syPillTimer(); }
   function syVis(e){ if(!e) return false; try{ var r=e.getBoundingClientRect(), c=getComputedStyle(e); return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'; }catch(x){ return true; } }
   function syBusy(){ try{ var d=document, ids=['quiz','done','rd','akScr','mfFeed','ppView'], i, ms;
+    var bg=d.querySelector('.ntr-bg'); if(bg&&Date.now()-(bg.syT||0)<600000) return true; /* v484.26: a background notes PDF is not cut off by the sync reload */
+    if(window.mcqPdfMdBusy&&window.mcqPdfMdBusy()) return true; /* 486.5: nor is PDF to Markdown */
+    if((window.mcqSaving&&window.mcqSaving())||(window.mcqGdBusy&&window.mcqGdBusy())) return true; /* 486.6: nor a PDF save or a Drive book sync */
+    if(window.mcqRsBusy&&window.mcqRsBusy()) return true; /* 486.9: nor a Restore */
+    if(window.mcqBakBusy&&window.mcqBakBusy()) return true; /* 486.10: nor a backup */
+    if(window.mcqBfBusy&&window.mcqBfBusy()) return true; /* 486.11: nor Link books folder */
     if(!d.getElementById('setup')||!d.getElementById('quiz')||!d.getElementById('done')||!syVis(d.getElementById('setup'))) return true;
     for(i=0;i<ids.length;i++) if(syVis(d.getElementById(ids[i]))) return true;
     ms=d.querySelectorAll('.modal'); for(i=0;i<ms.length;i++) if(ms[i].id!=='setModal'&&syVis(ms[i])) return true;
@@ -20679,16 +20737,61 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
   function syPillTimer(){ clearTimeout(syPT); clearTimeout(syPF); var p=document.getElementById('syPill'); if(p) p.classList.remove('out');
     syPT=setTimeout(function(){ var q=document.getElementById('syPill'); if(!q) return; q.classList.add('out'); syPF=setTimeout(function(){ var z=document.getElementById('syPill'); if(z) z.remove(); },300); },3000); }
   function safeReload(na,au){
-    if(!syBusy()){ if(au) toastS('Synced from GitHub'); setTimeout(function(){ try{ location.reload(); }catch(e){} },1600); return; }
+    if(!syBusy()){ if(au) toastS('Synced from GitHub'); setTimeout(function(){ if(syBusy()){ syPill(); syWaitHome(); return; } try{ location.reload(); }catch(e){} },1600); return; }
     say('Received '+na+(na===1?' change':' changes')+'. Refresh when you are done.');
     syPill();
     syWaitHome(); }
+  /* marks sync: highlights, underlines, pen lines (hl, pen) go with Sync now and auto sync. One file per book, <folder>/sync/marks/<book>.json; only changed books move, PDFs never. 3 way merge per mark; the base is in IndexedDB mcq_mksync (this device only, never backed up). */
+  var MKJ=null, MKA=0;
+  function mkOpen(n,st){ return new Promise(function(res,rej){ var r=indexedDB.open(n,1); r.onupgradeneeded=function(){ st.forEach(function(x){ if(!r.result.objectStoreNames.contains(x)) r.result.createObjectStore(x); }); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+  function mkDo(db,st,mode,fn){ return new Promise(function(res,rej){ var t=db.transaction(st,mode), q=fn(t.objectStore(st)); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=t.onabort=function(){ rej(t.error); }; }); }
+  function mkReading(){ var r=document.getElementById('rd'); return !!r&&!r.classList.contains('hidden'); }
+  function mkBare(it){ var c=Object.assign({},it); delete c.id; return c; }
+  function mkF(p,it){ return cy(p+'|'+JSON.stringify(mkBare(it))); }
+  function mkLine(it){ return it.k==='hl'||it.k==='pen'; }
+  async function mkBook(g,E,B,name,dir,rsha){
+    var get=function(o){ return o.get(name); }, m=await mkDo(E,'marks','readonly',get), b=await mkDo(B,'b','readonly',get);
+    var base=(rsha&&b)?b.f:{}, mine={}, theirs={}, keep={}, add=[], del={}, rem=null;
+    Object.keys((m&&m.pages)||{}).forEach(function(p){ m.pages[p].forEach(function(it){ if(mkLine(it)) mine[mkF(p,it)]={p:p,it:mkBare(it)}; }); });
+    var same=!!(b&&rsha===b.sha), ks=Object.keys(mine), url=ghUrl(g,dir+'/'+name.replace(/%/g,'%25').replace(/\//g,'%2F')+'.json');
+    if(same&&ks.length===Object.keys(b.f).length&&ks.every(function(f){ return b.f[f]; })) return 0;
+    if(rsha&&!same){ var h=ghHd(g.t); h.Accept='application/vnd.github.raw+json'; var r=await fetch(url+'?ref='+encodeURIComponent(g.b),{headers:h,cache:'no-store'}); if(!r.ok) throw new Error(r.status); rem=(await r.json()).items; if(!Array.isArray(rem)) throw new Error('format'); rem.forEach(function(x){ theirs[mkF(x.p,x.it)]=x; }); }
+    ks.forEach(function(f){ if(!rem||theirs[f]||!base[f]) keep[f]=mine[f]; else del[f]=1; });
+    Object.keys(theirs).forEach(function(f){ if(!mine[f]&&!base[f]){ keep[f]=theirs[f]; add.push(theirs[f]); } });
+    var now=Object.keys(keep), old=same?b.f:theirs, sha=rsha, local=add.length+Object.keys(del).length;
+    if(!rsha&&!now.length) return 0;
+    if(local){ if(mkReading()) return 0; /* never write under an open book */
+      await mkDo(E,'marks','readwrite',function(o){ var q=o.get(name); q.onsuccess=function(){ var M=q.result||{v:1,nid:1,pages:{},imgs:[]};
+        Object.keys(M.pages).forEach(function(p){ M.pages[p]=M.pages[p].filter(function(it){ return !(mkLine(it)&&del[mkF(p,it)]); }); });
+        add.forEach(function(x){ (M.pages[x.p]||(M.pages[x.p]=[])).push(Object.assign({id:'m'+(M.nid++)},x.it)); });
+        if(Object.keys(M.pages).some(function(p){ return M.pages[p].length; })) o.put(M,name); else o.delete(name); }; }); }
+    if(!rsha||now.length!==Object.keys(old).length||now.some(function(f){ return !old[f]; })){
+      var body={message:'MCQ highlights',branch:g.b,content:await b64(new Blob([JSON.stringify({v:1,items:now.map(function(f){ return keep[f]; })})]))}; if(rsha) body.sha=rsha;
+      var w=await fetch(url,{method:'PUT',headers:ghHd(g.t,true),body:JSON.stringify(body)}); if(!w.ok) throw new Error(w.status); sha=(await w.json()).content.sha; }
+    var set={}; now.forEach(function(f){ set[f]=1; });
+    await mkDo(B,'b','readwrite',function(o){ o.put({sha:sha,f:set},name); });
+    return (local||sha!==rsha)?1:0;
+  }
+  async function mkRun(){
+    var g=ghCfg(); if(!g||mkReading()||navigator.onLine===false) return '';
+    var E=await mkOpen('mcq_pdfedit',['marks','imgs','orig']), B=await mkOpen('mcq_mksync',['b']), n=0, bad=0;
+    try{
+      var dir=(g.f?g.f+'/':'')+'sync/marks', R={};
+      var l=await fetch(ghUrl(g,dir)+'?ref='+encodeURIComponent(g.b),{headers:ghHd(g.t),cache:'no-store'});
+      if(l.ok) (await l.json()).forEach(function(x){ R[x.name.replace(/\.json$/,'').replace(/%2F/g,'/').replace(/%25/g,'%')]=x.sha; }); else if(l.status!==404) throw new Error(l.status);
+      var names=(await mkDo(E,'marks','readonly',function(o){ return o.getAllKeys(); })).map(String);
+      Object.keys(R).forEach(function(k){ if(names.indexOf(k)<0) names.push(k); });
+      for(var i=0;i<names.length&&!mkReading();i++){ try{ n+=await mkBook(g,E,B,names[i],dir,R[names[i]]); }catch(e){ bad++; console.error('marks sync',names[i],e); } }
+    }finally{ E.close(); B.close(); }
+    return (n?' Highlights synced for '+n+(n===1?' book.':' books.'):'')+(bad?' Highlights of '+bad+' book(s) did not sync; try again.':'');
+  }
+  function mkSync(){ if(MKJ){ MKA=1; return MKJ; } return MKJ=mkRun().catch(function(e){ console.error('marks sync',e); return ' Highlights did not sync; try again.'; }).then(function(t){ MKJ=null; if(MKA){ MKA=0; return mkSync(); } return t; }); }
   async function push(au,rst){
     var AU=au===true; if(NBUSY) return; var g=ghCfg();
     if(!g){ say('Add your GitHub username, repo and token first (GitHub connection).'); return; }
     NBUSY=true; QUIET=AU; rst=rst||HR; HR=null; POK=false; HELD=0; PV0=DV; LASTST=0; nb.disabled=true; var ctx={g:g,ub:{},nb:0};
     try{
-      say('Checking GitHub...'); await wait();
+      say('Checking GitHub...'); await wait(); MKN=''; if(!rst) MKN=await mkSync();
       var dev=devId(), now=Date.now(), b=await baseGet(), items={}, i, k, v, key, n=0, cnt=0, R=null, na=0;
       var url=ghUrl(g,(g.f?g.f+'/':'')+'sync/mcq-sync.json');
       var r1h=ghHd(g.t), et=null, sha='';
@@ -20754,6 +20857,8 @@ $('mfBack').addEventListener('click',function(){ window.mcqMfLeave(); }); /* v34
     finally{ QUIET=false; APPLY=0; NOW=0; if(ctx.nb){ try{ await putRec({k:'blobs',m:ctx.ub}); }catch(e){} } NBUSY=false; nb.disabled=false; }
   }
   if(nb&&nt) nb.addEventListener('click',function(){ push(); });
+  (function(){ var rd=document.getElementById('rd'), was=false; if(!rd||!window.MutationObserver) return;
+    new MutationObserver(function(){ var is=mkReading(); if(was&&!is) setTimeout(function(){ if(autoOn()) mkSync(); },3000); was=is; }).observe(rd,{attributes:true,attributeFilter:['class']}); })(); /* also sync after a book is closed */
   /* 461.5a + 461.5b: automatic sync. Pull when the app opens, returns to the front or the network returns; push about 20 s after the first unsynced change. Needs a first manual Sync now (base meta) and a GitHub connection. */
   var AUT=0, DV=0, DF=0, PV0=0, POK=false, APPLY=0, TM=0, LP=0, ERR=0, FAIL=0, so=Storage.prototype.setItem, sr=Storage.prototype.removeItem;
   try{ DF=localStorage.getItem('mcq_sync_dirty')==='1'?1:0; }catch(e){}
@@ -21140,7 +21245,7 @@ $('sqBody').addEventListener('click',function(e){
 })();
 </script>
 <script id="dtJs">
-/* v372 to v377: Details sheet rows Teaching hours, Chapter map, Micro syllabus. Each comes from the chapter More menu when saved there, else it is typed here. */
+/* v372 to v377: Details sheet rows Teaching hours, Chapter map, Micro-syllabus. Each comes from the chapter More menu when saved there, else it is typed here. */
 (function(){
   var K='mcq_dt';
   var css=document.createElement('style'); css.id='dtCss';
@@ -21150,46 +21255,43 @@ $('sqBody').addEventListener('click',function(e){
   function ld(){ var o={}; try{ o=JSON.parse((window.mfApp&&window.mfApp.sget?window.mfApp.sget(K):localStorage.getItem(K))||'{}'); }catch(e){} return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }
   function sv(o){ try{ var v=JSON.stringify(o); if(window.mfApp&&window.mfApp.sset) window.mfApp.sset(K,v); else localStorage.setItem(K,v); }catch(e){} }
   function ctx(S){ var L=[]; try{ L=(window.mcqSq.books()||[]).filter(function(x){ return x.b===S.name; }); }catch(e){} return L.length===1?{k:'c:'+L[0].c,s:L[0].s,sn:L[0].sn}:{k:'b:'+S.name}; }
-  function fmt(h){ return (Math.round(h*100)/100)+' h'; }
+  function fmt(h){ var n=Math.round(h*60), H=Math.floor(n/60), M=n%60; return H?H+' h'+(M?' '+M+' min':''):M+' min'; }
   function moreMins(ids){ try{ return (window.mcqMore&&window.mcqMore.mins&&window.mcqMore.mins(ids))||{}; }catch(e){ return {}; } } /* v377 */
   function subTotal(c,o){ /* v377: each chapter counts its typed hours, else its minutes from More */
     var t=0,n=0; if(!c.s) return '';
     try{
       var ids=[]; window.mcqSq.subs().forEach(function(s){ if(s.id===c.s) (s.ch||[]).forEach(function(x){ ids.push(x.id); }); });
       var m=moreMins(ids);
-      ids.forEach(function(id){ var e=o['c:'+id], h=(e&&e.h>0)?e.h:(m[id]?m[id].min/60:0); if(h>0){ t+=h; n++; } });
+      ids.forEach(function(id){ var e=o['c:'+id], h=m[id]?m[id].min/60:((e&&e.h>0)?e.h:0); if(h>0){ t+=h; n++; } });
     }catch(e){}
     return n>1?c.sn+' total '+fmt(t):'';
   }
   function row(label,box){ var d=document.createElement('div'); d.className='rdrow dtrow'; var b=document.createElement('b'); b.textContent=label; var v=document.createElement('span'); d.appendChild(b); d.appendChild(v); box.appendChild(d); return {d:d,v:v}; }
   function soon(label,box){ var r=row(label,box), t=document.createElement('span'); t.className='dtmute'; t.textContent='Not available'; r.v.appendChild(t); }
   function rows(box,S){
-    var c=ctx(S), r=row('Teaching hours',box); r.d.classList.add('dtgo');
-    var cid=String(c.k).slice(0,2)==='c:'?String(c.k).slice(2):'';
-    function fromMore(){ return (cid&&moreMins([cid])[cid])||null; } /* v377: {min, none} or null */
+    /* 486.3: Teaching hours is read only, from the Micro-syllabus times; a tap does what the Micro-syllabus row does */
+    var c=ctx(S), cc=c; try{ cc=chapOf(S,c); }catch(e){ cc=c; } RS=[]; if(cc.many){ try{ chRow(box,S,cc); }catch(e){} }
+    var r=row('Teaching hours',box);
     function line(txt){ var sm=document.createElement('small'); sm.textContent=txt; r.v.appendChild(sm); }
     function show(){
-      var o=ld(), e=o[c.k], own=!!(e&&e.h>0), m=fromMore(), st=subTotal(c,o), t=document.createElement('span'); r.v.innerHTML='';
-      if(own) t.textContent=fmt(e.h); else if(m) t.textContent=fmt(m.min/60); else { t.textContent='Tap to set'; t.className='dtmute'; }
-      r.v.appendChild(t);
-      if(m&&own) line('typed · More has '+fmt(m.min/60));
-      if(m&&!own){ line('from More · '+m.min+' min'); if(m.none) line(m.none+(m.none===1?' topic has':' topics have')+' no time'); }
+      var pick=needPick(cc), cid=String(cc.k).slice(0,2)==='c:'?String(cc.k).slice(2):'', e=ld()[cc.k], m=(cid&&moreMins([cid])[cid])||null, st=subTotal(cc,ld()), t=document.createElement('span'), sub='';
+      r.v.innerHTML=''; r.d.classList.toggle('dtgo',!!(cid||pick));
+      if(m){ t.textContent=fmt(m.min/60); sub='from Micro-syllabus'; }
+      else if(e&&e.h>0){ t.textContent=fmt(e.h); sub='typed earlier'; }
+      else {
+        t.className='dtmute';
+        if(pick) t.textContent='Choose chapter';
+        else if(!cid){ t.textContent='Needs a chapter'; sub='Link this PDF to one chapter'; }
+        else if(moreMs(cc)){ t.textContent='No times'; sub='in Micro-syllabus'; }
+        else { t.textContent='\u2014'; sub='Add Micro-syllabus'; }
+      }
+      r.v.appendChild(t); if(sub) line(sub);
+      if(m&&m.none) line(m.none+(m.none===1?' topic has':' topics have')+' no time');
       if(st) line(st);
     }
-    function edit(){
-      var e=ld()[c.k], m=fromMore(); r.d.classList.add('dted'); r.v.innerHTML='';
-      var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='0.5'; i.inputMode='decimal'; i.value=(e&&e.h>0)?e.h:''; i.setAttribute('aria-label','Teaching hours');
-      if(m){ i.placeholder='More '+Math.round(m.min/60*100)/100; i.setAttribute('aria-label','Teaching hours. Leave empty to use '+fmt(m.min/60)+' from More'); } /* v377 */
-      var b=document.createElement('button'); b.type='button'; b.className='dtsave'; b.textContent='Save';
-      r.v.appendChild(i); r.v.appendChild(b); i.focus();
-      i.addEventListener('click',function(ev){ ev.stopPropagation(); });
-      i.addEventListener('keydown',function(ev){ if(ev.key==='Enter') b.click(); });
-      b.addEventListener('click',function(ev){ ev.stopPropagation(); var h=parseFloat(i.value), o=ld(); if(h>0) o[c.k]={h:Math.min(h,999)}; else delete o[c.k]; sv(o); r.d.classList.remove('dted'); show(); });
-    }
-    show();
-    r.d.addEventListener('click',function(){ if(!r.d.classList.contains('dted')) edit(); });
-    var cc=c; try{ cc=chapOf(S,c); }catch(e){ cc=c; } RS=[]; if(cc.many){ try{ chRow(box,S,cc); }catch(e){} }
-    try{ cmRow(box,S,cc); }catch(e){ soon('Chapter map',box); } try{ msRow(box,S,cc); }catch(e){ soon('Micro syllabus',box); } try{ fnRow(box,S,cc); }catch(e){ soon('First-read notes',box); }
+    RS.push(show); show();
+    r.d.addEventListener('click',function(){ if(!r.d.classList.contains('dtgo')) return; var L=document.querySelectorAll('#rdDetList .dtrow>b'), i; for(i=0;i<L.length;i++) if(L[i].textContent==='Micro-syllabus'){ L[i].parentNode.click(); return; } });
+    try{ cmRow(box,S,cc); }catch(e){ soon('Chapter map',box); } try{ msRow(box,S,cc); }catch(e){ soon('Micro-syllabus',box); } try{ fnRow(box,S,cc); }catch(e){ soon('First-read notes',box); }
   }
     var MK='mcq_dtm', PB=null, CUR=null, $d=function(i){ var r=null; try{ r=(PB&&PB.querySelector('#'+i))||(CB&&CB.querySelector('#'+i)); }catch(e){} return r||document.getElementById(i); };
   function mld(){ var o={}; try{ o=JSON.parse((window.mfApp&&window.mfApp.sget?window.mfApp.sget(MK):localStorage.getItem(MK))||'{}'); }catch(e){} return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }
@@ -21217,8 +21319,8 @@ $('sqBody').addEventListener('click',function(e){
     var st=document.createElement('style'); st.id='dtCss2';
     st.textContent='#dtBox{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}#dtBox.hidden,#dtBox .hidden{display:none!important}.dttop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}.dtib{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.dtib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dtt{flex:1;min-width:0}.dtt b{display:block;font-size:17px}.dtt small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dtBody{flex:1;overflow-y:auto;padding:4px 12px calc(24px + env(safe-area-inset-bottom,0px))}.dtl{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden}.dti{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-top:1px solid var(--line-soft);cursor:pointer}.dti:first-child{border-top:0}.dtck{flex:none;width:24px;height:24px;border:2px solid var(--line);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}.dti.on .dtck{background:var(--accent);border-color:var(--accent);color:#fff}.dti.on .dtx{color:var(--mute);text-decoration:line-through}.dtx{flex:1;min-width:0;font-size:15px}.dtp{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card-2);color:inherit;font:inherit;cursor:pointer}#dtBody textarea{display:block;width:100%;min-height:55vh;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}.dtbtns{display:flex;gap:10px;margin-top:12px}.dtbtns button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.dtbtns .pri{background:var(--accent-soft);border-color:var(--accent)}.dtem{padding:26px 16px;text-align:center;color:var(--mute)}.dtg{padding:10px 14px 4px;font-size:12.5px;font-weight:700;color:var(--mute);background:var(--card-2)}.dtg+.dti{border-top:0}.dtm{display:block;font-size:12px;color:var(--mute);margin-top:2px}';
     document.head.appendChild(st);
-    PB=document.createElement('div'); PB.id='dtBox'; PB.className='hidden'; PB.setAttribute('role','dialog'); PB.setAttribute('aria-modal','true'); PB.setAttribute('aria-label','Micro syllabus');
-    PB.innerHTML='<div class="dttop"><button type="button" class="dtib" id="dtClose" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="dtt"><b>Micro syllabus</b><small id="dtSub"></small></div><button type="button" class="dtp" id="dtEdit">Edit</button></div><div id="dtBody"></div>';
+    PB=document.createElement('div'); PB.id='dtBox'; PB.className='hidden'; PB.setAttribute('role','dialog'); PB.setAttribute('aria-modal','true'); PB.setAttribute('aria-label','Micro-syllabus');
+    PB.innerHTML='<div class="dttop"><button type="button" class="dtib" id="dtClose" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="dtt"><b>Micro-syllabus</b><small id="dtSub"></small></div><button type="button" class="dtp" id="dtEdit">Edit</button></div><div id="dtBody"></div>';
     document.body.appendChild(PB);
     PB.addEventListener('click',function(e){
       var t=e.target, g;
@@ -21281,7 +21383,7 @@ $('sqBody').addEventListener('click',function(e){
   }
   function chRow(box,S,cc){
     var r=row('Chapter',box); r.d.classList.add('dtgo');
-    function show(){ var t=document.createElement('span'); r.v.innerHTML=''; if(cc.cn){ t.textContent=cc.cn; r.v.appendChild(t); var sm=document.createElement('small'); sm.textContent='Tap to change'; r.v.appendChild(sm); } else { t.textContent='Tap to choose'; t.className='dtmute'; r.v.appendChild(t); } }
+    function show(){ var t=document.createElement('span'); r.v.innerHTML=''; if(cc.cn){ t.textContent=cc.cn; r.v.appendChild(t); } else { t.textContent='Choose'; t.className='dtmute'; r.v.appendChild(t); } }
     RS.push(show); show(); r.d.addEventListener('click',function(){ pickChap(S,cc,null); });
   }
   /* v429.1: the SAME windows as chapter More. realOk = this chapter has its own PDF (key c:<id>) and the main script gave us the openers. */
@@ -21296,8 +21398,8 @@ $('sqBody').addEventListener('click',function(e){
     return true;
   }
   function msRow(box,S,c){
-    var r=row('Micro syllabus',box); r.d.classList.add('dtgo');
-    function show(){ if(needPick(c)){ r.v.innerHTML='<span class="dtmute">Tap to choose chapter</span>'; return; } var re=realOk('ms',c), im=moreMs(c), a=im?im.a:(re?[]:((mld()[c.k]||{}).t||[])), n=a.filter(function(t){ return t.d; }).length, t=document.createElement('span'); r.v.innerHTML=''; if(a.length) t.textContent=n+' of '+a.length+' done'; else { t.textContent='Tap to add'; t.className='dtmute'; } r.v.appendChild(t); if(im&&!re){ var sm=document.createElement('small'); sm.textContent='from More'; r.v.appendChild(sm); } }
+    var r=row('Micro-syllabus',box); r.d.classList.add('dtgo');
+    function show(){ if(needPick(c)){ r.v.innerHTML='<span class="dtmute">Choose chapter</span>'; return; } var re=realOk('ms',c), im=moreMs(c), a=im?im.a:(re?[]:((mld()[c.k]||{}).t||[])), n=a.filter(function(t){ return t.d; }).length, t=document.createElement('span'); r.v.innerHTML=''; if(a.length) t.textContent=n+' of '+a.length+' done'; else { t.textContent='Add'; t.className='dtmute'; } r.v.appendChild(t); if(im&&!re){ var sm=document.createElement('small'); sm.textContent='from More'; r.v.appendChild(sm); } }
     RS.push(show); show(); r.d.addEventListener('click',function(){ if(needPick(c)){ pickChap(S,c,function(){ if(realOk('ms',c)) realOpen('ms',c,refresh); }); return; } if(realOk('ms',c)&&realOpen('ms',c,refresh)) return; openMs(c,S,show); });
   }
   
@@ -21305,10 +21407,10 @@ $('sqBody').addEventListener('click',function(e){
     var r=row('First-read notes',box); r.d.classList.add('dtgo');
     function show(){
       var t=document.createElement('span'), i=null, no=!needPick(c)&&!realOk('fn',c); r.v.innerHTML=''; t.className='dtmute';
-      if(needPick(c)) t.textContent='Tap to choose chapter';
+      if(needPick(c)) t.textContent='Choose chapter';
       else if(no) t.textContent='Needs a chapter';
-      else { try{ i=window.mcqMore.fn(String(c.k).slice(2)); }catch(e){} if(i){ t.className=''; t.textContent='Saved · '+i.w+' words'; } else t.textContent='Tap to add'; }
-      r.d.classList.toggle('dtgo',!no); r.v.appendChild(t);
+      else { try{ i=window.mcqMore.fn(String(c.k).slice(2)); }catch(e){} if(i){ t.className=''; t.textContent='Saved'; } else t.textContent='Add'; }
+      r.d.classList.toggle('dtgo',!no); r.v.appendChild(t); if(i){ var sw=document.createElement('small'); sw.textContent=i.w+' words'; r.v.appendChild(sw); }
       if(no){ var sm=document.createElement('small'); sm.textContent='Link this PDF to one chapter'; r.v.appendChild(sm); }
     }
     RS.push(show); show();
@@ -21386,8 +21488,8 @@ $('sqBody').addEventListener('click',function(e){
   function cmRow(box,S,c){
     var r=row('Chapter map',box); r.d.classList.add('dtgo');
     function show(){
-      if(needPick(c)){ r.v.innerHTML='<span class="dtmute">Tap to choose chapter</span>'; return; } var re=realOk('cm',c), im=moreCm(c), a=re?[]:((cld()[c.k]||{}).m||[]), t=document.createElement('span'), ci=curIdx(a,S.page||1); r.v.innerHTML=''; if(im){ t.textContent=im.n+(im.n===1?' branch':' branches'); r.v.appendChild(t); if(!re){ var sm0=document.createElement('small'); sm0.textContent='from More'; r.v.appendChild(sm0); } return; }
-      if(a.length) t.textContent=a.length+(a.length===1?' section':' sections'); else { t.textContent='Tap to add'; t.className='dtmute'; }
+      if(needPick(c)){ r.v.innerHTML='<span class="dtmute">Choose chapter</span>'; return; } var re=realOk('cm',c), im=moreCm(c), a=re?[]:((cld()[c.k]||{}).m||[]), t=document.createElement('span'), ci=curIdx(a,S.page||1); r.v.innerHTML=''; if(im){ t.textContent=im.n+(im.n===1?' branch':' branches'); r.v.appendChild(t); if(!re){ var sm0=document.createElement('small'); sm0.textContent='from More'; r.v.appendChild(sm0); } return; }
+      if(a.length) t.textContent=a.length+(a.length===1?' section':' sections'); else { t.textContent='Add'; t.className='dtmute'; }
       r.v.appendChild(t); if(ci>=0){ var sm=document.createElement('small'); sm.textContent='Now: '+a[ci].x; r.v.appendChild(sm); }
     }
     RS.push(show); show(); r.d.addEventListener('click',function(){ if(needPick(c)){ pickChap(S,c,function(){ if(realOk('cm',c)) realOpen('cm',c,refresh); }); return; } if(realOk('cm',c)&&realOpen('cm',c,refresh)) return; cpanel(); var im=moreCm(c), a=(cld()[c.k]||{}).m||[]; CM={k:c.k,a:a,ed:a.length?0:1,cb:show,S:S,im:im,nm:String(S.name).replace(/\.pdf$/i,'')}; cdraw(); CB.classList.remove('hidden'); });
@@ -21767,6 +21869,7 @@ try{ /* note every change of a book on this device (the main script and the read
   };
 }catch(e){}
 var busy=false,stopF=false,curX=null,wl=null;
+  window.mcqGdBusy=function(){ return busy; }; /* 486.6 */
 function E(m,s){var e=new Error(m);if(s)e.st=s;return e}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function bar(p){var b=$('gdBar');if(!b)return;b.style.display=p<0?'none':'block';if(p>=0)$('gdBarI').style.width=Math.min(100,p)+'%'}
@@ -23869,8 +23972,19 @@ html:not(.lap) .pvnav #pvNext::before{content:"\203A";font-size:var(--fs-title);
 #npSub{overflow-wrap:anywhere}
 /* v457.7c (40b5c): reader sheets, big text on narrow phones. (1) Customise: the choices of 'Dim pages' ran off the screen ('Dark' was cut); that row of choices may now wrap. (2) Details: a long file name was squeezed into a thin column; it now goes under its label when less than 7rem is left beside it. At normal size nothing changes. CSS only. */
 #rd #rdCust .rcr #rcDim{flex-wrap:wrap;max-width:100%}
-#rd #rdDet #rdDetList .rdrow:first-child{flex-wrap:wrap}
-#rd #rdDet #rdDetList .rdrow:first-child>span{flex:1 1 7rem}
+/* v486.2: Details in two cards, Study and File */
+#rd #rdDet #rdDetList{background:none;border:0;box-shadow:none}
+#rdDetList .dth{margin:14px 6px 6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+#rd #rdDet #rdDetList .dtcard>.rdrow.dtrow{min-height:52px;box-sizing:border-box;align-items:center}
+#rd #rdDet #rdDetList .dtcard>.rdrow.dtrow>b{flex:0 1 auto;min-width:0}
+#rd #rdDet #rdDetList .dtcard>.rdrow.dtrow>span{flex:0 0 auto;margin-left:auto;white-space:nowrap}
+#rdDetList .dtcard>.dtrow>span>span,#rdDetList .dtcard>.dtrow>span>small{display:block;max-width:min(48vw,220px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rdDetList .dtcard>.dtrow>span>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-align:right}
+#rdDetList .dtcard>.dtrow::after{content:"";flex:none;width:7px;height:7px;margin-left:-6px;border:solid transparent;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#rdDetList .dtcard>.dtrow.dtgo::after{border-color:var(--mute)}
+#rdDetList .dtcard>.dtrow.dted::after{display:none}
+#rd #rdDet #rdDetList .dtcard>.rdrow.dtfile{display:block}
+#rd #rdDet #rdDetList .dtcard>.rdrow.dtfile>span{display:block;margin-top:4px;text-align:left}
 /* v457.9a (40b7a): reader View mode sheet, big text on narrow phones. The 2 layout buttons Vertical and Horizontal cannot get narrower than their words, so at 320 px with big text the second one ran off the right edge of the screen ('Horizontal' was cut). The row may now wrap: when both do not fit side by side, Horizontal goes under Vertical, each full width. At normal text size both still sit side by side, the same width as before. */
 #rd #rdSheet #rdDirs{flex-wrap:wrap;row-gap:3px}
 /* v457.10a (40b8a): Settings > Backup and sync, Google Drive and GitHub boxes, big text on narrow phones (measured at 320 px, text 175%). (1) The text boxes (Client ID, GitHub username, repository, branch, folder) have the global min-width:10em, which is 280 to 298 px at that text size, so they stuck out 26 to 44 px past the card (the Client ID box even past the screen); the min-width is now 0 inside these 2 boxes and they keep width 100% of the card. (2) The button rows (Connect Google Drive and Check cloud, Sync now and Get removed books back, Save and Test GitHub) did not wrap: each button was squeezed into a tall pill with 3 or 4 lines of text, and the second GitHub button ran past the screen. A row may now wrap and a button wants at least 7.5rem, so when 2 do not fit side by side the second goes under the first, each full width. At normal text size nothing changes (checked at 390 and 320 px: same positions and sizes). CSS only. */
@@ -25633,16 +25747,9 @@ button.bprog:disabled{opacity:1}
 .bprog::after{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;opacity:.22;transform-origin:0 50%;pointer-events:none;animation:bpcreep 60s ease-out forwards}
 .bprog.bpend::after{animation:none;transform:scaleX(var(--pr));opacity:0;transition:transform .2s ease-out,opacity .2s .22s}
 @keyframes bpcreep{0%{transform:scaleX(0)}3%{transform:scaleX(.35)}15%{transform:scaleX(.65)}45%{transform:scaleX(.85)}100%{transform:scaleX(.95)}}
-/* 469.4a: skeleton handoff */
+/* 485.1: striped loading placeholder removed */
 @media (prefers-reduced-motion:no-preference){
-.rdcp::after,#rdStage::after{content:"";position:absolute;inset:0;z-index:2;box-sizing:border-box;border:24px solid #fff;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%) 0 0/220% 100%,repeating-linear-gradient(#e6e6e6 0 10px,#fff 10px 26px);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}
-.rdcp:not(.got)::after,#rdStage.rdskel::after{opacity:1;visibility:visible;transition:none;animation:skshim 1.2s linear infinite}
-#rd[data-bg="p"] :is(.rdcp,#rdStage)::after,#rd[data-bg="e"] :is(.rdcp,#rdStage)::after{mix-blend-mode:multiply}
-#rd[data-bg="n"] :is(.rdcp,#rdStage)::after{filter:invert(1)}
-#pmspin.spin:not([hidden]){display:block;width:150px;height:190px;margin-inline:auto;box-sizing:border-box;border:16px solid var(--card);border-radius:12px;box-shadow:var(--sh-1);background:linear-gradient(100deg,transparent 35%,var(--card) 50%,transparent 65%) 0 0/220% 100%,repeating-linear-gradient(var(--line-soft) 0 9px,var(--card) 9px 22px);animation:skshim 1.2s linear infinite;transform:none}
-#pmspin>*,#pmspin::before,#pmspin::after{display:none}
 #pmresult:not([hidden]){animation:skin .22s ease-out}
-@keyframes skshim{from{background-position:120% 0,0 0}to{background-position:-20% 0,0 0}}
 @keyframes skin{from{opacity:0}}
 }
 /* 469.4b: liquid heart */
@@ -26010,6 +26117,14 @@ html[data-ui="glass"] #akSheet .aksh-h{margin-left:calc(-16px*var(--ds,1))!impor
 #qtQPaste>summary::-webkit-details-marker,#qsSoPaste>summary::-webkit-details-marker{display:none}
 #qtQPaste>summary::after,#qsSoPaste>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--c-text-mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 #qtQPaste[open]>summary::after,#qsSoPaste[open]>summary::after{transform:rotate(-135deg)}
+/* v485.2: one quiet ring on a page still loading after 400ms. .rdq = only pages near the screen, so a long book never runs hundreds. */
+#rd :is(.rdcp.rdq:not(.got),#rdPkPage:not(.got),#rdStage.rdskel)::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;border:3px solid rgba(127,127,127,.3);border-top-color:color-mix(in srgb,var(--accent) 75%,#000);border-radius:50%;pointer-events:none;opacity:0;animation:k485in 1ms .4s forwards,rdSpin .8s linear infinite}
+#rd[data-bg="n"] :is(.rdcp.rdq:not(.got),#rdPkPage:not(.got),#rdStage.rdskel)::after{border-top-color:color-mix(in srgb,var(--accent) 60%,#fff)}
+#rd #rdPkPage:not(.got) canvas{animation:k485out 1ms .4s forwards}
+#rd #rdScroll:has(>#rdLoad:not(.hidden)) :is(.rdcp,#rdStage)::after{display:none}
+@keyframes k485in{to{opacity:1}}
+@keyframes k485out{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#rd :is(.rdcp.rdq:not(.got),#rdPkPage:not(.got),#rdStage.rdskel)::after{animation:k485in 1ms .4s forwards}}
 </style>
 <script type="text/js-worker" id="pmengine">
 // Offline: every engine download is kept in IndexedDB and read from there next time.
@@ -27192,6 +27307,8 @@ pillEl.onclick = () => {
   openTool();
 };
 window.mcqPdfMd = files => { openTool(); if (files) add(files); };
+// 486.5: true while a reload would lose a job or a result, so sync waits
+window.mcqPdfMdBusy = () => pending().length > 0 || unseen === 'ready' || !!unsaved();
 document.getElementById('lapNav').addEventListener('click', e => { if (e.target.closest?.('button[data-ln="pdfmd"]')) openTool(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && isOpen() && document.getElementById('dlgModal').classList.contains('hidden')) { e.preventDefault(); closeTool(); } });
 })();
@@ -30310,7 +30427,17 @@ function ntpMove(c,name){
     }catch(e){ done(); }
   });
 }
-function ntpShow(c,blob){ var name=ntpOwn(c); if(c.fn) (window.mcqFnBooks=window.mcqFnBooks||{})[name]={sid:c.sid,cid:c.cid}; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=blob; window.mcqBkMemSet(name,blob); var bg=root.classList.contains('ntr-bg'); ntpDue=false; ntpWait(); close(); if(bg) return ntpSay((c.fn?'First-read notes':'Notes')+' ready: '+c.cn); (c.fn?Promise.resolve():ntpMove(c,name)).then(function(){ window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ window.mcqReader.open(name); }finally{ window.mcqRdPend=null; } }); }
+function ntpShow(c,blob){ var name=ntpOwn(c); if(c.fn) (window.mcqFnBooks=window.mcqFnBooks||{})[name]={sid:c.sid,cid:c.cid}; (window.mcqNtPdf=window.mcqNtPdf||{})[name]=blob; window.mcqBkMemSet(name,blob); var bg=root.classList.contains('ntr-bg'); ntpDue=false; ntpWait(); close(); if(bg) return ntpSay((c.fn?'First-read notes':'Notes')+' ready: '+c.cn); (c.fn?Promise.resolve():ntpMove(c,name)).then(function(){ ntpRead(c,name); }); }
+/* 486.1: opens the notes PDF. From an open book it swaps to the notes, and Back reopens that book and page (mcqFnRet.n, hook in realClose) */
+function ntpRead(c,name){
+  var R=window.mcqReader;
+  function go(){ window.mcqRdPend={b:name,s:c.sid,c:c.cid}; try{ R.open(name); }finally{ window.mcqRdPend=null; } }
+  if(!R.isOpen()){ if(window.mcqFnRet&&window.mcqFnRet.n) window.mcqFnRet=null; return go(); }
+  if(R.cur()===name) return;
+  var ret=(window.mcqFnBooks&&window.mcqFnBooks[R.cur()])?window.mcqFnRet:{b:R.cur(),p:R.page(),c:R.chap()};
+  if(ret) ret.n=name;
+  window.mcqFnRet=null; R.close(); var i=0, iv=setInterval(function(){ if(!R.isOpen()){ clearInterval(iv); window.mcqFnRet=ret; go(); } else if(++i>60) clearInterval(iv); },200);
+}
 /* 476.4: one clean wait screen while a notes PDF is made; pages stay laid out underneath */
 function ntpSay(m){ var t=window.mcqToast||window.qToast; if(t) t(m); }
 function ntpWait(msg,f){
@@ -30339,7 +30466,7 @@ function open(c){
 function close(){
   if(!root) return; var bg=root.classList.contains('ntr-bg');
   if(!bg&&($('ntpWait')||(ntpDue&&list.length))){ /* 476.6, 476.7: keep preparing, or start after a save */
-    var fresh=!$('ntpWait'), back2=ctx&&ctx.back; ntpDue=false; if(fresh) remember(); root.classList.add('ntr-bg'); if(ctx) ctx.back=null;
+    var fresh=!$('ntpWait'), back2=ctx&&ctx.back; ntpDue=false; if(fresh) remember(); root.classList.add('ntr-bg'); root.syT=Date.now(); if(ctx) ctx.back=null;
     if(fresh){ ntpWait('Laying out pages\u2026'); if(laying) toPdf=true; else setTimeout(makePdf,60); }
     ntpSay(fresh?'Preparing your notes in the background':'Still preparing. You can carry on.'); if(back2) back2(); return; }
   ntpWait(); toPdf=false; printDone(); $('ntrHl').classList.add('hidden'); if(!bg) remember(); laying=false; tok++; root.classList.remove('ntr-bg'); root.classList.add('hidden'); $('ntrPages').innerHTML='';
