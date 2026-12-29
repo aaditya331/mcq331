@@ -2,6 +2,21 @@
 USER: free plan (6 hour wait at the limit). One small build per "Next" or "Continue"; split big ones into a and b.
 Say the changes in a few lines before editing and keep replies small. Bugs he reports from the phone go first.
 
+GOAL 487 (his report 28 Dec, PDF reader: scrolling lags, it is slow, a page never loads; on "next" do the first one
+not DONE, then mark it). Files: index_v487_N.html.
+Vision: reading feels like an official PDF app: pages appear fast, scrolling never stutters, nothing stays stuck.
+Same looks and controls; break nothing.
+487.1 DONE (check on phone): Full page view (pkShow, fpDraw) never loaded after the highlight colour picker was used
+(both used var PK; the view is now FP). One drawing at a time, screen-sized first (sharper only after zoom), memory
+freed, pages behind wait, "Try again" button.
+487.2 NEXT: smooth scrolling (likely causes, not yet measured). (a) Paper and Eye comfort put mix-blend-mode:multiply
+on every page canvas: tint the picture once while drawing instead (contDo preview and sharp, tilePump, fpDraw),
+redraw on theme change, check no copy/export reads those canvases. (b) non-passive touchmove on #rdScroll
+(long-press) and #rdPkScroll (pinch) makes each swipe wait for drawing: block only while really selecting or
+pinching, keeping both working on a phone.
+487.3 TODO: speed. Prepare the next page early and keep recent ones, lighter drawing while scrolling fast. Books over
+24 MB: openPdf requestDataRange has no .catch, so one failed read hangs the page forever (retry, then whole()).
+
 GOAL 486 (his request 28 Dec, screenshot of the reader's Details sheet; DO FIRST). Files: index_v486_N.html.
 Vision: the Details sheet (#rdDet: showDetails + mcqDt.rows) looks like a premium app. Clear groups, matching rows,
 nothing wraps badly. NO new windows, only links to existing ones. Don't break anything.
@@ -21,6 +36,7 @@ result (mcqPdfMdBusy, read by syBusy and the sync pill). 'Could not draw the pag
 486.10 DONE (check on 2+ devices): sync also waits for a backup being made, saved or uploaded (mcqBakBusy).
 486.11 DONE (check on 2+ devices): sync also waits for Link books folder (mcqBfBusy).
 486.12 DONE: parse() reads Q.2 / Q.No. 2 / Q2 without punctuation (they merged questions) and Answer: Option B.
+486.13 DONE: optBullets() lets parse() and the Word export read "- A)" bulleted options.
 
 GOAL 485 (phone screenshot 28 Dec; after 486; on "next" do the first one not DONE, then mark it). File: index_v485_N.html.
 Vision: no striped loading animation anywhere. A drawn page is never covered. A loading page is quiet blank paper in the
@@ -3171,7 +3187,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 486.12</p>
+    <p id="appBuild">Build 487.1</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -4036,8 +4052,20 @@ async function extractDocx(file){
   s=s.replace(/\r\n/g,'\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n');
   return s.trim();
 }
+/* 486.13: "- A) ..." bullets are options, only where a question has no plain option lines (bulleted statements above A) B) stay text) */
+function optBullets(ls){
+  var OPT=/^\s*(?:\*\*|__)?\(?[A-Ea-e](?:\)|\.(?![A-Za-z]\.))/, BUL=/^\s*[-*•●◦]\s+(?=(?:\*\*|__)?\(?[A-Ea-e](?:\)|\.(?![A-Za-z]\.)))/,
+      QN=/^\s*(?:#{1,6}\s*)?(?:\*\*|__)?(?:q(?:uestion)?\s*\.?\s*(?:(?:no|n)\s*\.?\s*)?\d+|\d+\s*[.)](?!\d))/i,
+      END=/^\s*(?:\*\*|__)?(?:(?:correct\s+)?ans(?:wer)?\s*[=:\-]|explanation\s*:|why\s)/i, i, j, e, k;
+  for(i=0;i<ls.length;i=j){
+    for(j=i+1;j<ls.length&&!QN.test(ls[j]);j++);
+    for(e=i;e<j&&!END.test(ls[e]);e++);
+    if(!ls.slice(i,e).some(function(x){return OPT.test(x)})) for(k=i;k<e;k++) ls[k]=ls[k].replace(BUL,'');
+  }
+  return ls;
+}
 function parse(text){
-  var lines=text.replace(/\r/g,'').split('\n'),out=[],cur=null,last=null,bad=0,m,cont=null;
+  var lines=optBullets(text.replace(/\r/g,'').split('\n')),out=[],cur=null,last=null,bad=0,m,cont=null;
   function close(){
     if(!cur) return;
     if(!cur.ans&&cur.atxt){ var key=function(x){ return String(x).replace(/[*_.\s]+/g,'').toLowerCase(); }; cur.opts.forEach(function(o){ if(key(o.t)===key(cur.atxt)) cur.ans=o.k; }); }
@@ -4370,7 +4398,7 @@ async function doSaveDocx(x){
     for(var z=0;z<keys.length;z++) bytes[keys[z]]=new Uint8Array(await recs[keys[z]].b.arrayBuffer());
     /* lines and their roles */
     var st={cur:false,nopts:0,num:'',slot:null}, items=[];
-    x.src.replace(/\r/g,'').split('\n').forEach(function(raw){
+    optBullets(x.src.replace(/\r/g,'').split('\n')).forEach(function(raw){
       var l=raw.trim(); if(!l||l.indexOf('```')===0) return;
       var start=dxStep(l,st);
       items.push({t:l,slot:st.slot,num:st.num,start:start,qs:start&&st.slot==='Q'});
@@ -14018,7 +14046,7 @@ window.hubSync=function(id){
   <style id="pshowCss">#edPShow.on{color:var(--accent)}</style><div id="rdEdBot"><div class="edg g-ed"><button type="button" data-t="para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Edit text</span></button><button type="button" data-t="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7 16h6"/><path d="M18 14v6M15 17h6"/></svg><span>Add text</span></button><button type="button" id="edImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button><button type="button" id="edPShow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><path d="M8 15l3-3 2 2 3-3"/></svg><span>Show pictures</span></button></div><div class="edg g-an"><button type="button" data-t="hl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Highlight</span></button><button type="button" data-t="ul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg><span>Underline</span></button><button type="button" data-t="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Pen</span></button><button type="button" data-t="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M5 14l8-8 6 6-6 6H8z"/></svg><span>Eraser</span></button></div><div class="edtabs" role="tablist"><button type="button" role="tab" data-tab="ed" aria-selected="true">Edit</button><button type="button" role="tab" data-tab="an" aria-selected="false">Annotate</button></div></div>
   <div class="rdbb" id="rdBB"><button type="button" id="bbView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View mode</span></button><button type="button" id="bbEdit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Edit</span></button><button type="button" id="bbPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Annotate</span></button><button type="button" id="bbManage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></svg><span>Manage</span></button><button type="button" id="bbMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button></div>
   <div class="rdmenu rdsheet hidden" id="rdMenu" role="dialog" aria-label="More"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">More</div><button class="rdx" id="rdMenuClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><button class="rdb" type="button" id="rdMCust">Customise reader</button><button class="rdb hidden" type="button" id="rdMFn">First-read options</button></div><div class="rcg"><button class="rdb hidden" type="button" id="rdMSave">Save to original file</button><button class="rdb hidden" type="button" id="rdMMerge">Write marks into the book</button><button class="rdb hidden" type="button" id="rdMExport">Download PDF with marks</button></div><div class="rcg"><button class="rdb dng hidden" type="button" id="rdMClear">Remove my marks</button><button class="rdb dng hidden" type="button" id="rdMRestore">Restore the original book</button></div><p id="rdMNote"></p></div></div>
-  <div id="rdPkBtn" class="fpw hidden"><button type="button" class="fpw-btn" aria-label="See full page"><svg viewBox="0 0 24 24"></svg><span class="fpw-lbl">See full page</span></button></div><div id="rdPeek" class="hidden" role="dialog" aria-modal="true" aria-label="Full page"><div class="pkbar"><button type="button" class="btn" id="rdPkClose">Back to columns</button><span class="pknav"><button type="button" id="rdPkPrev" aria-label="Previous page">‹</button><b id="rdPkNum"></b><button type="button" id="rdPkNext" aria-label="Next page">›</button></span></div><div id="rdPkScroll" tabindex="0"><div class="rdcp" id="rdPkPage"><canvas id="rdPkCv" width="0" height="0"></canvas><div id="rdPkText"></div></div></div></div>
+  <div id="rdPkBtn" class="fpw hidden"><button type="button" class="fpw-btn" aria-label="See full page"><svg viewBox="0 0 24 24"></svg><span class="fpw-lbl">See full page</span></button></div><div id="rdPeek" class="hidden" role="dialog" aria-modal="true" aria-label="Full page"><div class="pkbar"><button type="button" class="btn" id="rdPkClose">Back to columns</button><span class="pknav"><button type="button" id="rdPkPrev" aria-label="Previous page">‹</button><b id="rdPkNum"></b><button type="button" id="rdPkNext" aria-label="Next page">›</button></span></div><div id="rdPkScroll" tabindex="0"><div class="rdcp" id="rdPkPage"><canvas id="rdPkCv" width="0" height="0"></canvas><div id="rdPkText"></div><button type="button" id="rdPkFail" class="rdb pri hidden"></button></div></div></div>
   <div id="cpEd" class="hidden" role="dialog" aria-label="Crop pages"><div class="cph"><button type="button" id="cpBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cpt"><b>Crop pages</b><small>Applies to every page of this book</small></div><button type="button" id="cpReset">Reset</button></div><div class="cps" id="cpStage"><div class="cpb" id="cpBox"><canvas id="cpCv"></canvas><i class="cpd" id="cpDt"></i><i class="cpd" id="cpDb"></i><i class="cpd" id="cpDl"></i><i class="cpd" id="cpDr"></i><i class="cpd" id="cpOv"></i><b class="cpl h" id="cpLt" data-k="vt" tabindex="0" role="slider" aria-label="Header cut"><u>Header</u></b><b class="cpl h" id="cpLb" data-k="vb" tabindex="0" role="slider" aria-label="Footer cut"><u>Footer</u></b><b class="cpl v l" id="cpLl" data-k="trl" tabindex="0" role="slider" aria-label="Left margin"><u>Margin</u></b><b class="cpl v r" id="cpLr" data-k="trr" tabindex="0" role="slider" aria-label="Right margin"><u>Margin</u></b><b class="cpl v" id="cpLs" data-k="sp" tabindex="0" role="slider" aria-label="Column split"><u>Split</u></b></div><p id="cpWait">Loading page&hellip;</p></div><div class="cpn"><button type="button" id="cpPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="cpPg">Page 1</span><button type="button" id="cpNext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="cphint" id="cpHintT"></p><div class="cpc"><button type="button" id="cpTc" aria-pressed="false">Two columns</button><button type="button" id="cpTh" aria-pressed="false">Header and footer</button><button type="button" id="cpTw" aria-pressed="false">Keep this page whole</button></div><div class="cpv" id="cpVals"><label class="cpq"><span>Top</span><input type="range" id="cpRt" data-k="vt" min="0" max="40" step="1" value="0"><b id="cpVt">0%</b></label><label class="cpq"><span>Bottom</span><input type="range" id="cpRb" data-k="vb" min="0" max="40" step="1" value="0"><b id="cpVb">0%</b></label><label class="cpq"><span>Left</span><input type="range" id="cpRl" data-k="trl" min="0" max="15" step="1" value="0"><b id="cpVl">0%</b></label><label class="cpq"><span>Right</span><input type="range" id="cpRr" data-k="trr" min="0" max="15" step="1" value="0"><b id="cpVr">0%</b></label><label class="cpq"><span>Split</span><input type="range" id="cpRs" data-k="sp" min="30" max="70" step="1" value="50"><b id="cpVs">50%</b></label></div><div class="cpa"><button type="button" id="cpAuto">Find header and footer</button><button type="button" id="cpFind">Find 2-column pages</button></div><details class="cpm" id="cpMore"><summary>More options</summary><label class="cpr"><span>Overlap<small>A word at the split is not lost</small></span><b id="cpOvV">2%</b><input type="range" id="cpOvR" min="0" max="6" step="1" value="2"></label><label class="cpr"><span>Column width<small>Narrower means smaller text</small></span><b id="cpCwV">100%</b><input type="range" id="cpCwR" min="50" max="100" step="10" value="100"></label></details><div class="cpf"><button type="button" id="cpOk">Apply</button></div></div>
 <div class="rdsheet hidden" id="rdSheet" role="dialog" aria-label="View mode"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">View mode</div><button class="rdx" id="rdSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h4>Layout</h4><div class="rdgrp"><div id="rdDirs"><button type="button" data-d="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>Vertical</button><button type="button" data-d="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Horizontal</button></div><label class="rdwk"><span>Page by page<small>One page at a time instead of scrolling</small></span><input type="checkbox" id="rdPbp"></label><div class="rdwk" id="cpRow"><span>Crop pages<small id="cpHint">Cut columns, headers and footers</small></span><button type="button" id="cpOpen">Edit</button></div><label class="rdwk cpOld"><span>Columns (cut each page in 2)<small>For books with 2 columns. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdCols"></label><div class="rdct hidden cpOld" id="rdColTune"><div class="rdwk rdprev"><span>Preview<small id="rdCtPg">Page 1</small></span><canvas id="rdCtPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>This page<small id="rdCtWhHint">Page 1 is cut in 2</small></span><button type="button" id="rdCtWhole">Whole page</button></div><div class="rdwk"><span>Find two column pages<small id="rdCtFdHint">Other pages stay whole</small></span><button type="button" id="rdCtFind">Scan</button></div><div class="rdfd hidden"><i id="rdCtFdBar"></i></div><div class="rdwk"><span>Split at<small>Where each page is cut</small></span><div class="rdstp"><button type="button" data-ck="sp" data-cd="-1" aria-label="Split at: less">−</button><b id="rdCt_sp">0%</b><button type="button" data-ck="sp" data-cd="1" aria-label="Split at: more">+</button></div></div><div class="rdwk"><span>Overlap<small>A word at the cut is not lost</small></span><div class="rdstp"><button type="button" data-ck="ov" data-cd="-1" aria-label="Overlap: less">−</button><b id="rdCt_ov">0%</b><button type="button" data-ck="ov" data-cd="1" aria-label="Overlap: more">+</button></div></div><div class="rdwk"><span>Outer margins<small>Makes text bigger</small></span><div class="rdstp"><button type="button" data-ck="tr" data-cd="-1" aria-label="Outer margins: less">−</button><b id="rdCt_tr">0%</b><button type="button" data-ck="tr" data-cd="1" aria-label="Outer margins: more">+</button></div></div><div class="rdwk rdct-cw"><span>Column width<small>Narrower means smaller text</small></span><div class="rdstp"><button type="button" data-ck="cw" data-cd="-10" aria-label="Column width: less">−</button><b id="rdCt_cw">100%</b><button type="button" data-ck="cw" data-cd="10" aria-label="Column width: more">+</button></div></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdCtReset">Reset</button></div></div><label class="rdwk cpOld"><span>Cut headers and footers<small>Hides the top and bottom strip of each page. Highlight, draw and edit as usual.</small></span><input type="checkbox" id="rdTrim"></label><div class="rdwk hidden cpOld" id="rdTrimRow"><span>Top and bottom cut<small id="rdTrimHint">Top 6% · Bottom 5%</small></span><button type="button" id="rdTrimAdj">Adjust</button></div></div><h4>Theme</h4><div class="rdgrp"><div id="rdBgs"><button type="button" data-bg="o"><i>Aa</i>Original</button><button type="button" data-bg="p"><i>Aa</i>Paper</button><button type="button" data-bg="e"><i>Aa</i>Eye comfort</button><button type="button" data-bg="n"><i>Aa</i>Night</button></div></div><h4>Options</h4><div class="rdgrp"><label class="rdwk"><span>Keep screen on<small>The screen will not dim while you read</small></span><input type="checkbox" id="rdWake"></label><label class="rdwk"><span>Crisp text<small>For scanned pages: darkens faint letters</small></span><input type="checkbox" id="rdCrisp"></label><label class="rdwk" style="display:none"><span>Full screen<small>Hides the browser address bar</small></span><input type="checkbox" id="rdFs"></label></div><div id="rdTrimPg" class="hidden"><div class="rdhd"><button class="rdx" id="rdTrBack" type="button" aria-label="Back to View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rdstitle">Top and bottom cut</div><button class="rdx" id="rdTrX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rdgrp"><div class="rdwk rdprev"><span>Preview<small id="rdTrPgn">Page 1</small></span><canvas id="rdTrPrev" width="208" height="294" role="img" aria-label="Preview of the cut on the current page"></canvas></div><div class="rdwk"><span>Top cut<small>Hides the strip above the text</small></span><b class="rdtrv" id="rdTr_vt">6%</b></div><input class="rdtrr" type="range" id="rdTrVt" min="0" max="40" step="1" value="6" aria-label="Top cut"><div class="rdwk"><span>Bottom cut<small>Hides the strip below the text</small></span><b class="rdtrv" id="rdTr_vb">5%</b></div><input class="rdtrr" type="range" id="rdTrVb" min="0" max="40" step="1" value="5" aria-label="Bottom cut"><div class="rdwk"><span>Auto<small id="rdTrAuHint">Reads 8 pages</small></span><button type="button" id="rdTrAuto">Scan</button></div><div class="rdfd hidden"><i id="rdTrAuBar"></i></div><div class="rdwk"><span>This book<small>Back to the defaults</small></span><button type="button" id="rdTrReset">Reset</button></div></div></div></div></div>
   <div class="rdsheet hidden" id="rdDet" role="dialog" aria-label="Details"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">Details</div><button class="rdx" id="rdDetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="rdDetList"></div></div></div>
@@ -15688,52 +15716,70 @@ function colFindTap(){
   }).catch(function(){ fin('Could not read the pages.'); });
 }
 /* v464.8d4d: quick look at a figure in Columns view. A layer shows the WHOLE real page over the reader; the columns, zoom and scroll place underneath are not touched. */
-var PK={n:0,t:0,w:0,fw:0};
+var FP={n:0,t:0,w:0,fw:0};
 function pkOn(){ return !$('rdPeek').classList.contains('hidden'); }
-function pkClose(){ $('rdPeek').classList.add('hidden'); PK.t++; }
+/* v487.1: one drawing at a time. State is FP: PK belongs to the colour picker, and sharing the name left pages stuck. */
+function fpStop(){ clearTimeout(FP.hq); clearTimeout(FP.wt); if(FP.task){ try{ FP.task.cancel(); }catch(e){} FP.task=null; } if(FP.pg){ try{ FP.pg.cleanup(); }catch(e){} FP.pg=null; } $('rdPkFail').classList.add('hidden'); }
+function pkClose(){ var was=pkOn(); $('rdPeek').classList.add('hidden'); FP.t++; if(!was) return; fpStop(); var c=$('rdPkCv'); c.width=c.height=0; RHOLD=0; rqKick(); }
+function fpFail(msg){ var b=$('rdPkFail'); b.textContent=msg; b.classList.remove('hidden'); }
+function fpWidth(v,w){ return Math.min(w,2200,Math.sqrt(6e6*v.width/v.height)); }
+function fpDraw(pg,t,w){
+  var v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:fpWidth(v0,w)/v0.width}), cv=document.createElement('canvas'), cx;
+  cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height); cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+  var task=FP.task=pg.render({canvasContext:cx,viewport:vp});
+  return task.promise.then(function(){ if(t!==FP.t) return false; FP.task=null; var old=$('rdPkCv'); cv.id='rdPkCv'; old.replaceWith(cv); old.width=old.height=1; return true; },
+    function(e){ if(FP.task===task) FP.task=null; throw e; });
+}
+function fpSharp(){ /* sharper only after a zoom, once the view rests */
+  var cv=$('rdPkCv'), pg=FP.pg; if(!pg||!pkOn()||!cv.width) return; if(FP.task){ FP.hq=setTimeout(fpSharp,300); return; }
+  var w=fpWidth(pg.getViewport({scale:1}),FP.w*Math.min(devicePixelRatio||1,3)); if(cv.width<w*0.85) fpDraw(pg,FP.t,w).catch(function(){});
+}
 function colPkUi(){ var on=colOn(); /* v464.8g3f: Columns only. Cut alone also sets S.colcut, but 'Back to columns' makes no sense there. */ $('rdPkBtn').classList.toggle('hidden',!on); if(!on) pkClose(); }
 function pkShow(n){
-  if(!(S&&S.colcut&&S.doc&&S.doc.real)) return; var N=S.colcut.real, t=++PK.t, sc=$('rdPkScroll'); n=Math.max(1,Math.min(N,n)); PK.n=n; $('rdPkText').textContent='';
+  if(!(S&&S.colcut&&S.doc&&S.doc.real)) return; var N=S.colcut.real, t=++FP.t, sc=$('rdPkScroll'); n=Math.max(1,Math.min(N,n)); fpStop(); FP.n=n; $('rdPkText').textContent='';
   $('rdPeek').classList.remove('hidden'); $('rdPkNum').textContent=n+' / '+N; $('rdPkPrev').disabled=n<=1; $('rdPkNext').disabled=n>=N;
   $('rdPkPage').classList.remove('got'); /* v485.2: loading */
+  rqHold(20000); tileStop(); /* v487.1: the pages behind wait */
+  FP.wt=setTimeout(function(){ if(t===FP.t) fpFail('Taking too long. Try again'); },12000);
   S.doc.real.getPage(n).then(function(pg){
-    var v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2200,Math.round(innerWidth*(devicePixelRatio||1)*2.5))/v0.width}), cv=document.createElement('canvas'), cx;
-    cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height); cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
-    if(!$('rdPkCv').width){ var p=$('rdPkPage'), w=Math.max(160,Math.min(sc.clientWidth-16,(sc.clientHeight-16)*v0.width/v0.height,960)); p.style.width=w+'px'; p.style.height=Math.round(w*v0.height/v0.width)+'px'; } /* v485.2: blank paper for the first open */
-    return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){ if(t!==PK.t) return; cv.id='rdPkCv'; $('rdPkCv').replaceWith(cv); $('rdPkPage').classList.add('got'); PK.vw=v0.width; pkText(pg,t); PK.fw=pkFit(); pkSize(PK.fw); sc.scrollTop=sc.scrollLeft=0; sc.focus({preventScroll:true}); });
-  }).catch(function(){ if(t===PK.t) $('rdPkPage').classList.add('got'); try{ qToast('This page could not be shown.'); }catch(e){} });
+    if(t!==FP.t) return; FP.pg=pg;
+    var v0=pg.getViewport({scale:1}), w=Math.max(160,Math.min(sc.clientWidth-16,(sc.clientHeight-16)*v0.width/v0.height,960));
+    if(!$('rdPkCv').width){ var p=$('rdPkPage'); p.style.width=w+'px'; p.style.height=Math.round(w*v0.height/v0.width)+'px'; } /* v485.2: blank paper for the first open */
+    return fpDraw(pg,t,Math.round(w*Math.min(devicePixelRatio||1,3))).then(function(ok){ if(!ok) return; clearTimeout(FP.wt); $('rdPkFail').classList.add('hidden'); $('rdPkPage').classList.add('got'); FP.vw=v0.width; pkText(pg,t); FP.fw=pkFit(); pkSize(FP.fw); sc.scrollTop=sc.scrollLeft=0; sc.focus({preventScroll:true}); });
+  }).catch(function(){ if(t!==FP.t) return; clearTimeout(FP.wt); var c=$('rdPkCv'); c.width=c.height=0; $('rdPkPage').classList.add('got'); fpFail('Could not load this page. Try again'); });
 }
 function pkText(pg,t){ pg.getTextContent().then(function(tc){ /* 467.6: invisible selectable text over the picture */
-  if(t!==PK.t) return; var v=pg.getViewport({scale:1}), V=v.transform, cx=document.createElement('canvas').getContext('2d'), f=document.createDocumentFragment(); cx.font='100px serif';
+  if(t!==FP.t) return; var v=pg.getViewport({scale:1}), V=v.transform, cx=document.createElement('canvas').getContext('2d'), f=document.createDocumentFragment(); cx.font='100px serif';
   tc.items.forEach(function(it){ if(it.str){ var a=it.transform, x=V[0]*a[4]+V[2]*a[5]+V[4], y=V[1]*a[4]+V[3]*a[5]+V[5], r=Math.atan2(V[1]*a[0]+V[3]*a[1],V[0]*a[0]+V[2]*a[1]), h=Math.hypot(V[0]*a[2]+V[2]*a[3],V[1]*a[2]+V[3]*a[3]), m=cx.measureText(it.str).width*h/100, e=document.createElement('span');
     e.textContent=it.str; e.style.cssText='left:'+(x+Math.sin(r)*h*.8)/v.width*100+'%;top:'+(y-Math.cos(r)*h*.8)/v.height*100+'%;font-size:calc(var(--k)*'+h+'px);transform:rotate('+r+'rad) scaleX('+(m?it.width/m:1)+')'; f.appendChild(e); }
     if(it.hasEOL) f.appendChild(document.createElement('br')); });
   $('rdPkText').replaceChildren(f); }).catch(function(){}); }
-function pkFit(){ var sc=$('rdPkScroll'), cv=$('rdPkCv'), p=$('rdPkPage'); p.style.width=p.style.height='0px'; var w=sc.clientWidth-16; if(cv.width&&cv.height) w=Math.min(w,(sc.clientHeight-16)*cv.width/cv.height); return Math.max(160,Math.min(w,960)); } /* 467.4: the whole page, width and height */
-function pkSize(w){ var p=$('rdPkPage'), cv=$('rdPkCv'); if(!cv.width) return; PK.w=w; p.style.width=w+'px'; p.style.height=Math.round(w*cv.height/cv.width)+'px'; $('rdPkText').style.setProperty('--k',w/(PK.vw||w)); }
+function pkFit(){ var sc=$('rdPkScroll'), cv=$('rdPkCv'), p=$('rdPkPage'); if(!cv.width) return FP.fw; p.style.width=p.style.height='0px'; var w=sc.clientWidth-16; if(cv.width&&cv.height) w=Math.min(w,(sc.clientHeight-16)*cv.width/cv.height); return Math.max(160,Math.min(w,960)); } /* 467.4: the whole page, width and height */
+function pkSize(w){ var p=$('rdPkPage'), cv=$('rdPkCv'); if(!cv.width) return; FP.w=w; p.style.width=w+'px'; p.style.height=Math.round(w*cv.height/cv.width)+'px'; $('rdPkText').style.setProperty('--k',w/(FP.vw||w)); clearTimeout(FP.hq); FP.hq=setTimeout(fpSharp,350); }
 function pkZoom(w,x,y){
   var sc=$('rdPkScroll'), p=$('rdPkPage'), r=p.getBoundingClientRect(); if(!r.width) return; var u=(x-r.left)/r.width, v=(y-r.top)/r.height;
-  pkSize(Math.max(PK.fw*.4,Math.min(PK.fw*4,w))); r=p.getBoundingClientRect(); sc.scrollLeft+=r.left+u*r.width-x; sc.scrollTop+=r.top+v*r.height-y;
+  pkSize(Math.max(FP.fw*.4,Math.min(FP.fw*4,w))); r=p.getBoundingClientRect(); sc.scrollLeft+=r.left+u*r.width-x; sc.scrollTop+=r.top+v*r.height-y;
 }
 (function(){
   var box=$('rdPeek'), btn=$('rdPkBtn'), sc=$('rdPkScroll'), d0=0, w0=0;
   var gap=function(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); };
   btn.addEventListener('click',function(){ if(S) pkShow(colPg()); });
   $('rdPkClose').addEventListener('click',pkClose);
-  $('rdPkPrev').addEventListener('click',function(){ pkShow(PK.n-1); });
-  $('rdPkNext').addEventListener('click',function(){ pkShow(PK.n+1); });
-  sc.addEventListener('dblclick',function(e){ if($('rdPkPage').contains(e.target)){ getSelection().removeAllRanges(); pkZoom(PK.w>PK.fw*1.05?PK.fw:PK.fw*2,e.clientX,e.clientY); } });
-  sc.addEventListener('wheel',function(e){ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); pkZoom(PK.w*Math.exp(-Math.max(-50,Math.min(50,e.deltaY))*.005),e.clientX,e.clientY); },{passive:false});
+  $('rdPkFail').addEventListener('click',function(){ pkShow(FP.n); });
+  $('rdPkPrev').addEventListener('click',function(){ pkShow(FP.n-1); });
+  $('rdPkNext').addEventListener('click',function(){ pkShow(FP.n+1); });
+  sc.addEventListener('dblclick',function(e){ if($('rdPkPage').contains(e.target)){ getSelection().removeAllRanges(); pkZoom(FP.w>FP.fw*1.05?FP.fw:FP.fw*2,e.clientX,e.clientY); } });
+  sc.addEventListener('wheel',function(e){ if(!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); pkZoom(FP.w*Math.exp(-Math.max(-50,Math.min(50,e.deltaY))*.005),e.clientX,e.clientY); },{passive:false});
   var sw=null;
   sc.addEventListener('touchstart',function(e){ var t=e.touches; sw=(t.length===1&&sc.scrollWidth<=sc.clientWidth+2)?[t[0].clientX,t[0].clientY]:null; },{passive:true});
-  sc.addEventListener('touchend',function(e){ if(!sw||e.touches.length||String(getSelection())) return; var t=e.changedTouches[0], x=t.clientX-sw[0], y=t.clientY-sw[1]; sw=null; if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y)) pkShow(PK.n+(x<0?1:-1)); },{passive:true});
-  window.addEventListener('resize',function(){ if(pkOn()&&Math.abs(PK.w-PK.fw)<2){ PK.fw=pkFit(); pkSize(PK.fw); } });
-  sc.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=gap(e.touches); w0=PK.w; } },{passive:true});
+  sc.addEventListener('touchend',function(e){ if(!sw||e.touches.length||String(getSelection())) return; var t=e.changedTouches[0], x=t.clientX-sw[0], y=t.clientY-sw[1]; sw=null; if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y)) pkShow(FP.n+(x<0?1:-1)); },{passive:true});
+  window.addEventListener('resize',function(){ if(pkOn()&&Math.abs(FP.w-FP.fw)<2){ FP.fw=pkFit(); pkSize(FP.fw); } });
+  sc.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=gap(e.touches); w0=FP.w; } },{passive:true});
   sc.addEventListener('touchmove',function(e){ var t=e.touches; if(t.length===2&&d0){ e.preventDefault(); pkZoom(w0*gap(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2); } },{passive:false});
   [box,btn].forEach(function(el){ ['click','dblclick','pointerdown','pointerup','touchstart','touchend','wheel','contextmenu'].forEach(function(n){ el.addEventListener(n,function(e){ e.stopPropagation(); },{passive:true}); }); });
   window.addEventListener('keydown',function(e){
     if(!pkOn()) return; e.stopPropagation(); var k=e.key;
-    if(k==='Escape') pkClose(); else if(k==='ArrowLeft') pkShow(PK.n-1); else if(k==='ArrowRight') pkShow(PK.n+1); else return;
+    if(k==='Escape') pkClose(); else if(k==='ArrowLeft') pkShow(FP.n-1); else if(k==='ArrowRight') pkShow(FP.n+1); else return;
     e.preventDefault();
   },true);
 })();
@@ -26125,6 +26171,9 @@ html[data-ui="glass"] #akSheet .aksh-h{margin-left:calc(-16px*var(--ds,1))!impor
 @keyframes k485in{to{opacity:1}}
 @keyframes k485out{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#rd :is(.rdcp.rdq:not(.got),#rdPkPage:not(.got),#rdStage.rdskel)::after{animation:k485in 1ms .4s forwards}}
+/* v487.1: Full page retry */
+#rd #rdPkPage #rdPkFail{position:absolute;left:50%;top:50%;transform:translate(-50%,28px);z-index:3;white-space:nowrap}
+#rd #rdPkPage #rdPkFail.hidden{display:none}
 </style>
 <script type="text/js-worker" id="pmengine">
 // Offline: every engine download is kept in IndexedDB and read from there next time.
