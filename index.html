@@ -9,13 +9,19 @@ Same looks and controls; break nothing.
 487.1 DONE (check on phone): Full page view (pkShow, fpDraw) never loaded after the highlight colour picker was used
 (both used var PK; the view is now FP). One drawing at a time, screen-sized first (sharper only after zoom), memory
 freed, pages behind wait, "Try again" button.
-487.2 NEXT: smooth scrolling (likely causes, not yet measured). (a) Paper and Eye comfort put mix-blend-mode:multiply
-on every page canvas: tint the picture once while drawing instead (contDo preview and sharp, tilePump, fpDraw),
-redraw on theme change, check no copy/export reads those canvases. (b) non-passive touchmove on #rdScroll
-(long-press) and #rdPkScroll (pinch) makes each swipe wait for drawing: block only while really selecting or
-pinching, keeping both working on a phone.
-487.3 TODO: speed. Prepare the next page early and keep recent ones, lighter drawing while scrolling fast. Books over
-24 MB: openPdf requestDataRange has no .catch, so one failed read hangs the page forever (retry, then whole()).
+487.2a DONE (check on phone): Paper and Eye comfort are painted into continuous and Full page pictures (rdTint; copy
+reads use unTint; theme change redraws). Single page #rdPg still blends. No PDF test run yet.
+487.2b DONE in build 487.3 (check on phone): blocking touchmove only during a long-press or pinch (moveGate).
+487.3 DONE in build 487.10 (check on phone): pages prepared ahead (487.4), no drawing on a fast fling (v337), books
+over 24 MB retry a failed read, then use the whole file. GOAL 487 COMPLETE (fix any phone report first).
+487.11 DONE (bug hunt, check on phone): Back closes the reader's search (it closed the book); Back up everything and restore
+keep page bookmarks (mcq_rdbm).
+487.12 DONE (bug hunt): Manage never changes the open book, so its bookmarks stay right. A new PDF opened from Manage no
+longer shows old bookmarks saved under the same name.
+487.13 DONE (bug hunt, check on phone): Back up everything and restore also keep mcq_rdcont, mcq_rddir and mcq_rcres.
+487.14 DONE (bug hunt, laptop): Ctrl+Z and Ctrl+F do nothing to the book while a window is open over it.
+487.15 DONE (bug hunt, check on phone): the storage-full warning never showed (ssWarn now calls window.mcqToast), and
+Micro-syllabus 'Open PDF' with that book open did not jump to the page (msGoPdf used vis(), not in its scope).
 
 GOAL 486 (his request 28 Dec, screenshot of the reader's Details sheet; DO FIRST). Files: index_v486_N.html.
 Vision: the Details sheet (#rdDet: showDetails + mcqDt.rows) looks like a premium app. Clear groups, matching rows,
@@ -3187,7 +3193,7 @@ Why A: Why A is wrong.</pre>
       </div>
       </div>
     </details>
-    <p id="appBuild">Build 487.1</p>
+    <p id="appBuild">Build 487.15</p>
     <div class="row"><button class="btn ghost" id="setClose" type="button">Close</button></div>
   </div>
 </div>
@@ -3387,7 +3393,7 @@ function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
 var _ssWarnAt=0;
 function sset(k,v){try{localStorage.setItem(k,v);return true}catch(e){ssWarn();return false}}
 /* v271: tell the person (at most once a minute) when the browser refuses to save, instead of failing silently */
-function ssWarn(){try{var t=Date.now();if(t-_ssWarnAt<60000)return;_ssWarnAt=t;hbToast('Storage is full or blocked, so your latest changes may not be saved. Please back up your data now.')}catch(e){}}
+function ssWarn(){try{var t=Date.now();if(!window.mcqToast||t-_ssWarnAt<60000)return;_ssWarnAt=t;window.mcqToast('Storage is full or blocked, so your latest changes may not be saved. Please back up your data now.')}catch(e){}}
 /* v145: Memebook (separate script at the end of the file) uses these */
 /* v147: Memebook question and fact posts. mfPool lists every chapter question once (with its subject, chapter, page and book); mfOpenBook opens the book at the printed page. */
 function mfPool(){
@@ -6504,7 +6510,8 @@ function bakExtra(all,ob,tr,tm){
   try{ var rpw=sget('mcq_rdpr_w'), rpq=sget('mcq_rdpr_q'); if(rpw&&rpw.trim()) st.rdprw=rpw; if(rpq&&rpq.trim()) st.rdprq=rpq; }catch(e){} /* v460.4: the saved Web search and Copy prompts */
   var ak=sget('mcq_askai'); if(ak) st.askai=ak;
   try{ var hx=JSON.parse(sget('mcq_hist')||'[]'); if(Array.isArray(hx)&&hx.length) st.hist=hx; var tpx=sget('mcq_tpat'); if(tpx) st.tpat=tpx; }catch(e){} /* v484.15: quiz history and mock test pattern */
-  try{ var rcl=sget('mcq_rclook'); if(rcl) st.rclook=rcl; ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby'].forEach(function(k){ var v=sget(k); if(v) (st.rdc=st.rdc||{})[k]=v; }); }catch(e){} /* v484.25: page look and the other reader choices */
+  try{ var rcl=sget('mcq_rclook'); if(rcl) st.rclook=rcl; ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby','mcq_rdcont','mcq_rddir','mcq_rcres'].forEach(function(k){ var v=sget(k); if(v) (st.rdc=st.rdc||{})[k]=v; }); }catch(e){} /* v484.25: page look and the other reader choices */
+  try{ var rbm=sget('mcq_rdbm'); if(rbm&&rbm!=='{}') st.rdbm=rbm; }catch(e){} /* v487.11: page bookmarks */
   var apm=apAll(); if(Object.keys(apm).length) st.aiprompts=apm; /* v464.8i6 */
   try{ var ghx=JSON.parse(sget('mcq_gh')||'null'); if(ghx&&typeof ghx==='object'&&(ghx.u||ghx.r||ghx.t)) st.gh=ghx; }catch(e){}
   try{ var gdx=JSON.parse(sget('mcq_gd')||'null'); if(gdx&&typeof gdx==='object'&&!Array.isArray(gdx)&&Object.keys(gdx).length) st.gd=gdx; }catch(e){} /* v430.4: Google Drive */
@@ -7655,7 +7662,8 @@ function rsAllApply(tr,tm,st){
     if(Array.isArray(st.hist)){ try{ var hc=JSON.parse(sget('mcq_hist')||'[]'), hs={}; hc.forEach(function(x){ hs[x.d]=1; }); var ha=st.hist.filter(function(x){ return x&&typeof x.d==='number'&&!hs[x.d]; }); if(ha.length&&sset('mcq_hist',JSON.stringify(hc.concat(ha).sort(function(x,y){ return y.d-x.d; }).slice(0,100)))) sn++; }catch(e){} } /* v484.15: add the history the device does not have */
     if(typeof st.tpat==='string' && st.tpat && !sget('mcq_tpat')){ if(sset('mcq_tpat',st.tpat)) sn++; }
     if(typeof st.rclook==='string' && st.rclook && !sget('mcq_rclook')){ if(sset('mcq_rclook',st.rclook)) sn++; }
-    ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby'].forEach(function(k){ var v=st.rdc&&st.rdc[k]; if(typeof v==='string' && v && !sget(k)){ if(sset(k,v)) sn++; } });
+    ['mcq_rcsel','mcq_rcbadge','mcq_rcdim','mcq_rcdz','mcq_rcgap','mcq_rcsby','mcq_rdcont','mcq_rddir','mcq_rcres'].forEach(function(k){ var v=st.rdc&&st.rdc[k]; if(typeof v==='string' && v && !sget(k)){ if(sset(k,v)) sn++; } });
+    if(typeof st.rdbm==='string'){ try{ var bmc=JSON.parse(sget('mcq_rdbm')||'{}'), bmi=JSON.parse(st.rdbm), bmn=0; Object.keys(bmi).forEach(function(k){ if(!Object.prototype.hasOwnProperty.call(bmc,k)&&Array.isArray(bmi[k])){ bmc[k]=bmi[k]; bmn++; } }); if(bmn&&sset('mcq_rdbm',JSON.stringify(bmc))) sn++; }catch(e){} } /* v487.11 */
     if(typeof st.askai==='string' && st.askai && !sget('mcq_askai')){ if(sset('mcq_askai',st.askai.slice(0,20))){ sn++; try{ aiTaskSet('ask',st.askai.slice(0,20)); }catch(e){} } }
     if(st.aitask&&typeof st.aitask==='object'&&!Array.isArray(st.aitask)){ try{ var atc=aiTaskMap()||{}; Object.keys(st.aitask).forEach(function(jb){ var v=st.aitask[jb]; if(typeof v==='string'&&v&&v.length<=20&&/^[a-z]+$/.test(jb)&&!atc[jb]){ aiTaskSet(jb,v); sn++; } }); }catch(x){} }
     if(rsIsObj(st.gh) && !sget('mcq_gh')){ try{ var gx={u:String(st.gh.u||'').slice(0,80),r:String(st.gh.r||'').slice(0,100),b:String(st.gh.b||'main').slice(0,100),f:String(st.gh.f||'').slice(0,100),t:String(st.gh.t||'').slice(0,200)}; if(sset('mcq_gh',JSON.stringify(gx))){ sn++; try{ ghFill(); }catch(e2){} } }catch(x){} }
@@ -9946,7 +9954,7 @@ function msGoPdf(page){
   if(!bk){ $('msPdfErr').textContent='This chapter has no PDF yet. Choose one with More > Change PDF or page.'; return; }
   $('msPdfErr').textContent='';
   var pm=pdfMode(), w=null;
-  if(pm==='reader'){ if(window.mcqReader){ if(window.mcqReader.isOpen()&&window.mcqReader.cur&&window.mcqReader.cur()===bk){ /* v429.1: opened from the reader Details sheet: jump inside the open reader */ msClose(); var rdx=$('rdDetClose'); if(rdx&&vis($('rdDet'))) rdx.click(); window.mcqReader.go(page); } else rdOpen(bk,page,msCtx.sid,msCtx.cid); } return; }
+  if(pm==='reader'){ if(window.mcqReader){ if(window.mcqReader.isOpen()&&window.mcqReader.cur&&window.mcqReader.cur()===bk){ /* v429.1: opened from the reader Details sheet: jump inside the open reader */ msClose(); var rdx=$('rdDetClose'); if(rdx&&!$('rdDet').classList.contains('hidden')) rdx.click(); window.mcqReader.go(page); } else rdOpen(bk,page,msCtx.sid,msCtx.cid); } return; }
   if(pm==='view'){ try{ w=window.open('','_blank'); }catch(x){} }
   bkGet(bk,function(blob){
     if(!blob){ if(w) w.close(); $('msPdfErr').textContent='PDF not found, pick it again in More > Change PDF or page.'; return; }
@@ -12590,6 +12598,7 @@ function hbCloseTop(){
     if(vis($('rdBusy'))) return true;
     if(vis($('rdPrEd'))){ $('rdPrEdCancel').click(); return true; } /* v460.2b: Back closes the prompt editor first */
     var mgp=$('mgPeek'); if(mgp&&!mgp.classList.contains('hidden')){ $('mgPkClose').click(); return true; } /* v464.28d: Back closes the full screen page first */
+    if(vis($('rdFind'))){ $('rdFindX').click(); return true; } /* v487.11: Back closes search first, not the book */
     if(vis($('rdMg'))){ if(!(window.mgBackStep&&window.mgBackStep())) $('rdMgClose').click(); return true; } /* v438.1: Back closes Manage first; v484.13: its range row or Move menu before that, like Esc */
     if(vis($('rdSheet'))){ $('rdSheetClose').click(); return true; }
     if(vis($('rdDet'))){ $('rdDetClose').click(); return true; } if(vis($('rdCust'))){ $('rdCustClose').click(); return true; } /* v408 */
@@ -13993,7 +14002,7 @@ window.hubSync=function(id){
 #rdAR b{flex:none;border-radius:50%;background:var(--ink);opacity:.45;margin-left:4px}
 #rdAR b.on{opacity:1;box-shadow:0 0 0 3px var(--accent)}</style>
   <div id="rdEdTop"><button type="button" id="edX" aria-label="Close editing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="edUndo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button type="button" id="edRedo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button><span class="sp"></span><button type="button" class="done" id="edDone">Done</button></div>
-  <style id="rdLookCss">.rdic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}.rdic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdBadgeW{position:sticky;top:0;height:0;z-index:5;pointer-events:none}#rdBadge{position:absolute;left:10px;top:10px;background:rgba(40,46,56,.85);color:#fff;border-radius:12px;padding:5px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}#rdStage{isolation:isolate}#rd[data-bg="p"] #rdStage{background:#f3e7bf}#rd[data-bg="e"] #rdStage{background:#d9ecc4}#rd[data-bg="n"] #rdStage{background:#000}#rd[data-bg="p"] #rdPg,#rd[data-bg="e"] #rdPg{mix-blend-mode:multiply}#rd[data-bg="n"] #rdPg{filter:invert(1) hue-rotate(180deg)}#rd[data-bg="n"] #rdScroll{background:#14171c}.rdsheet{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}.rdsheet.hidden{display:none}#rdDet{align-items:center;padding:16px}.rdsbox{width:100%;max-width:560px;box-sizing:border-box;background:var(--card);color:var(--ink);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:14px}#rdDet .rdsbox{border-radius:22px}.rdsbox h4{margin:0;font-size:16px}#rdBgs{display:flex;gap:10px;justify-content:space-between}#rdBgs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--ink-2);font-size:13px;padding:0;cursor:pointer}#rdBgs button i{font-style:normal;font-weight:700;font-size:18px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}#rdBgs button[aria-pressed="true"]{color:var(--accent);font-weight:600}#rdBgs button[aria-pressed="true"] i{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}#rdBgs [data-bg="o"] i{background:#fff;color:#111}#rdBgs [data-bg="p"] i{background:#f3e7bf;color:#222}#rdBgs [data-bg="e"] i{background:#d9ecc4;color:#123}#rdBgs [data-bg="n"] i{background:#000;color:#fff}.rdwk{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;min-height:44px}.rdwk input{width:22px;height:22px}.rdrow{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line-soft)}.rdrow b{flex:none}.rdrow span{text-align:right;word-break:break-word;color:var(--ink-2)}#rdCont{position:relative;margin:8px auto}#rdCont.hidden{display:none}.rdcp{position:relative;margin:0 auto 8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);isolation:isolate}.rdcp canvas{position:absolute;left:0;top:0;display:block}.rdcp .rdtile{position:absolute;overflow:hidden;background:inherit;isolation:isolate;pointer-events:none}.rdcp .rdtile canvas{width:100%;height:100%}#rd[data-bg="p"] .rdcp{background:#f3e7bf}#rd[data-bg="e"] .rdcp{background:#d9ecc4}#rd[data-bg="n"] .rdcp{background:#000}#rd[data-bg="p"] .rdcp canvas:first-child,#rd[data-bg="e"] .rdcp canvas:first-child{mix-blend-mode:multiply}#rd[data-bg="n"] .rdcp canvas:first-child{filter:invert(1) hue-rotate(180deg)}#rd #rdView,#rd #rdMenuBtn{display:none}#rd:not(.ed) #rdTools,#rd:not(.ed) #rdOpt,#rd:not(.ed) #rdSel{display:none}#rd:not(.pg) .rdnav{display:none}#rd .rdmenu{top:auto;bottom:72px;right:10px}.rdbb{display:flex;border-top:1px solid var(--line);background:var(--card);padding:4px}.rdbb button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;min-height:54px;cursor:pointer}.rdbb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rdbb button.on{color:var(--accent);font-weight:600}#rdDirs{display:flex;gap:10px}#rdDirs button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#rdDirs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}#rdCont.h{display:flex;flex-direction:row;align-items:flex-start;margin:8px 0;padding-left:8px}#rdCont.h .rdcp{flex:none;margin:0 8px 0 0;scroll-snap-align:center}#rdScroll.snap{scroll-snap-type:x mandatory}</style><style id="rdCrispCss">#rd[data-crisp="1"] .rdcp canvas:first-child,#rd[data-crisp="1"] #rdPg{filter:url(#rdCrispF)}#rd[data-crisp="1"][data-bg="n"] .rdcp canvas:first-child,#rd[data-crisp="1"][data-bg="n"] #rdPg{filter:url(#rdCrispF) invert(1) hue-rotate(180deg)}.rdwk small{display:block;font-size:12px;color:var(--ink-2)}</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rdCrispF" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="1.8" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="1.8" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="1.8" offset="0"/></feComponentTransfer></filter></svg><div class="rdbar"><button class="rdb rdic" id="rdClose" type="button" aria-label="Close reader" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div class="rdt" id="rdTitle"></div><button class="rdb rdic" id="rdInfo" type="button" aria-label="Details" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button><button class="rdb rdic" id="rdView" type="button" aria-label="View mode" title="View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="rdb rdic" id="rdMenuBtn" type="button" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>
+  <style id="rdLookCss">.rdic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}.rdic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdBadgeW{position:sticky;top:0;height:0;z-index:5;pointer-events:none}#rdBadge{position:absolute;left:10px;top:10px;background:rgba(40,46,56,.85);color:#fff;border-radius:12px;padding:5px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}#rdStage{isolation:isolate}#rd[data-bg="p"] #rdStage{background:#f3e7bf}#rd[data-bg="e"] #rdStage{background:#d9ecc4}#rd[data-bg="n"] #rdStage{background:#000}#rd[data-bg="p"] #rdPg,#rd[data-bg="e"] #rdPg{mix-blend-mode:multiply}#rd[data-bg="n"] #rdPg{filter:invert(1) hue-rotate(180deg)}#rd[data-bg="n"] #rdScroll{background:#14171c}.rdsheet{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}.rdsheet.hidden{display:none}#rdDet{align-items:center;padding:16px}.rdsbox{width:100%;max-width:560px;box-sizing:border-box;background:var(--card);color:var(--ink);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;display:flex;flex-direction:column;gap:14px}#rdDet .rdsbox{border-radius:22px}.rdsbox h4{margin:0;font-size:16px}#rdBgs{display:flex;gap:10px;justify-content:space-between}#rdBgs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--ink-2);font-size:13px;padding:0;cursor:pointer}#rdBgs button i{font-style:normal;font-weight:700;font-size:18px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}#rdBgs button[aria-pressed="true"]{color:var(--accent);font-weight:600}#rdBgs button[aria-pressed="true"] i{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}#rdBgs [data-bg="o"] i{background:#fff;color:#111}#rdBgs [data-bg="p"] i{background:#f3e7bf;color:#222}#rdBgs [data-bg="e"] i{background:#d9ecc4;color:#123}#rdBgs [data-bg="n"] i{background:#000;color:#fff}.rdwk{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;min-height:44px}.rdwk input{width:22px;height:22px}.rdrow{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line-soft)}.rdrow b{flex:none}.rdrow span{text-align:right;word-break:break-word;color:var(--ink-2)}#rdCont{position:relative;margin:8px auto}#rdCont.hidden{display:none}.rdcp{position:relative;margin:0 auto 8px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);isolation:isolate}.rdcp canvas{position:absolute;left:0;top:0;display:block}.rdcp .rdtile{position:absolute;overflow:hidden;background:inherit;isolation:isolate;pointer-events:none}.rdcp .rdtile canvas{width:100%;height:100%}#rd[data-bg="p"] .rdcp{background:#f3e7bf}#rd[data-bg="e"] .rdcp{background:#d9ecc4}#rd[data-bg="n"] .rdcp{background:#000}#rd[data-bg="n"] .rdcp canvas:first-child{filter:invert(1) hue-rotate(180deg)}#rd #rdView,#rd #rdMenuBtn{display:none}#rd:not(.ed) #rdTools,#rd:not(.ed) #rdOpt,#rd:not(.ed) #rdSel{display:none}#rd:not(.pg) .rdnav{display:none}#rd .rdmenu{top:auto;bottom:72px;right:10px}.rdbb{display:flex;border-top:1px solid var(--line);background:var(--card);padding:4px}.rdbb button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;min-height:54px;cursor:pointer}.rdbb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rdbb button.on{color:var(--accent);font-weight:600}#rdDirs{display:flex;gap:10px}#rdDirs button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#rdDirs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}#rdCont.h{display:flex;flex-direction:row;align-items:flex-start;margin:8px 0;padding-left:8px}#rdCont.h .rdcp{flex:none;margin:0 8px 0 0;scroll-snap-align:center}#rdScroll.snap{scroll-snap-type:x mandatory}</style><style id="rdCrispCss">#rd[data-crisp="1"] .rdcp canvas:first-child,#rd[data-crisp="1"] #rdPg{filter:url(#rdCrispF)}#rd[data-crisp="1"][data-bg="n"] .rdcp canvas:first-child,#rd[data-crisp="1"][data-bg="n"] #rdPg{filter:url(#rdCrispF) invert(1) hue-rotate(180deg)}.rdwk small{display:block;font-size:12px;color:var(--ink-2)}</style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rdCrispF" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="1.8" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="1.8" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="1.8" offset="0"/></feComponentTransfer></filter></svg><div class="rdbar"><button class="rdb rdic" id="rdClose" type="button" aria-label="Close reader" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><div class="rdt" id="rdTitle"></div><button class="rdb rdic" id="rdInfo" type="button" aria-label="Details" title="Details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button><button class="rdb rdic" id="rdView" type="button" aria-label="View mode" title="View mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="rdb rdic" id="rdMenuBtn" type="button" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>
   <div class="rdtools" id="rdTools">
     <button class="rdb" type="button" data-t="hand">Hand</button>
     <button class="rdb" type="button" data-t="para">Edit text</button>
@@ -14043,7 +14052,25 @@ window.hubSync=function(id){
   <div id="rdPR"><button type="button" data-p="rep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Replace</span></button><button type="button" data-p="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/></svg><span>Rotate</span></button><button type="button" data-p="cp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy</span></button><button type="button" data-p="del" class="d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Delete</span></button><button type="button" data-p="fr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM4 15V4h11"/></svg><span>Front</span></button><button type="button" data-p="bk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11v11H4zM9 20h11V9"/></svg><span>Back</span></button><label class="prs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 100 16 8 8 0 000-16zM12 4v16"/></svg><input type="range" id="rdPRo" min="10" max="100" step="5" value="100" aria-label="See-through"></label></div>
   <style id="rdPRCss">#rdPR{display:none}.rd.ed #rdPR.on{display:flex;align-items:center;gap:5px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);overflow-x:auto}#rdPR button{flex:none;min-width:54px;min-height:46px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:12px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 6px}#rdPR button.d{color:#e53935}#rdPR svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rdPR .prs{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:12px;color:var(--ink)}#rdPR .prs input{width:96px}</style>
   <input type="file" id="rdFile2" accept="image/*" hidden>
-  <style id="pshowCss">#edPShow.on{color:var(--accent)}</style><div id="rdEdBot"><div class="edg g-ed"><button type="button" data-t="para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Edit text</span></button><button type="button" data-t="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7 16h6"/><path d="M18 14v6M15 17h6"/></svg><span>Add text</span></button><button type="button" id="edImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button><button type="button" id="edPShow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><path d="M8 15l3-3 2 2 3-3"/></svg><span>Show pictures</span></button></div><div class="edg g-an"><button type="button" data-t="hl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Highlight</span></button><button type="button" data-t="ul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg><span>Underline</span></button><button type="button" data-t="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Pen</span></button><button type="button" data-t="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M5 14l8-8 6 6-6 6H8z"/></svg><span>Eraser</span></button></div><div class="edtabs" role="tablist"><button type="button" role="tab" data-tab="ed" aria-selected="true">Edit</button><button type="button" role="tab" data-tab="an" aria-selected="false">Annotate</button></div></div>
+  <style id="pshowCss">#edPShow.on{color:var(--accent)}
+#rdFind{position:absolute;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#rdFind.hidden{display:none}
+#rdFind .fbox{width:100%;max-width:560px;height:72%;display:flex;flex-direction:column;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink)}
+#rdFind .fhd{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+#rdFindX{min-width:44px;min-height:44px;border:0;background:none;color:inherit;font-size:24px}
+#rdFindQ{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+#rdFindS{margin:0;font-size:13px;opacity:.75}
+#rdFindL{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#rdFindL button{display:block;width:100%;min-height:44px;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}
+#rdFindL span{display:block;font-size:13px;opacity:.7}
+.rdhit{position:absolute;z-index:3;pointer-events:none;background:rgba(255,200,0,.42);mix-blend-mode:multiply}
+/* v487.5 */
+#rdScrub{display:flex;align-items:center;gap:10px;padding:2px 14px;background:var(--card);border-top:1px solid var(--line)}
+#rdScrub.hidden,.rd.ed #rdScrub,#rdScrubB.hidden{display:none}
+#rdScrubR{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent);touch-action:none}
+#rdScrubT{min-width:8ch;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#rdScrubB{min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+#rd .rdcp.bad::before{content:"This page did not load. Scroll away and back to try again.";position:absolute;z-index:2;left:16px;right:16px;top:40%;text-align:center;font-size:15px;color:#555}</style><div id="rdEdBot"><div class="edg g-ed"><button type="button" data-t="para"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span>Edit text</span></button><button type="button" data-t="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h12v2M10 4v12M7 16h6"/><path d="M18 14v6M15 17h6"/></svg><span>Add text</span></button><button type="button" id="edImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg><span>Picture</span></button><button type="button" id="edPShow" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><path d="M8 15l3-3 2 2 3-3"/></svg><span>Show pictures</span></button></div><div class="edg g-an"><button type="button" data-t="hl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Highlight</span></button><button type="button" data-t="ul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg><span>Underline</span></button><button type="button" data-t="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Pen</span></button><button type="button" data-t="erase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M5 14l8-8 6 6-6 6H8z"/></svg><span>Eraser</span></button></div><div class="edtabs" role="tablist"><button type="button" role="tab" data-tab="ed" aria-selected="true">Edit</button><button type="button" role="tab" data-tab="an" aria-selected="false">Annotate</button></div></div>
   <div class="rdbb" id="rdBB"><button type="button" id="bbView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>View mode</span></button><button type="button" id="bbEdit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span>Edit</span></button><button type="button" id="bbPage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-4 2 2-4 9-9 2 2z"/><path d="M14 6l2 2M4 22h16"/></svg><span>Annotate</span></button><button type="button" id="bbManage"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></svg><span>Manage</span></button><button type="button" id="bbMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>More</span></button></div>
   <div class="rdmenu rdsheet hidden" id="rdMenu" role="dialog" aria-label="More"><div class="rdsbox"><i class="rdgrab"></i><div class="rdhd"><div class="rdstitle">More</div><button class="rdx" id="rdMenuClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rcg"><button class="rdb" type="button" id="rdMCust">Customise reader</button><button class="rdb hidden" type="button" id="rdMFn">First-read options</button></div><div class="rcg"><button class="rdb hidden" type="button" id="rdMSave">Save to original file</button><button class="rdb hidden" type="button" id="rdMMerge">Write marks into the book</button><button class="rdb hidden" type="button" id="rdMExport">Download PDF with marks</button></div><div class="rcg"><button class="rdb dng hidden" type="button" id="rdMClear">Remove my marks</button><button class="rdb dng hidden" type="button" id="rdMRestore">Restore the original book</button></div><p id="rdMNote"></p></div></div>
   <div id="rdPkBtn" class="fpw hidden"><button type="button" class="fpw-btn" aria-label="See full page"><svg viewBox="0 0 24 24"></svg><span class="fpw-lbl">See full page</span></button></div><div id="rdPeek" class="hidden" role="dialog" aria-modal="true" aria-label="Full page"><div class="pkbar"><button type="button" class="btn" id="rdPkClose">Back to columns</button><span class="pknav"><button type="button" id="rdPkPrev" aria-label="Previous page">‹</button><b id="rdPkNum"></b><button type="button" id="rdPkNext" aria-label="Next page">›</button></span></div><div id="rdPkScroll" tabindex="0"><div class="rdcp" id="rdPkPage"><canvas id="rdPkCv" width="0" height="0"></canvas><div id="rdPkText"></div><button type="button" id="rdPkFail" class="rdb pri hidden"></button></div></div></div>
@@ -14059,7 +14086,7 @@ window.hubSync=function(id){
 <style id="rdAllCss">
 /* v464.26b: the 23 reader style blocks merged in their old order; each comment shows the old style id */
 /* was style id rdPinchCss */
-#rdScroll{touch-action:pan-x pan-y}.rdcp{contain:layout paint}
+#rdScroll,#rdPkScroll{touch-action:pan-x pan-y}.rdcp{contain:layout paint}
 /* was style id rdMgCss */
 #rdMg{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
 #rdMg.hidden{display:none!important}
@@ -14253,9 +14280,20 @@ function openPdf(blob){
   function whole(){ return blob.arrayBuffer().then(function(ab){ return PDFJS.getDocument({data:new Uint8Array(ab),isEvalSupported:false}).promise; }); }
   if(len<=24*1048576) return whole();
   return blob.slice(0,131072).arrayBuffer().then(function(first){
-    var tr=new PDFJS.PDFDataRangeTransport(len,new Uint8Array(first));
-    tr.requestDataRange=function(b,e){ blob.slice(b,e).arrayBuffer().then(function(ab){ tr.onDataRange(b,new Uint8Array(ab)); }); };
-    return PDFJS.getDocument({range:tr,length:len,disableAutoFetch:true,disableStream:true,isEvalSupported:false}).promise;
+    var tr=new PDFJS.PDFDataRangeTransport(len,new Uint8Array(first)), task, all=null, open=false, fail, lost=new Promise(function(y,no){ fail=no; });
+    /* v487.10: a failed read is tried again, then taken from the whole file, then retried slowly; it never just hangs */
+    function get(b,e,n){
+      var p=n<2?blob.slice(b,e).arrayBuffer():(all||(all=blob.arrayBuffer())).then(function(ab){ return ab.slice(b,e); });
+      p.then(function(ab){ tr.onDataRange(b,new Uint8Array(ab)); },function(){
+        if(n>=2) all=null;
+        if(task.destroyed) return;
+        if(n===4){ if(!open){ fail(new Error('Could not read the book file')); task.destroy(); return; } if(window.mcqToast) window.mcqToast('Cannot read this book yet. Still trying.'); }
+        setTimeout(function(){ get(b,e,n+1); },Math.min(8000,250<<Math.min(n,5)));
+      });
+    }
+    tr.requestDataRange=function(b,e){ get(b,e,0); };
+    task=PDFJS.getDocument({range:tr,length:len,disableAutoFetch:true,disableStream:true,rangeChunkSize:524288,isEvalSupported:false});
+    return Promise.race([task.promise,lost]).then(function(doc){ open=true; return doc; });
   }).catch(function(){ return whole(); });
 }
 
@@ -15169,7 +15207,7 @@ function pimgAt(n,p,pad){ /* topmost PDF picture under p that is not lifted yet 
   return bg;
 }
 function pimgLift(n,b,r){ /* cover box + picture copy, added together as ONE undo step; the copy is selected */
-  var d=S; if(!d||d.lifting) return; var cv=r?r.pc:d.pcv, k=r?r.k:d.k; if(!cv||!k) return; d.lifting=true;
+  var d=S; if(!d||d.lifting) return; var cv=r?unTint(r.pc):d.pcv, k=r?r.k:d.k; if(!cv||!k) return; d.lifting=true;
   var rn=colReal(n), co=colOffN(n)||[0,0], DOC=(d.colcut&&d.doc.real)?d.doc.real:d.doc; /* v464.8h3b4b2: cropped view: n = the PIECE, b is in REAL units (S.pimg is keyed by the real page), so the colour and the fallback copy are read from the piece canvas shifted back by the offset co, the picture is rendered from the REAL page (DOC, rn) and the marks go on the REAL page; normal view: rn=n, co=[0,0], DOC=d.doc */
   var rc={x:rnd(Math.max(0,b.x-1)),y:rnd(Math.max(0,b.y-1)),w:rnd(b.w+2),h:rnd(b.h+2)}, col='#ffffff', sv=[d.pcv,d.k];
   try{ d.pcv=cv; d.k=k; col=sampleColor({x:rc.x-co[0],y:rc.y-co[1],w:rc.w,h:rc.h}); }catch(e){} d.pcv=sv[0]; d.k=sv[1];
@@ -15727,7 +15765,7 @@ function fpDraw(pg,t,w){
   var v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:fpWidth(v0,w)/v0.width}), cv=document.createElement('canvas'), cx;
   cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height); cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
   var task=FP.task=pg.render({canvasContext:cx,viewport:vp});
-  return task.promise.then(function(){ if(t!==FP.t) return false; FP.task=null; var old=$('rdPkCv'); cv.id='rdPkCv'; old.replaceWith(cv); old.width=old.height=1; return true; },
+  return task.promise.then(function(){ if(t!==FP.t) return false; FP.task=null; rdTint(cv); var old=$('rdPkCv'); cv.id='rdPkCv'; old.replaceWith(cv); old.width=old.height=1; return true; },
     function(e){ if(FP.task===task) FP.task=null; throw e; });
 }
 function fpSharp(){ /* sharper only after a zoom, once the view rests */
@@ -15774,8 +15812,8 @@ function pkZoom(w,x,y){
   sc.addEventListener('touchstart',function(e){ var t=e.touches; sw=(t.length===1&&sc.scrollWidth<=sc.clientWidth+2)?[t[0].clientX,t[0].clientY]:null; },{passive:true});
   sc.addEventListener('touchend',function(e){ if(!sw||e.touches.length||String(getSelection())) return; var t=e.changedTouches[0], x=t.clientX-sw[0], y=t.clientY-sw[1]; sw=null; if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y)) pkShow(FP.n+(x<0?1:-1)); },{passive:true});
   window.addEventListener('resize',function(){ if(pkOn()&&Math.abs(FP.w-FP.fw)<2){ FP.fw=pkFit(); pkSize(FP.fw); } });
-  sc.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=gap(e.touches); w0=FP.w; } },{passive:true});
-  sc.addEventListener('touchmove',function(e){ var t=e.touches; if(t.length===2&&d0){ e.preventDefault(); pkZoom(w0*gap(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2); } },{passive:false});
+  var pinchOn=moveGate(sc,function(e){ var t=e.touches; if(t.length===2&&d0){ e.preventDefault(); pkZoom(w0*gap(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2); } });
+  sc.addEventListener('touchstart',function(e){ if(e.touches.length===2){ d0=gap(e.touches); w0=FP.w; pinchOn(); } },{passive:true});
   [box,btn].forEach(function(el){ ['click','dblclick','pointerdown','pointerup','touchstart','touchend','wheel','contextmenu'].forEach(function(n){ el.addEventListener(n,function(e){ e.stopPropagation(); },{passive:true}); }); });
   window.addEventListener('keydown',function(e){
     if(!pkOn()) return; e.stopPropagation(); var k=e.key;
@@ -15798,7 +15836,7 @@ function ui(){
   $('edUndo').disabled=!S.undo.length; $('edRedo').disabled=!S.redo.length;
   Array.prototype.forEach.call($('rdEdBot').querySelectorAll('[data-t]'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
   $('rdPage').value=colPg(); $('rdOf').textContent='of '+colOf(); if(!$('rdBadge').classList.contains('ed')) $('rdBadge').textContent=colLbl()+' / '+colOf(); /* v348 */
-  $('rdPrev').disabled=S.page<=1; $('rdNext').disabled=S.page>=S.numPages;
+  $('rdPrev').disabled=S.page<=1; $('rdNext').disabled=S.page>=S.numPages; scrubUi(); findUi();
   $('rdZ').textContent=Math.round(S.zoom*100)+'%';
   var g=GROUP[t]||'pen', showOpt=(t==='pen'||t==='hl'||t==='text'||t==='retype'||(t==='select'&&S.sel&&S.sel.k==='text'));
   $('rdOpt').classList.toggle('hidden',!showOpt);
@@ -15914,10 +15952,122 @@ function frUi(){
   Array.prototype.forEach.call(fr.querySelectorAll('[data-c]'),function(b){ b.classList.toggle('on',b.getAttribute('data-c')===it.c); });
   Array.prototype.forEach.call(fr.querySelectorAll('[data-bg]'),function(b){ b.classList.toggle('on',b.getAttribute('data-bg')===(it.bg||'')); });
 }
+/* v487.5: page slider, with a way back after a jump */
+var SCB={name:'',from:0};
+function scrubNo(n){ return S.colcut?colReal(n):n; }
+function scrubText(n){ $('rdScrubT').textContent=scrubNo(n)+' / '+colOf(); $('rdScrubR').setAttribute('aria-valuetext','Page '+scrubNo(n)+' of '+colOf()); }
+function scrubUi(){
+  var b=$('rdScrub'), r, k;
+  if(!b){
+    var bb=$('rdBB'); if(!bb||!bb.parentNode) return;
+    b=document.createElement('div'); b.id='rdScrub';
+    b.innerHTML='<button type="button" id="rdScrubB" class="hidden"></button><input type="range" id="rdScrubR" min="1" step="1" aria-label="Go to page"><output id="rdScrubT"></output>';
+    bb.parentNode.insertBefore(b,bb);
+    r=$('rdScrubR'); k=$('rdScrubB');
+    r.addEventListener('input',function(){ if(S){ r.drag=true; scrubText(+r.value); } });
+    r.addEventListener('change',function(){ r.drag=false; if(!S) return; var n=+r.value; if(Math.abs(n-S.page)>3){ SCB.from=S.page; k.textContent='Back to '+scrubNo(SCB.from); k.classList.remove('hidden'); } goPage(n); });
+    ['pointerup','pointercancel','blur'].forEach(function(t){ r.addEventListener(t,function(){ setTimeout(function(){ r.drag=false; },0); }); });
+    k.addEventListener('click',function(){ k.classList.add('hidden'); if(S) goPage(SCB.from); });
+  }
+  if(SCB.name!==S.name){ SCB.name=S.name; $('rdScrubB').classList.add('hidden'); }
+  b.classList.toggle('hidden',!(S.numPages>7));
+  r=$('rdScrubR'); if(r.drag) return; r.max=S.numPages; r.value=S.page; scrubText(S.page);
+}
+/* v487.6: search and contents */
+var FND={doc:null,run:0,text:{},tm:0};
+function findDoc(){ return S.doc.real||S.doc; }
+function findRe(q){ return new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s*'),'gi'); }
+function findClear(){ Array.prototype.forEach.call(document.querySelectorAll('#rdCont .rdhit'),function(d){ d.remove(); }); }
+function findClose(){ FND.run++; $('rdFind').classList.add('hidden'); }
+function findRow(title,sub,go,lv){ var b=document.createElement('button'); b.type='button'; b.textContent=title; if(sub){ var x=document.createElement('span'); x.textContent=sub; b.appendChild(x); } if(lv) b.style.paddingLeft=(8+lv*16)+'px'; b.onclick=go; $('rdFindL').appendChild(b); }
+function findPage(p){
+  var c=FND.text[p], store=FND.text; if(c) return Promise.resolve(c);
+  return findDoc().getPage(p).then(function(pg){ return pg.getTextContent().then(function(tc){
+    var t='', parts=[]; tc.items.forEach(function(it){ if(it.str){ parts.push({at:t.length,it:it}); t+=it.str; } if(it.hasEOL) t+=' '; });
+    return store[p]={s:t,parts:parts,vp:pg.getViewport({scale:1})};
+  }); });
+}
+async function findRun(q){
+  var run=++FND.run, re=findRe(q), N=findDoc().numPages, hits=0, chars=0, bad=0, p, t, m;
+  $('rdFindL').textContent=''; $('rdFindS').textContent='Searching…';
+  for(p=1;p<=N&&hits<300;p++){
+    try{ t=await findPage(p); }catch(e){ if(run!==FND.run) return; bad++; continue; }
+    if(run!==FND.run) return;
+    chars+=t.s.length; re.lastIndex=0; m=re.exec(t.s);
+    if(m){ hits++; findRow('Page '+p,t.s.slice(Math.max(0,m.index-30),m.index+m[0].length+50),findShow.bind(null,p,q)); }
+    if(p%10===0) $('rdFindS').textContent='Searching page '+p+' of '+N+'…';
+  }
+  $('rdFindS').textContent=(hits>=300?'First 300 matching pages':hits?'Matching pages: '+hits:chars?'No matches.':'No searchable text found. This book may be a scan.')+(bad?' Pages that could not be read: '+bad+'.':'');
+}
+var FMC=null;
+function findFrac(str,i){ if(!FMC){ FMC=document.createElement('canvas').getContext('2d'); FMC.font='16px sans-serif'; } return FMC.measureText(str.slice(0,i)).width/(FMC.measureText(str).width||1); }
+function findShow(p,q){
+  var n=p, i; if(S.colcut) for(i=S.numPages;i>0;i--) if(colReal(i)===p) n=i;
+  findClose(); findClear(); var k=$('rdScrubB'); if(k&&n!==S.page){ SCB.from=S.page; k.textContent='Back to '+scrubNo(SCB.from); k.classList.remove('hidden'); } goPage(n); if(!q||S.colcut) return;
+  findPage(p).then(function(t){
+    var r=S&&S.cp&&S.cp[n], re=findRe(q), m, first=null; if(!r) return;
+    while((m=re.exec(t.s))) t.parts.forEach(function(x){
+      var len=x.it.str.length, a=Math.max(m.index,x.at), z=Math.min(m.index+m[0].length,x.at+len); if(z<=a) return;
+      var tx=PDFJS.Util.transform(t.vp.transform,x.it.transform), h=Math.hypot(tx[2],tx[3]), w=x.it.width, d=document.createElement('div');
+      d.className='rdhit'; d.style.cssText='left:'+(tx[4]+w*findFrac(x.it.str,a-x.at))/t.vp.width*100+'%;top:'+(tx[5]-h)/t.vp.height*100+'%;width:'+w*(findFrac(x.it.str,z-x.at)-findFrac(x.it.str,a-x.at))/t.vp.width*100+'%;height:'+h*1.25/t.vp.height*100+'%';
+      r.d.appendChild(d); first=first||d;
+    });
+    if(first){ var sc=$('rdScroll'), A=first.getBoundingClientRect(), B=sc.getBoundingClientRect(); sc.scrollTop+=A.top-B.top-sc.clientHeight*0.4; if(S.zoom>1) sc.scrollLeft+=A.left-B.left-sc.clientWidth*0.3; sc.addEventListener('click',findClear,{once:true}); }
+  });
+}
+/* v487.8: page bookmarks, kept on this device for each book */
+function bmAll(){ try{ return JSON.parse(lsGet('mcq_rdbm'))||{}; }catch(e){ return {}; } }
+function bmRows(){
+  var name=S.name, list=bmAll()[name]||[], p=S.colcut?colReal(S.page):S.page;
+  findRow(list.indexOf(p)>=0?'★ Remove bookmark from page '+p:'☆ Bookmark page '+p,'',function(){
+    var all=bmAll(), l=all[name]||[], i=l.indexOf(p); if(i>=0) l.splice(i,1); else l.push(p);
+    all[name]=l.sort(function(a,b){ return a-b; }); lsSet('mcq_rdbm',JSON.stringify(all)); findContents();
+  });
+  list.forEach(function(n){ findRow('★ Page '+n,'',function(){ findShow(n); }); });
+}
+function findContents(){
+  var run=++FND.run, doc=findDoc(); $('rdFindL').textContent=''; $('rdFindS').textContent=''; bmRows();
+  doc.getOutline().then(function(o){
+    if(run!==FND.run) return; var k=0;
+    (function walk(list,lv){ (list||[]).forEach(function(it){ if(++k>600) return; findRow(it.title,'',function(){
+      Promise.resolve(typeof it.dest==='string'?doc.getDestination(it.dest):it.dest).then(function(d){ if(!d) return; return Promise.resolve(typeof d[0]==='object'?doc.getPageIndex(d[0]):d[0]).then(function(i){ findShow(i+1); }); });
+    },Math.min(lv,3)); walk(it.items,lv+1); }); })(o,0);
+    if(!k) $('rdFindS').textContent='This book has no contents list. Type a word to search.';
+  });
+}
+function findOpen(){ findUi(); if(!$('rdFind')) return; $('rdFind').classList.remove('hidden'); var q=$('rdFindQ').value.trim(); if(q.length<2) findContents(); else findRun(q); if(matchMedia('(pointer:fine)').matches) $('rdFindQ').focus(); }
+/* v487.7: tapping a link inside the PDF jumps to its page */
+function linkTap(e){
+  if(!S||!S.doc||S.tool!=='hand'||S.colcut||e.detail>1) return;
+  var d=e.target.closest&&e.target.closest('#rdCont .rdcp'); if(!d||(e.target!==d&&e.target.tagName!=='CANVAS')) return;
+  var doc=S.doc, box=d.getBoundingClientRect(), x=(e.clientX-box.left)/box.width, y=(e.clientY-box.top)/box.height;
+  doc.getPage(+d.getAttribute('data-n')).then(function(pg){ var vp=pg.getViewport({scale:1}); return pg.getAnnotations().then(function(list){
+    var px=x*vp.width, py=y*vp.height, a=list.filter(function(a){ if(a.subtype!=='Link'||!a.dest) return false; var r=vp.convertToViewportRectangle(a.rect); return px>=Math.min(r[0],r[2])&&px<=Math.max(r[0],r[2])&&py>=Math.min(r[1],r[3])&&py<=Math.max(r[1],r[3]); })[0];
+    if(!a) return;
+    return Promise.resolve(typeof a.dest==='string'?doc.getDestination(a.dest):a.dest).then(function(t){ if(!t) return; return Promise.resolve(typeof t[0]==='object'?doc.getPageIndex(t[0]):t[0]).then(function(i){
+      if(!S||S.doc!==doc) return; var k=$('rdScrubB'); if(k){ SCB.from=S.page; k.textContent='Back to '+scrubNo(SCB.from); k.classList.remove('hidden'); } goPage(i+1);
+      /* the same tap also hides the bars 0.3 s later: bring them back so Back to can be seen */
+      setTimeout(function(){ if($('rd').classList.contains('imm')){ if(typeof edBars==='function') edBars(); else $('rd').classList.remove('imm'); } },380);
+    }); });
+  }); }).catch(function(){});
+}
+function findUi(){
+  if(!S||!S.doc) return;
+  if(!$('rdFindBtn')){
+    var mb=$('rdMenuBtn'); if(!mb) return;
+    mb.insertAdjacentHTML('beforebegin','<button class="rdb rdic" type="button" id="rdFindBtn" aria-label="Search and contents" title="Search and contents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>');
+    $('rd').insertAdjacentHTML('beforeend','<div id="rdFind" class="hidden" role="dialog" aria-label="Search and contents"><div class="fbox"><div class="fhd">Find in this book<button type="button" id="rdFindX" aria-label="Close">×</button></div><input type="search" id="rdFindQ" placeholder="Search in this book" aria-label="Search in this book" enterkeyhint="search" autocomplete="off"><p id="rdFindS" role="status"></p><div id="rdFindL"></div></div></div>');
+    $('rdFindBtn').onclick=findOpen; $('rdFindX').onclick=findClose; $('rdScroll').addEventListener('click',linkTap);
+    $('rdFind').addEventListener('click',function(e){ if(e.target===this) findClose(); });
+    $('rdFind').addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); findClose(); } else if(e.key==='Enter'&&e.target.id==='rdFindQ') e.target.blur(); });
+    $('rdFindQ').addEventListener('input',function(){ var q=this.value.trim(); FND.run++; findClear(); clearTimeout(FND.tm); FND.tm=setTimeout(function(){ if($('rdFind').classList.contains('hidden')) return; if(q.length<2) findContents(); else findRun(q); },350); });
+  }
+  if(FND.doc!==findDoc()){ FND.doc=findDoc(); FND.text={}; $('rdFindQ').value=''; findClose(); }
+}
 function goPage(n){
   if(!S) return; n=Math.max(1,Math.min(S.numPages,parseInt(n,10)||S.page));
   if(S.editing) finishEdit(true);
-  S.sel=null; S.pbox=null; S.page=n; if(contOn()){ ui(); pbpApply(); contGo(n); return; } S.vp1=null; ui(); renderPage(); $('rdScroll').scrollTop=0;
+  S.sel=null; S.pbox=null; RDIR=n<S.page?-1:1; S.page=n; if(contOn()){ ui(); pbpApply(); contGo(n); return; } S.vp1=null; ui(); renderPage(); $('rdScroll').scrollTop=0;
 }
 function setZoom(z){
   if(!S) return; var r=$('rdScroll').getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -16363,7 +16513,7 @@ function contRelease(r){
   r.d.classList.remove('got','rdq'); r.pc.width=1; r.pc.height=1; r.po.width=1; r.po.height=1; r.k=0; /* v339: no picture = no scale, so a blank page waiting in the queue ignores pen and long-press */
   if(r.pg){ try{ r.pg.cleanup(); }catch(e){} } /* v337: pdf.js frees the decoded images and drawing lists of a page that left the screen (it waits by itself if a drawing is still running) */
 }
-function contFree(){ RQ=[]; tileStop(); clearTimeout(TTM); if(CONT_IO){ CONT_IO.disconnect(); CONT_IO=null; } if(S&&S.cp) S.cp.forEach(function(r){ if(r) contRelease(r); }); }
+function contFree(){ RQ=[]; clearTimeout(AHT); tileStop(); clearTimeout(TTM); if(CONT_IO){ CONT_IO.disconnect(); CONT_IO=null; } if(S&&S.cp) S.cp.forEach(function(r){ if(r) contRelease(r); }); }
 /* v336: the marks canvas (po) is full size only when the page has marks or a tool needs it; otherwise it stays 1x1 (saves memory, stops crashes) */
 function poNeed(r){ var it=S.colcut?colMk(r.n):S.marks.pages[r.n]; /* v464.8d3d, v464.8h1: a piece reads the marks of its REAL page */ return !!((it&&it.length)||S.tool!=='hand'||S.cact===r||(S.sx&&selPg(S.sx,r.n))||(S.rx&&S.rx.n===r.n)||S.editBox||(S.pshow&&S.pimg&&S.pimg[colReal(r.n)]&&S.pimg[colReal(r.n)].length>0)); } /* v464.8h3b4b: colReal */
 function contMark(r){
@@ -16402,23 +16552,52 @@ function rqPump(){
   if(!S||RBUSY) return;
   var wait=RHOLD-Date.now(); if(wait>0){ RTM=setTimeout(rqPump,wait+5); return; }
   RQ=RQ.filter(function(j){ return j.S===S&&j.r.on&&j.tk===j.r.rt; });
-  if(!RQ.length){ tileKick(40); return; }
+  if(!RQ.length){ tileKick(40); aheadKick(); return; }
   if(tileFirst()){ tilePump(); if(TJ&&Date.now()-TJ.t<9000){ RTM=setTimeout(rqPump,60); return; } } /* v446.2: sharp part first, page pictures wait */
   var sr=$('rdScroll').getBoundingClientRect(), h=S.dir==='h', c=h?(sr.left+sr.right)/2:(sr.top+sr.bottom)/2, best=0, bd=1e12, bv=false, i, b, d, v;
   for(i=0;i<RQ.length;i++){
     b=RQ[i].r.d.getBoundingClientRect(); d=Math.abs((h?(b.left+b.right):(b.top+b.bottom))/2-c); v=h?(b.right>sr.left&&b.left<sr.right):(b.bottom>sr.top&&b.top<sr.bottom);
-    if(d<bd){ bd=d; best=i; bv=v; }
+    if(RQ[i].r.hid) d=1e11; if(d<bd){ bd=d; best=i; bv=v; }
   }
   var job=RQ.splice(best,1)[0]; job.vis=bv; RBUSY=1;
   var fin=false, g=setTimeout(end,9000);
-  function end(){ if(fin) return; fin=true; clearTimeout(g); RBUSY=0; rqPump(); }
+  function end(){ if(fin) return; fin=true; clearTimeout(g); RBUSY=0; contTrim(LIVEPX); rqPump(); }
   try{ contDo(job,end); }catch(e){ end(); }
 }
+/* v487.4: finished pages stay in memory (up to LIVEPX) and the next pages are drawn before they are reached */
+var AHT=0, RDIR=1;
+function aheadKick(){ clearTimeout(AHT); AHT=setTimeout(contAhead,200); }
+function rdPx(r){ return r.pc.width*r.pc.height+r.po.width*r.po.height; }
+function contTrim(max,keep){ /* frees pages away from the screen, farthest first, until the total fits */
+  if(!S||!S.cp) return false; var used=0, far=[], i, r;
+  for(i=1;i<S.cp.length;i++){ r=S.cp[i]; if(!r||!r.on) continue; used+=rdPx(r); if(r.near===false&&Math.abs(i-S.page)>(keep||0)) far.push(r); }
+  far.sort(function(a,b){ return Math.abs(b.n-S.page)-Math.abs(a.n-S.page); });
+  for(i=0;i<far.length&&used>max;i++){ used-=rdPx(far[i]); contRelease(far[i]); }
+  return used<=max;
+}
+function contAhead(){
+  if(!S||!S.cp||!contOn()||S.busy||RBUSY||RQ.length) return;
+  if(PZ||S.pid!=null||Date.now()<RHOLD){ aheadKick(); return; }
+  var c=S.cp[S.page]; if(!c||!c.ok||tileFirst()) return;
+  var est=c.pc.width*c.pc.height*(S.tool==='hand'?1:2), list=[1,2,3,4,-1,-2], i, r;
+  for(i=0;i<list.length;i++){
+    r=S.cp[S.page+list[i]*RDIR]; if(!r||r.on||r.tried===S.page) continue;
+    if(!contTrim(LIVEPX-est,Math.abs(list[i]))) return;
+    r.tried=S.page; r.near=false; contRender(r); return;
+  }
+}
 function contRender(r,soft){
-  if(!S||(r.on&&!soft)) return; r.on=true; r.d.classList.add('rdq'); var tk=++r.rt;
+  if(!S||(r.on&&!soft)) return; r.on=true; r.d.classList.remove('bad'); r.d.classList.add('rdq'); var tk=++r.rt;
   if(soft&&r.task){ try{ r.task.cancel(); }catch(e){} r.task=null; }
   RQ.push({r:r,soft:!!soft,tk:tk,S:S,vis:false}); rqKick();
 }
+/* v487.2a: Paper and Eye comfort are painted into the page picture once, not blended on every scroll */
+var RDT={p:[243,231,191],e:[217,236,196]};
+function rdTint(cv){ var t=RDT[$('rd').getAttribute('data-bg')]; cv.tint=t; if(!t) return; var x=cv.getContext('2d'); x.save(); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='multiply'; x.fillStyle='rgb('+t+')'; x.fillRect(0,0,cv.width,cv.height); x.restore(); }
+function rdBuf(pc){ if(!RDT[$('rd').getAttribute('data-bg')]){ pc.tint=0; return pc; } var c=document.createElement('canvas'); c.width=pc.width; c.height=pc.height; return c; } /* off screen, so no white flash */
+function rdPut(c,pc){ if(c===pc) return; rdTint(c); pc.tint=c.tint; pc.getContext('2d').drawImage(c,0,0); c.width=c.height=1; }
+function unTint(cv){ var t=cv&&cv.tint; if(!t) return cv; var c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height; var x=c.getContext('2d'); x.drawImage(cv,0,0); var m=x.getImageData(0,0,c.width,c.height), d=m.data, i; for(i=0;i<d.length;i+=4){ d[i]=d[i]*255/t[0]; d[i+1]=d[i+1]*255/t[1]; d[i+2]=d[i+2]*255/t[2]; } x.putImageData(m,0,0); return c; } /* true colours for copying */
+function rdRetint(){ if(S&&S.cp&&contOn()){ S.cp.forEach(function(r){ if(r&&r.on){ if(r.near===false){ contRelease(r); return; } tileDrop(r); r.ok=false; contRender(r,true); } }); tileKick(300); } if(pkOn()) pkShow(FP.n); }
 function contDo(job,done){
   var r=job.r, soft=job.soft, tk=job.tk, st=job.S;
   function stale(){ return !S||S!==st||tk!==r.rt||!r.on; }
@@ -16429,14 +16608,14 @@ function contDo(job,done){
     if(px>mx) px=mx;
     var vp=pg.getViewport({scale:px}), hr=vp1.height/vp1.width, newH=cw*hr, sc=$('rdScroll'), oldH=r.d.offsetHeight;
     r.hr=hr;
-    if(Math.abs(newH-oldH)>1){ var above=S.dir!=='h'&&$('rdCont').offsetTop+r.d.offsetTop+oldH<=sc.scrollTop; r.d.style.height=newH+'px'; if(above) sc.scrollTop+=newH-oldH; }
+    if(Math.abs(newH-oldH)>1){ var above=!r.hid&&S.dir!=='h'&&$('rdCont').offsetTop+r.d.offsetTop+oldH<=sc.scrollTop; r.d.style.height=newH+'px'; if(above) sc.scrollTop+=newH-oldH; }
     var pc=r.pc, po=r.po;
     pc.style.width=cw+'px'; pc.style.height=newH+'px'; po.style.width=pc.style.width; po.style.height=pc.style.height;
     function sharp(){
       var tc=document.createElement('canvas'); tc.width=Math.max(1,Math.floor(vp.width)); tc.height=Math.max(1,Math.floor(vp.height));
       var t2=pg.render({canvasContext:tc.getContext('2d'),viewport:vp}); r.task=t2;
       t2.promise.then(function(){
-        if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); pc.width=tc.width; pc.height=tc.height; pc.getContext('2d').drawImage(tc,0,0); r.k=pc.width/vp1.width; contMark(r); if(r.tb&&Math.abs(r.tb.pw-r.d.offsetWidth)<1) mtMake(r); /* v446.2: sharp marks stay sharp */ }
+        if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); pc.width=tc.width; pc.height=tc.height; pc.getContext('2d').drawImage(tc,0,0); rdTint(pc); r.k=pc.width/vp1.width; contMark(r); if(r.tb&&Math.abs(r.tb.pw-r.d.offsetWidth)<1) mtMake(r); /* v446.2: sharp marks stay sharp */ }
         tc.width=1; tc.height=1; done();
       }).catch(function(){ if(!stale()) r.d.classList.add('got'); tc.width=1; tc.height=1; done(); });
     }
@@ -16444,14 +16623,14 @@ function contDo(job,done){
     if(job.vis&&vp.width*vp.height>8e5){
       var pv=pg.getViewport({scale:px*0.4});
       r.ok=false; pc.width=Math.max(1,Math.floor(pv.width)); pc.height=Math.max(1,Math.floor(pv.height)); r.k=pc.width/vp1.width; contMark(r);
-      var t1=pg.render({canvasContext:pc.getContext('2d'),viewport:pv}); r.task=t1;
-      t1.promise.then(function(){ if(stale()) return done(); r.task=null; r.d.classList.add('got'); if(tileCapped(r,r.d.offsetWidth)){ RQ.push({r:r,soft:true,tk:tk,S:st,vis:false}); return done(); } /* v446.2: tile before the full picture */ sharp(); }).catch(function(){ if(!stale()) r.d.classList.add('got'); done(); });
+      var g1=rdBuf(pc), t1=pg.render({canvasContext:g1.getContext('2d'),viewport:pv}); r.task=t1;
+      t1.promise.then(function(){ if(stale()) return done(); rdPut(g1,pc); r.task=null; r.d.classList.add('got'); if(tileCapped(r,r.d.offsetWidth)){ RQ.push({r:r,soft:true,tk:tk,S:st,vis:false}); return done(); } /* v446.2: tile before the full picture */ sharp(); }).catch(function(){ if(!stale()) r.d.classList.add('got','bad'); done(); });
       return;
     }
     r.ok=false; pc.width=Math.max(1,Math.floor(vp.width)); pc.height=Math.max(1,Math.floor(vp.height)); r.k=pc.width/vp1.width; contMark(r);
-    var task=pg.render({canvasContext:pc.getContext('2d'),viewport:vp}); r.task=task;
-    task.promise.then(function(){ if(!stale()){ r.task=null; r.ok=true; r.d.classList.add('got'); } done(); }).catch(function(){ if(!stale()) r.d.classList.add('got'); done(); });
-  }).catch(function(){ if(!stale()){ r.on=false; r.d.classList.add('got'); } done(); });
+    var g2=rdBuf(pc), task=pg.render({canvasContext:g2.getContext('2d'),viewport:vp}); r.task=task;
+    task.promise.then(function(){ if(!stale()){ rdPut(g2,pc); r.task=null; r.ok=true; r.d.classList.add('got'); } done(); }).catch(function(){ if(!stale()) r.d.classList.add('got','bad'); done(); });
+  }).catch(function(){ if(!stale()){ r.on=false; r.d.classList.add('got','bad'); } done(); });
 }
 /* v340: SHARP ZOOM. The page canvas has a size limit, so at deep zoom it is stretched and looks like a cropped picture. When the view rests, only the part on screen is drawn again at full screen resolution into a small canvas (div.rdtile) that lies over the page canvas and UNDER the marks canvas. One at a time, after the page queue. Placed in %, so it follows a zoom until it is redrawn. */
 var TJ=null, TTM=0;
@@ -16523,7 +16702,7 @@ function tileDraw(r,b,x0,y0,x1,y1,dpr){
     if(TJ!==j) return; TJ=null;
     if(!S||!r.on||!r.k){ c.width=1; c.height=1; return; }
     var old=r.tl; if(old){ old.firstChild.width=1; old.firstChild.height=1; if(old.parentNode) old.parentNode.removeChild(old); }
-    r.d.insertBefore(d,r.po); r.tl=d; r.tb={pw:pw,x0:x0,y0:y0,x1:x0+w,y1:y0+h}; mtMake(r); /* v446.1 */
+    rdTint(c); r.d.insertBefore(d,r.po); r.tl=d; r.tb={pw:pw,x0:x0,y0:y0,x1:x0+w,y1:y0+h}; mtMake(r); /* v446.1 */
     tilePump();
   }).catch(function(){ if(TJ===j) TJ=null; c.width=1; c.height=1; });
 }
@@ -16534,8 +16713,8 @@ function contZoom(){
 /* v336: after the scroll anchor is fixed, sharpen ONLY the pages near the screen; far pages are freed; the observer is rebuilt for the new margin and brings back what is needed */
 function contZoomRender(){
   if(!S||!S.cp) return; rqHold(120); tileStop(); tileKick(200); var sc=$('rdScroll'), sr=sc.getBoundingClientRect(), h=S.dir==='h', m=contMargin();
-  S.cp.forEach(function(r){ if(!r||!r.on) return; var b=r.d.getBoundingClientRect(), near=h?(b.right>sr.left-m&&b.left<sr.right+m):(b.bottom>sr.top-m&&b.top<sr.bottom+m);
-    if(near) contRender(r,true); else contRelease(r); });
+  S.cp.forEach(function(r){ if(!r||!r.on) return; var b=r.d.getBoundingClientRect(), near=!r.hid&&(h?(b.right>sr.left-m&&b.left<sr.right+m):(b.bottom>sr.top-m&&b.top<sr.bottom+m));
+    r.near=near; if(near) contRender(r,true); else contRelease(r); });
   contObserve();
 }
 /* ---------- zoom: pinch and buttons ---------- */
@@ -16699,8 +16878,8 @@ function contObserve(){
   if(!window.IntersectionObserver){ S.cp.forEach(function(r){ if(r&&r.n<=3) contRender(r); }); return; }
   CONT_IO=new IntersectionObserver(function(es){ es.forEach(function(e){
     var r=S&&S.cp&&S.cp[+e.target.getAttribute('data-n')]; if(!r) return;
-    if(e.isIntersecting) contRender(r); else contRelease(r);
-  }); },{root:$('rdScroll'),rootMargin:S.dir==='h'?'0px '+contMargin()+'px 0px '+contMargin()+'px':contMargin()+'px 0px '+contMargin()+'px 0px'});
+    r.near=e.isIntersecting; if(r.near) contRender(r); else if(!r.ok) contRelease(r);
+  }); contTrim(LIVEPX); aheadKick(); },{root:$('rdScroll'),rootMargin:S.dir==='h'?'0px '+contMargin()+'px 0px '+contMargin()+'px':contMargin()+'px 0px '+contMargin()+'px 0px'});
   S.cp.forEach(function(r){ if(r) CONT_IO.observe(r.d); });
 }
 /* v440.1: Page by page = the normal stacked viewer with every page but S.page hidden. Returns true when something changed. */
@@ -16725,7 +16904,16 @@ function cDown(e){
 function cMove(e){ if(S&&S.cact&&S.pid!=null&&contOn()) onMove(e); }
 function cUp(e){ if(!S) return; if(S.pend&&S.pend.pointerId===e.pointerId) S.pend=null; if(S.cact&&S.pid!=null&&contOn()) onUp(e); }
 /* v323: long-press selects a word while reading (Hand tool); drag extends; popup Copy / Web search. Uses the text lines of paraBuild (l.s, l.x0, l.x1): character positions are proportional to the measured width of the line. */
-var LP=null, SP=null;
+var LP=null, SP=null, lpHold=null;
+/* v487.3: a blocking touchmove makes every swipe wait for the page scripts, so it exists only from a long-press or a second
+   finger until the fingers lift. iPhone and iPad Safari ignore one added during a touch, so there it always stays. */
+function moveGate(el,fn){
+  var on=function(){ el.addEventListener('touchmove',fn,{passive:false}); };
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)){ on(); return on; }
+  var off=function(e){ if(!e.touches.length||(e.type==='touchstart'&&e.touches.length===1)) el.removeEventListener('touchmove',fn); };
+  ['touchstart','touchend','touchcancel'].forEach(function(n){ el.addEventListener(n,off,{passive:true}); });
+  return on;
+}
 function selWord(l,x){
   var s=l.s, n=s.length, m=mctx(); if(!n) return [0,0]; m.font='100px '+FONT;
   var tot=m.measureText(s).width||1, fx=Math.max(0,Math.min(1,(x-l.x0)/Math.max(1,l.x1-l.x0)))*tot, i=0;
@@ -17301,6 +17489,7 @@ function selMpMove(q,g,e){
 function lpFire(){
   var g=LP; if(!g||g.on||!S||PZ||S.tool!=='hand'){ LP=null; return; }
   g.fired=true; /* 475.1a */
+  if(!g.up&&!LPM&&lpHold) lpHold(); /* v487.3 */
   var r=null; (S.cp||[]).forEach(function(q){ if(q&&q.on&&q.k){ var b=q.d.getBoundingClientRect(); if(g.x>=b.left&&g.x<=b.right&&g.y>=b.top&&g.y<=b.bottom) r=q; } });
   if(!r){ LP=null; if(g.nf) g.nf(); return; }
   var b=r.po.getBoundingClientRect(), css=b.width/(r.pc.width/r.k), n=r.n; S.css=css; S.cact=r; if(S.page!==n){ S.page=n; ui(); }
@@ -17375,13 +17564,13 @@ function contBuild(go){
 function contScroll(){
   if(S&&S.cp&&contOn()){ var sc0=$('rdScroll'), t0=Date.now(), x0=sc0.scrollLeft, y0=sc0.scrollTop, dt0=t0-LSC.t; /* v337: fast fling (over 1800 px/s) = no new drawing until it slows down */
     if(dt0>0&&dt0<200&&Math.max(Math.abs(x0-LSC.x),Math.abs(y0-LSC.y))/dt0>1.8){ rqHold(110); tileStop(); }
-    LSC.t=t0; LSC.x=x0; LSC.y=y0; tileKick(); }
+    var mv=(x0-LSC.x)+(y0-LSC.y); if(mv) RDIR=mv>0?1:-1; LSC.t=t0; LSC.x=x0; LSC.y=y0; tileKick(); }
   if(CONT_RAF||!contOn()||!S.cp) return;
   CONT_RAF=requestAnimationFrame(function(){
     CONT_RAF=0; if(!contOn()||!S.cp||!S.cp.length) return;
     var sc=$('rdScroll'), hz=S.dir==='h', y=hz?sc.scrollLeft+sc.clientWidth/2:sc.scrollTop+sc.clientHeight*0.4-$('rdCont').offsetTop, pg=S.numPages, i, d;
     var lo=1, hi=S.numPages, mid; while(lo<hi){ mid=(lo+hi)>>1; d=S.cp[mid]&&S.cp[mid].d; if(d&&(hz?d.offsetLeft+d.offsetWidth:d.offsetTop+d.offsetHeight)>y) hi=mid; else lo=mid+1; } pg=lo; /* v337: binary search, was a loop over all pages */
-    if(S.cont!==false&&pg!==S.page&&S.pid==null&&!S.sel&&!S.pbox&&!S.editing){ S.page=pg; ui(); if((S.tool==='hl'||S.tool==='ul')&&S.doc){ try{ paraLoad(function(){}); }catch(x){} } }
+    if(S.cont!==false&&pg!==S.page&&S.pid==null&&!S.sel&&!S.pbox&&!S.editing){ S.page=pg; ui(); aheadKick(); if((S.tool==='hl'||S.tool==='ul')&&S.doc){ try{ paraLoad(function(){}); }catch(x){} } }
   });
 }
 function modeSync(force){ if(force&&S) selClear();
@@ -17701,6 +17890,7 @@ function mgOpenRes(){
   ask('Open the new PDF in the reader? This book is closed first and your marks are saved.',function(){
     if(!S) return; var nm='(Manage) '+res.fn;
     window.mcqBkMemSet(nm,res.blob);
+    var bm=bmAll(); if(bm[nm]){ bm[nm]=[]; lsSet('mcq_rdbm',JSON.stringify(bm)); } /* v487.12: an older file's bookmarks under this name would sit on wrong pages */
     idbDel(editDb,'marks',nm).catch(function(){}).then(function(){
       closeReader(); var n=0, iv=setInterval(function(){
         n++;
@@ -17845,7 +18035,7 @@ function initLook(){
   $('rdTrimAdj').addEventListener('click',function(){ trPanel(true); }); $('rdTrBack').addEventListener('click',function(){ trPanel(false); }); $('rdTrX').addEventListener('click',function(){ $('rdSheetClose').click(); }); ['rdTrVt','rdTrVb'].forEach(function(id){ $(id).addEventListener('input',trInput); ['pointerup','pointercancel','touchend','touchcancel'].forEach(function(ev){ $(id).addEventListener(ev,trUp); }); $(id).addEventListener('change',function(){ trCommit({vt:+$('rdTrVt').value,vb:+$('rdTrVb').value}); }); }); $('rdTrReset').addEventListener('click',function(){ trCommit({vt:6,vb:5}); }); /* v464.8g3a */ $('rdTrAuto').addEventListener('click',trAutoTap); /* v464.8g3b */
   $('rdInfo').addEventListener('click',showDetails);
   $('rdView').addEventListener('click',function(){ if(!S) return; $('rdWake').checked=lsGet(WKK)==='1'; try{ $('rdFs').checked=!!(document.fullscreenElement||document.webkitFullscreenElement||(window.mcqFsWant&&window.mcqFsWant())); }catch(e){} /* v355 */ $('rdPbp').checked=!S.cont; $('rdCols').checked=colOn(); $('rdTrim').checked=trOn(); /* v464.8d3e; v464.8g2 */ colTuneUi(); /* v464.8d4a */ trUi(); trPanel(false); /* v464.8g3a */ dirUi(); sheet('rdSheet',true); });
-  $('rdBgs').addEventListener('click',function(e){ var b=e.target.closest('[data-bg]'); if(!b) return; lsSet(BGK,b.getAttribute('data-bg')); applyBg(); });
+  $('rdBgs').addEventListener('click',function(e){ var b=e.target.closest('[data-bg]'); if(!b) return; lsSet(BGK,b.getAttribute('data-bg')); applyBg(); rdRetint(); });
   $('rdWake').addEventListener('change',function(){ lsSet(WKK,this.checked?'1':'0'); if(this.checked) wakeOn(); else wakeOff(); });
   /* v355: Full screen in View mode > Options (hides the browser address bar). Same browser feature as the Home button (v102); the row stays hidden where the browser has none. */
   (function(){ var cb=$('rdFs'), de=document.documentElement, req=de.requestFullscreen||de.webkitRequestFullscreen; if(!cb||!req||document.fullscreenEnabled===false||window.mcqAppFs) return; /* v362: no switch in the installed app */ cb.parentNode.style.display='';
@@ -17972,12 +18162,12 @@ function init(){
   cc.addEventListener('pointerdown',lpDown); cc.addEventListener('pointermove',lpMove); cc.addEventListener('pointerup',lpUp); cc.addEventListener('pointercancel',lpUp);
   cc.addEventListener('contextmenu',function(e){ if(S&&S.tool==='hand') e.preventDefault(); });
   $('rdScroll').addEventListener('pointerdown',function(e){ LPM=e.pointerType==='mouse'; },true); /* v403 */
-  $('rdScroll').addEventListener('touchmove',function(e){ if(LP&&LP.on&&e.cancelable) e.preventDefault(); },{passive:false});
+  lpHold=moveGate($('rdScroll'),function(e){ if(LP&&LP.on&&e.cancelable) e.preventDefault(); });
   $('rdTxt').addEventListener('input',function(){ if(S&&S.editing){ if(!S.editing.mw) S.editing.s=this.value; placeEditor(); } });
   $('rdTxt').addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.preventDefault(); if(S) finishEdit(false); } });
   /* v455.19 (Q3): reader keyboard. Up/Down scroll the view when it can scroll; Left/Right scroll sideways only when the page is zoomed in (at fit they still change page); + = - 0 zoom (also with Ctrl, so the browser page does not zoom); Home/End = first/last page. Never while typing, while a window is open over the book, or while editing or drawing. */
   function kbWin(){
-    var ids=['dlgModal','cmModal','msModal','fnModal','fnRead','dtPick','qlBox','sqBox','dtBox','cmBox','rdMg','rdSheet','rdBusy'], i, el;
+    var ids=['rdFind','dlgModal','cmModal','msModal','fnModal','fnRead','dtPick','qlBox','sqBox','dtBox','cmBox','rdMg','rdSheet','rdBusy'], i, el;
     for(i=0;i<ids.length;i++){ el=$(ids[i]); if(el&&!el.classList.contains('hidden')&&el.getClientRects().length) return true; }
     return !!document.querySelector('.modal.rn-on:not(.hidden)');
   }
@@ -17989,6 +18179,7 @@ function init(){
     if(k==='+'||k==='='){ e.preventDefault(); setZoom(S.zoom+0.25); return true; }
     if(k==='-'||k==='_'){ e.preventDefault(); setZoom(S.zoom-0.25); return true; }
     if(k==='0'){ e.preventDefault(); setZoom(1); return true; }
+    if(k===' '&&(!e.target||e.target.tagName!=='BUTTON')){ e.preventDefault(); var step=(e.shiftKey?-0.85:0.85); if(S.dir==='h') sc.scrollLeft+=step*sc.clientWidth; else sc.scrollTop+=step*sc.clientHeight; return true; }
     if(k==='Home'){ e.preventDefault(); goPage(1); return true; }
     if(k==='End'){ e.preventDefault(); goPage(S.numPages); return true; }
     return false;
@@ -17996,8 +18187,9 @@ function init(){
   document.addEventListener('keydown',function(e){
     if(!S||$('rd').classList.contains('hidden')) return;
     var tg=(e.target&&e.target.tagName)||''; if(tg==='TEXTAREA'||tg==='INPUT'||tg==='SELECT'||(e.target&&e.target.isContentEditable)) return;
+    if(kbWin()) return; /* v487.14: Ctrl+Z and Ctrl+F too never act behind a window */
     if((e.ctrlKey||e.metaKey)&&e.key==='z'){ e.preventDefault(); doUndo(); return; }
-    if(kbWin()) return;
+    if((e.ctrlKey||e.metaKey)&&e.key==='f'){ e.preventDefault(); findOpen(); return; }
     if(kbKey(e)) return;
     if(e.key==='ArrowRight'||e.key==='PageDown') goPage(S.page+1);
     else if(e.key==='ArrowLeft'||e.key==='PageUp') goPage(S.page-1);
